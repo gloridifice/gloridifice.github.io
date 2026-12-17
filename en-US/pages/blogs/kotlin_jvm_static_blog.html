@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/blogs/kotlin_jvm_static_blog.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/kotlin_jvm_static_blog.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/kotlin_jvm_static_blog.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Notes on Building a Static Blog Generator with Kotlin/JVM</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -91,13 +88,15 @@ init_all();</script>
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
               <pre><code class="language-kotlin">dependencies {
-    testImplementation(kotlin(&quot;test&quot;))
-    val kotlinxHtmlVersion = &quot;0.9.1&quot;
-    val notionSdkVersion = &quot;1.9.0&quot;
-    val mordantVersion = &quot;2.1.0&quot;
-    implementation(&quot;org.jetbrains.kotlinx:kotlinx-html-jvm:${kotlinxHtmlVersion}&quot;)
-    implementation(&quot;com.github.seratch:notion-sdk-jvm-core:${notionSdkVersion}&quot;)
-    implementation(&quot;com.github.ajalt.mordant:mordant:${mordantVersion}&quot;)
+    testImplementation(kotlin(<span class="hljs-string">&quot;test&quot;</span>))
+
+    <span class="hljs-keyword">val</span> kotlinxHtmlVersion = <span class="hljs-string">&quot;0.9.1&quot;</span>
+    <span class="hljs-keyword">val</span> notionSdkVersion = <span class="hljs-string">&quot;1.9.0&quot;</span>
+    <span class="hljs-keyword">val</span> mordantVersion = <span class="hljs-string">&quot;2.1.0&quot;</span>
+
+    implementation(<span class="hljs-string">&quot;org.jetbrains.kotlinx:kotlinx-html-jvm:<span class="hljs-subst">${kotlinxHtmlVersion}</span>&quot;</span>)
+    implementation(<span class="hljs-string">&quot;com.github.seratch:notion-sdk-jvm-core:<span class="hljs-subst">${notionSdkVersion}</span>&quot;</span>)
+    implementation(<span class="hljs-string">&quot;com.github.ajalt.mordant:mordant:<span class="hljs-subst">${mordantVersion}</span>&quot;</span>)
 }</code></pre>
             </div>
           </div>
@@ -109,9 +108,9 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
-              <pre><code class="language-kotlin">val notionToken = System.getenv(&quot;NOTION_TOKEN&quot;);
+              <pre><code class="language-kotlin"><span class="hljs-keyword">val</span> notionToken = System.getenv(<span class="hljs-string">&quot;NOTION_TOKEN&quot;</span>);
 NotionClient(token = notionToken).use { client -&gt;
-    //todo
+    <span class="hljs-comment">//todo</span>
 }</code></pre>
             </div>
           </div>
@@ -129,12 +128,12 @@ NotionClient(token = notionToken).use { client -&gt;
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
               <pre><code class="language-kotlin">notionData
-  - database.json
-  - queryDatabaseResult.json
-  - a.json //某个文章的id
-  -&gt; a //某个文章的id的文件夹，递归地存储block内容
-    - b.json
-    - img_b.png //如果某个block是图片，则存储图片资源以img_id的格式</code></pre>
+    - database.json
+    - queryDatabaseResult.json
+    - a.json <span class="hljs-comment">//某个文章的id</span>
+    -&gt; a <span class="hljs-comment">//某个文章的id的文件夹，递归地存储block内容</span>
+        - b.json
+        - img_b.png <span class="hljs-comment">//如果某个block是图片，则存储图片资源以img_id的格式</span></code></pre>
             </div>
           </div>
           <div class="image_wrapper"><img src="/images/content/blogs/programming/kotlin_jvm_static_blog/images/Untitled 1.jpg" alt="Untitled"></div>
@@ -143,14 +142,14 @@ NotionClient(token = notionToken).use { client -&gt;
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
-              <pre><code class="language-kotlin">private fun isBlockNeedToUpdate(block: Block, parentPath: Path): Boolean {
-      val pageFile = parentPath.childPath(block.id!! + &quot;.json&quot;).toFile()
-        if (pageFile.exists() &amp;&amp; pageFile.isFile) {
-            val existPage = client.jsonSerializer.toBlock(pageFile.readText())
-            if (existPage.lastEditedTime == block.lastEditedTime)
-                return false
+              <pre><code class="language-kotlin"><span class="hljs-keyword">private</span> <span class="hljs-function"><span class="hljs-keyword">fun</span> <span class="hljs-title">isBlockNeedToUpdate</span><span class="hljs-params">(block: <span class="hljs-type">Block</span>, parentPath: <span class="hljs-type">Path</span>)</span></span>: <span class="hljs-built_in">Boolean</span> {
+      <span class="hljs-keyword">val</span> pageFile = parentPath.childPath(block.id!! + <span class="hljs-string">&quot;.json&quot;</span>).toFile()
+        <span class="hljs-keyword">if</span> (pageFile.exists() &amp;&amp; pageFile.isFile) {
+            <span class="hljs-keyword">val</span> existPage = client.jsonSerializer.toBlock(pageFile.readText())
+            <span class="hljs-keyword">if</span> (existPage.lastEditedTime == block.lastEditedTime)
+                <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
         }
-        return true
+        <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
     }</code></pre>
             </div>
           </div>
@@ -163,12 +162,12 @@ NotionClient(token = notionToken).use { client -&gt;
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
               <pre><code class="language-kotlin">filewriter.appendHTML().html {
-    head{
-      //...
-    }
-    body{
-      //...
-    }
+        head{
+            <span class="hljs-comment">//...</span>
+        }
+        body{
+            <span class="hljs-comment">//...</span>
+        }
 }
 filewriter.close()</code></pre>
             </div>
@@ -220,9 +219,9 @@ filewriter.close()</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">bash</div>
-              <pre><code class="language-bash">find ./src/main/typescript/ -name &quot;*.ts&quot; -type f &gt;ts-files.txt
+              <pre><code class="language-bash">find ./src/main/typescript/ -name <span class="hljs-string">&quot;*.ts&quot;</span> -<span class="hljs-built_in">type</span> f &gt;ts-files.txt
 tsc @ts-files.txt --outDIr ./static/assets/js --removeComments
-rm ts-files.txt</code></pre>
+<span class="hljs-built_in">rm</span> ts-files.txt</code></pre>
             </div>
           </div>
           <p>You can add a run configuration in IDEA's run options → Edit Confihurations window.</p>

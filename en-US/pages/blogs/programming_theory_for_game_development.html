@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/blogs/programming_theory_for_game_development.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/programming_theory_for_game_development.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/programming_theory_for_game_development.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Programming Theory Fundamentals for Game Development</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -64,15 +61,15 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">c</div>
-              <pre><code class="language-c">int main(){
-  //第一个点
-  float x1 = 2.0f;
-  float y1 = 3.0f;
-  float z1 = 0.1f;
-  //第二个点
-  float x2 = 1.0f;
-  float y2 = 2.0f;
-  float z2 = 0.6f;
+              <pre><code class="language-c"><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">()</span>{
+    <span class="hljs-comment">//第一个点</span>
+    <span class="hljs-type">float</span> x1 = <span class="hljs-number">2.0f</span>;
+    <span class="hljs-type">float</span> y1 = <span class="hljs-number">3.0f</span>;
+    <span class="hljs-type">float</span> z1 = <span class="hljs-number">0.1f</span>;
+    <span class="hljs-comment">//第二个点</span>
+    <span class="hljs-type">float</span> x2 = <span class="hljs-number">1.0f</span>;
+    <span class="hljs-type">float</span> y2 = <span class="hljs-number">2.0f</span>;
+    <span class="hljs-type">float</span> z2 = <span class="hljs-number">0.6f</span>;
 }</code></pre>
             </div>
           </div>
@@ -81,10 +78,10 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">c</div>
-              <pre><code class="language-c">struct Vector3 {
-  float x;
-  float y;
-  float z;
+              <pre><code class="language-c"><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Vector3</span> {</span>
+  <span class="hljs-type">float</span> x;
+  <span class="hljs-type">float</span> y;
+    <span class="hljs-type">float</span> z;
 };</code></pre>
             </div>
           </div>
@@ -103,17 +100,18 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">public class Vector3 {
-  //成员字段
-  public float x;
-  public float y;
-  public float z;
-  //成员方法
-  public void Clear() {
-    x = 0f;
-    y = 0f;
-    z = 0f;
-  } 
+              <pre><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Vector3</span> {
+    <span class="hljs-comment">//成员字段</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> x;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> y;
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> z;
+
+    <span class="hljs-comment">//成员方法</span>
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Clear</span>()</span> {
+        x = <span class="hljs-number">0f</span>;
+        y = <span class="hljs-number">0f</span>;
+        z = <span class="hljs-number">0f</span>;
+    } 
 }</code></pre>
             </div>
           </div>
@@ -122,10 +120,10 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">void Clear(Vector3 self) {
-  self.x = 0f;
-  self.y = 0f;
-  self.z = 0f;
+              <pre><code class="language-csharp"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">Clear</span>(<span class="hljs-params">Vector3 self</span>)</span> {
+    self.x = <span class="hljs-number">0f</span>;
+    self.y = <span class="hljs-number">0f</span>;
+    self.z = <span class="hljs-number">0f</span>;
 }</code></pre>
             </div>
           </div>
@@ -149,12 +147,12 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">class Block {
-  String name;
-  float explosionResistance; //爆炸抵挡能力
-  float destroyTime; //破坏这个方块需要的时间
-  Item item;
-  ...
+              <pre><code class="language-java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">Block</span> {
+    String name;
+    <span class="hljs-type">float</span> explosionResistance; <span class="hljs-comment">//爆炸抵挡能力</span>
+    <span class="hljs-type">float</span> destroyTime; <span class="hljs-comment">//破坏这个方块需要的时间</span>
+    Item item;
+    ...
 }</code></pre>
             </div>
           </div>
@@ -162,7 +160,7 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">Block dirt = new Block(&quot;dirt&quot;,...);</code></pre>
+              <pre><code class="language-java"><span class="hljs-type">Block</span> <span class="hljs-variable">dirt</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Block</span>(<span class="hljs-string">&quot;dirt&quot;</span>,...);</code></pre>
             </div>
           </div>
           <p>Wait, what is instantiation? We introduced <code>struct</code> earlier. When we create a <code>struct</code>, we create all the variables declared inside it at the same time, “packaged” into one variable. Almost the same thing happens when we create a class: we create a collection of variables and functions declared in the class and “package” them into one variable. We call this variable an “object,” and the process “instantiation.” The <code>dirt</code> variable we've created is what we call an “object.” You may be wondering: since we haven't set initial values for these variables, what are their initial values in the dirt block we created? Programming languages offer many ways to declare and set an object's initial values, which you can learn about as you study a language. We've omitted that code here to make the concepts easier to understand.</p>
@@ -170,9 +168,9 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">Block dirt = new Block(&quot;dirt&quot;,...);
-Block stone = new Block(&quot;stone&quot;,...);
-Block leaf = new Block(&quot;leaf&quot;,...);
+              <pre><code class="language-java"><span class="hljs-type">Block</span> <span class="hljs-variable">dirt</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Block</span>(<span class="hljs-string">&quot;dirt&quot;</span>,...);
+<span class="hljs-type">Block</span> <span class="hljs-variable">stone</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Block</span>(<span class="hljs-string">&quot;stone&quot;</span>,...);
+<span class="hljs-type">Block</span> <span class="hljs-variable">leaf</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Block</span>(<span class="hljs-string">&quot;leaf&quot;</span>,...);
 ...</code></pre>
             </div>
           </div>
@@ -181,8 +179,9 @@ Block leaf = new Block(&quot;leaf&quot;,...);
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">//Block class  
-void spawnDrops(){
+              <pre><code class="language-java"><span class="hljs-comment">//Block class    </span>
+<span class="hljs-type">void</span> <span class="hljs-title function_">spawnDrops</span><span class="hljs-params">()</span>{
+
 }</code></pre>
             </div>
           </div>
@@ -192,20 +191,20 @@ void spawnDrops(){
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">class LeafBlock extends Block {
-  void spawnDrops() {
-    //有概率掉落树苗的逻辑
-  }
+              <pre><code class="language-java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">LeafBlock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Block</span> {
+    <span class="hljs-type">void</span> <span class="hljs-title function_">spawnDrops</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">//有概率掉落树苗的逻辑</span>
+    }
 }</code></pre>
             </div>
           </div>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">class DirtBlock extends Block {
-  void spawnDrops() {
-    //掉落方块物品的逻辑
-  }
+              <pre><code class="language-java"><span class="hljs-keyword">class</span> <span class="hljs-title class_">DirtBlock</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Block</span> {
+    <span class="hljs-type">void</span> <span class="hljs-title function_">spawnDrops</span><span class="hljs-params">()</span> {
+        <span class="hljs-comment">//掉落方块物品的逻辑</span>
+    }
 }</code></pre>
             </div>
           </div>
@@ -221,26 +220,28 @@ void spawnDrops(){
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">java</div>
-              <pre><code class="language-java">public void aiStep() {
-      super.aiStep();
-      this.oFlap = this.flap;
-      this.oFlapSpeed = this.flapSpeed;
-      this.flapSpeed += (this.onGround() ? -1.0F : 4.0F) * 0.3F;
-      this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
-      if (!this.onGround() &amp;&amp; this.flapping &lt; 1.0F) {
-         this.flapping = 1.0F;
+              <pre><code class="language-java"><span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">aiStep</span><span class="hljs-params">()</span> {
+      <span class="hljs-built_in">super</span>.aiStep();
+      <span class="hljs-built_in">this</span>.oFlap = <span class="hljs-built_in">this</span>.flap;
+      <span class="hljs-built_in">this</span>.oFlapSpeed = <span class="hljs-built_in">this</span>.flapSpeed;
+      <span class="hljs-built_in">this</span>.flapSpeed += (<span class="hljs-built_in">this</span>.onGround() ? -<span class="hljs-number">1.0F</span> : <span class="hljs-number">4.0F</span>) * <span class="hljs-number">0.3F</span>;
+      <span class="hljs-built_in">this</span>.flapSpeed = Mth.clamp(<span class="hljs-built_in">this</span>.flapSpeed, <span class="hljs-number">0.0F</span>, <span class="hljs-number">1.0F</span>);
+      <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">this</span>.onGround() &amp;&amp; <span class="hljs-built_in">this</span>.flapping &lt; <span class="hljs-number">1.0F</span>) {
+         <span class="hljs-built_in">this</span>.flapping = <span class="hljs-number">1.0F</span>;
       }
-      this.flapping *= 0.9F;
-      Vec3 vec3 = this.getDeltaMovement();
-      if (!this.onGround() &amp;&amp; vec3.y &lt; 0.0D) {
-         this.setDeltaMovement(vec3.multiply(1.0D, 0.6D, 1.0D));
+
+      <span class="hljs-built_in">this</span>.flapping *= <span class="hljs-number">0.9F</span>;
+      <span class="hljs-type">Vec3</span> <span class="hljs-variable">vec3</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">this</span>.getDeltaMovement();
+      <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">this</span>.onGround() &amp;&amp; vec3.y &lt; <span class="hljs-number">0.0D</span>) {
+         <span class="hljs-built_in">this</span>.setDeltaMovement(vec3.multiply(<span class="hljs-number">1.0D</span>, <span class="hljs-number">0.6D</span>, <span class="hljs-number">1.0D</span>));
       }
-      this.flap += this.flapping * 2.0F;
-      if (!this.level().isClientSide &amp;&amp; this.isAlive() &amp;&amp; !this.isBaby() &amp;&amp; !this.isChickenJockey() &amp;&amp; --this.eggTime &lt;= 0) {
-         this.playSound(SoundEvents.CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-         this.spawnAtLocation(Items.EGG);
-         this.gameEvent(GameEvent.ENTITY_PLACE);
-         this.eggTime = this.random.nextInt(6000) + 6000;
+
+      <span class="hljs-built_in">this</span>.flap += <span class="hljs-built_in">this</span>.flapping * <span class="hljs-number">2.0F</span>;
+      <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">this</span>.level().isClientSide &amp;&amp; <span class="hljs-built_in">this</span>.isAlive() &amp;&amp; !<span class="hljs-built_in">this</span>.isBaby() &amp;&amp; !<span class="hljs-built_in">this</span>.isChickenJockey() &amp;&amp; --<span class="hljs-built_in">this</span>.eggTime &lt;= <span class="hljs-number">0</span>) {
+         <span class="hljs-built_in">this</span>.playSound(SoundEvents.CHICKEN_EGG, <span class="hljs-number">1.0F</span>, (<span class="hljs-built_in">this</span>.random.nextFloat() - <span class="hljs-built_in">this</span>.random.nextFloat()) * <span class="hljs-number">0.2F</span> + <span class="hljs-number">1.0F</span>);
+         <span class="hljs-built_in">this</span>.spawnAtLocation(Items.EGG);
+         <span class="hljs-built_in">this</span>.gameEvent(GameEvent.ENTITY_PLACE);
+         <span class="hljs-built_in">this</span>.eggTime = <span class="hljs-built_in">this</span>.random.nextInt(<span class="hljs-number">6000</span>) + <span class="hljs-number">6000</span>;
       }
    }</code></pre>
             </div>
@@ -304,11 +305,11 @@ void spawnDrops(){
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">haskell</div>
-              <pre><code class="language-haskell">min :: (Ord t) =&gt; t -&gt; t -&gt; t
-min a b = case compare a b of
-  LT -&gt; a
-  GT -&gt; b
-  EQ -&gt; a</code></pre>
+              <pre><code class="language-haskell"><span class="hljs-title">min</span> :: (<span class="hljs-type">Ord</span> t) =&gt; t -&gt; t -&gt; t
+<span class="hljs-title">min</span> a b = <span class="hljs-keyword">case</span> compare a b <span class="hljs-keyword">of</span>
+    <span class="hljs-type">LT</span> -&gt; a
+    <span class="hljs-type">GT</span> -&gt; b
+    <span class="hljs-type">EQ</span> -&gt; a</code></pre>
             </div>
           </div>
           <p>By storing similar data together, we can retrieve only the data we want when we need it. And because this data shares common characteristics, we perform the same operations on it. This is a pattern in data.</p>
@@ -334,11 +335,11 @@ min a b = case compare a b of
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">kotlin</div>
-              <pre><code class="language-kotlin">- Transform //位置、旋转、缩放信息
-- ItemTexture //物品的贴图
-- RegistryName //这个物品种类的唯一标识
-- Count //掉落的物品的数量
-- DroppedItem //不存储数据，只是一个用来标识这时掉落物的标签
+              <pre><code class="language-kotlin">- Transform <span class="hljs-comment">//位置、旋转、缩放信息</span>
+- ItemTexture <span class="hljs-comment">//物品的贴图</span>
+- RegistryName <span class="hljs-comment">//这个物品种类的唯一标识</span>
+- Count <span class="hljs-comment">//掉落的物品的数量</span>
+- DroppedItem <span class="hljs-comment">//不存储数据，只是一个用来标识这时掉落物的标签</span>
 ..</code></pre>
             </div>
           </div>
@@ -367,9 +368,9 @@ min a b = case compare a b of
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn rotate_drops(query: Query&lt;&amp;Transform, With&lt;DroppedItem&gt;&gt;, time: Res&lt;Time&gt;){
-    for transform in query{
-        rotate_with_time(&amp;mut transform, time.delta());
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">rotate_drops</span>(query: Query&lt;&amp;Transform, With&lt;DroppedItem&gt;&gt;, time: Res&lt;Time&gt;){
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">transform</span> <span class="hljs-keyword">in</span> query{
+        <span class="hljs-title function_ invoke__">rotate_with_time</span>(&amp;<span class="hljs-keyword">mut</span> transform, time.<span class="hljs-title function_ invoke__">delta</span>());
     }
 }</code></pre>
             </div>

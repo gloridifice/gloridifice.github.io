@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/blogs/unreal_5_garbage_collection.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/unreal_5_garbage_collection.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unreal_5_garbage_collection.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Reading the Unreal 5 Garbage Collection Source</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -103,12 +100,13 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// GarbageCollection.cpp
-std::atomic&lt;bool&gt; GObjIncrementalPurgeIsInProgress = false;
-// GarbageCollection.cpp
-bool IsIncrementalPurgePending()
-{
-  return GObjIncrementalPurgeIsInProgress || GObjPurgeIsRequired;
+              <pre><code class="language-cpp"><span class="hljs-comment">// GarbageCollection.cpp</span>
+std::atomic&lt;<span class="hljs-type">bool</span>&gt; GObjIncrementalPurgeIsInProgress = <span class="hljs-literal">false</span>;
+
+<span class="hljs-comment">// GarbageCollection.cpp</span>
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">IsIncrementalPurgePending</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-keyword">return</span> GObjIncrementalPurgeIsInProgress || GObjPurgeIsRequired;
 }</code></pre>
             </div>
           </div>
@@ -117,8 +115,8 @@ bool IsIncrementalPurgePending()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// GarbageCollection.cpp/IncrementalPurgeGarbage()
-bTimeLimitReached = UnhashUnreachableObjects(bUseTimeLimit, TimeLimit);</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-comment">// GarbageCollection.cpp/IncrementalPurgeGarbage()</span>
+bTimeLimitReached = <span class="hljs-built_in">UnhashUnreachableObjects</span>(bUseTimeLimit, TimeLimit);</code></pre>
             </div>
           </div>
           <p>Below, I'll use “timed out” to mean that garbage collection has exceeded the frame's time budget.</p>
@@ -128,8 +126,8 @@ bTimeLimitReached = UnhashUnreachableObjects(bUseTimeLimit, TimeLimit);</code></
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// GarbageCollection.cpp/GatherUnreachableObjects
-ParallelFor( TEXT(&quot;GC.GatherUnreachable&quot;), ...)</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-comment">// GarbageCollection.cpp/GatherUnreachableObjects</span>
+<span class="hljs-built_in">ParallelFor</span>( <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;GC.GatherUnreachable&quot;</span>), ...)</code></pre>
             </div>
           </div>
           <p>It also uses lower-level routines designed specifically for GC, such as <code>ReferenceChainSearch.cpp</code>, which relates to reachability analysis.</p>
@@ -140,12 +138,12 @@ ParallelFor( TEXT(&quot;GC.GatherUnreachable&quot;), ...)</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// UnrealEngine.cpp
-void UEngine::ForceGarbageCollection(bool bForcePurge/*=false*/)
-{
-  TimeSinceLastPendingKillPurge = 1.0f + GetTimeBetweenGarbageCollectionPasses();
-  bFullPurgeTriggered = bFullPurgeTriggered || bForcePurge;
-  //...log
+              <pre><code class="language-cpp"><span class="hljs-comment">// UnrealEngine.cpp</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UEngine::ForceGarbageCollection</span><span class="hljs-params">(<span class="hljs-type">bool</span> bForcePurge<span class="hljs-comment">/*=false*/</span>)</span>
+</span>{
+    TimeSinceLastPendingKillPurge = <span class="hljs-number">1.0f</span> + <span class="hljs-built_in">GetTimeBetweenGarbageCollectionPasses</span>();
+    bFullPurgeTriggered = bFullPurgeTriggered || bForcePurge;
+    <span class="hljs-comment">//...log</span>
 }</code></pre>
             </div>
           </div>
@@ -169,17 +167,17 @@ void UEngine::ForceGarbageCollection(bool bForcePurge/*=false*/)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// UnrealEngine.cpp
-void UEngine::ConditionalCollectGarbage()
-{
-  ...
-  const float TimeBetweenPurgingPendingKillObjects = GetTimeBetweenGarbageCollectionPasses(bHasPlayersConnected);
-  ...
-  // Perform incremental purge update if it's pending or in progress.
-  else if (!IsIncrementalPurgePending()
-    // Purge reference to pending kill objects every now and so often.
-    &amp;&amp; (TimeSinceLastPendingKillPurge &gt; TimeBetweenPurgingPendingKillObjects) &amp;&amp; TimeBetweenPurgingPendingKillObjects &gt; 0.f)
-  ...
+              <pre><code class="language-cpp"><span class="hljs-comment">// UnrealEngine.cpp</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UEngine::ConditionalCollectGarbage</span><span class="hljs-params">()</span>
+</span>{
+    ...
+    <span class="hljs-type">const</span> <span class="hljs-type">float</span> TimeBetweenPurgingPendingKillObjects = <span class="hljs-built_in">GetTimeBetweenGarbageCollectionPasses</span>(bHasPlayersConnected);
+    ...
+    <span class="hljs-comment">// Perform incremental purge update if it&#x27;s pending or in progress.</span>
+    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">IsIncrementalPurgePending</span>()
+        <span class="hljs-comment">// Purge reference to pending kill objects every now and so often.</span>
+        &amp;&amp; (TimeSinceLastPendingKillPurge &gt; TimeBetweenPurgingPendingKillObjects) &amp;&amp; TimeBetweenPurgingPendingKillObjects &gt; <span class="hljs-number">0.f</span>)
+    ...
 }</code></pre>
             </div>
           </div>
@@ -238,10 +236,11 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// UnrealEngine.cpp
-void UEngine::ConditionalCollectGarbage()
-{
-  if (GFrameCounter != LastGCFrame)</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-comment">// UnrealEngine.cpp</span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UEngine::ConditionalCollectGarbage</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-keyword">if</span> (GFrameCounter != LastGCFrame)</code></pre>
             </div>
           </div>
           <ul>
@@ -257,10 +256,10 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  else if (IsIncrementalReachabilityAnalysisPending())
-  {
-    PerformIncrementalReachabilityAnalysis(GetReachabilityAnalysisTimeLimit());
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsIncrementalReachabilityAnalysisPending</span>())
+    {
+        <span class="hljs-built_in">PerformIncrementalReachabilityAnalysis</span>(<span class="hljs-built_in">GetReachabilityAnalysisTimeLimit</span>());
+    }</code></pre>
             </div>
           </div>
           <ul>
@@ -274,37 +273,38 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  {
-    QUICK_SCOPE_CYCLE_COUNTER(STAT_ConditionalCollectGarbage);
-#if !(UE_BUILD_SHIPPING || UE_BUILD_TEST)
-    if (CVarStressTestGCWhileStreaming.GetValueOnGameThread() &amp;&amp; IsAsyncLoading())
-    {
-      CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
-    }
-    else if (CVarForceCollectGarbageEveryFrame.GetValueOnGameThread())
-    {
-      CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
-    }
-    else
-#endif</code></pre>
+              <pre><code class="language-cpp">    {
+        <span class="hljs-built_in">QUICK_SCOPE_CYCLE_COUNTER</span>(STAT_ConditionalCollectGarbage);
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> !(UE_BUILD_SHIPPING || UE_BUILD_TEST)</span>
+        <span class="hljs-keyword">if</span> (CVarStressTestGCWhileStreaming.<span class="hljs-built_in">GetValueOnGameThread</span>() &amp;&amp; <span class="hljs-built_in">IsAsyncLoading</span>())
+        {
+            <span class="hljs-built_in">CollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, <span class="hljs-literal">true</span>);
+        }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (CVarForceCollectGarbageEveryFrame.<span class="hljs-built_in">GetValueOnGameThread</span>())
+        {
+            <span class="hljs-built_in">CollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, <span class="hljs-literal">true</span>);
+        }
+        <span class="hljs-keyword">else</span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre>
             </div>
           </div>
           <p>The <code>!(UE_BUILD_SHIPPING || UE_BUILD_TEST)</code> macro specifies that this code is enabled only in non-shipping, non-test builds. This part relates to stress testing and debugging.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    {
-      EGarbageCollectionType ForceTriggerPurge = ShouldForceGarbageCollection();
-#if WITH_VERSE_VM || defined(__INTELLISENSE__)
-      if (ForceTriggerPurge == EGarbageCollectionType::None &amp;&amp; UE::GC::ShouldFrankenGCRun())
-      {
-        ForceTriggerPurge = EGarbageCollectionType::Incremental;
-      }
-#endif
-      if (ForceTriggerPurge != EGarbageCollectionType::None)
-      {
-        ForceGarbageCollection(ForceTriggerPurge == EGarbageCollectionType::Full);
-      }</code></pre>
+              <pre><code class="language-cpp">        {
+            EGarbageCollectionType ForceTriggerPurge = <span class="hljs-built_in">ShouldForceGarbageCollection</span>();
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> WITH_VERSE_VM || defined(__INTELLISENSE__)</span>
+            <span class="hljs-keyword">if</span> (ForceTriggerPurge == EGarbageCollectionType::None &amp;&amp; UE::GC::<span class="hljs-built_in">ShouldFrankenGCRun</span>())
+            {
+                ForceTriggerPurge = EGarbageCollectionType::Incremental;
+            }
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+            <span class="hljs-keyword">if</span> (ForceTriggerPurge != EGarbageCollectionType::None)
+            {
+                <span class="hljs-built_in">ForceGarbageCollection</span>(ForceTriggerPurge == EGarbageCollectionType::Full);
+            }</code></pre>
             </div>
           </div>
           <p>This code relates to <strong>forced</strong> garbage collection.</p>
@@ -328,19 +328,19 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      if (bFullPurgeTriggered)
-      {
-        if (TryCollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true))
-        {
-          ForEachObjectOfClass(UWorld::StaticClass(),[](UObject* World)
-          {
-            CastChecked&lt;UWorld&gt;(World)-&gt;CleanupActors();
-          });
-          bFullPurgeTriggered = false;
-          bShouldDelayGarbageCollect = false;
-          TimeSinceLastPendingKillPurge = 0.0f;
-        }
-      }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-keyword">if</span> (bFullPurgeTriggered)
+            {
+                <span class="hljs-keyword">if</span> (<span class="hljs-built_in">TryCollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, <span class="hljs-literal">true</span>))
+                {
+                    <span class="hljs-built_in">ForEachObjectOfClass</span>(UWorld::<span class="hljs-built_in">StaticClass</span>(),[](UObject* World)
+                    {
+                        <span class="hljs-built_in">CastChecked</span>&lt;UWorld&gt;(World)-&gt;<span class="hljs-built_in">CleanupActors</span>();
+                    });
+                    bFullPurgeTriggered = <span class="hljs-literal">false</span>;
+                    bShouldDelayGarbageCollect = <span class="hljs-literal">false</span>;
+                    TimeSinceLastPendingKillPurge = <span class="hljs-number">0.0f</span>;
+                }
+            }</code></pre>
             </div>
           </div>
           <ul>
@@ -352,68 +352,73 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      else
-      {
-        const bool bTestForPlayers = IsRunningDedicatedServer();
-        bool bHasAWorldBegunPlay = false;
-        bool bHasPlayersConnected = false;
-        // Look for conditions in the worlds that would change the GC frequency
-        for (const FWorldContext&amp; Context : WorldList) {
-          if (UWorld* World = Context.World()) {
-            if (World-&gt;HasBegunPlay()) {
-              bHasAWorldBegunPlay = true;
-            }
-            if (bTestForPlayers &amp;&amp;
-              World-&gt;NetDriver &amp;&amp;
-              World-&gt;NetDriver-&gt;ClientConnections.Num() &gt; 0
-            ) {
-              bHasPlayersConnected = true;
-            }
-            // If we found the conditions we wanted, no need to continue iterating
-            if (bHasAWorldBegunPlay &amp;&amp;
-              (!bTestForPlayers || bHasPlayersConnected)
-            ){
-              break;
-            }
-          }
-        }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-keyword">else</span>
+            {
+                <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bTestForPlayers = <span class="hljs-built_in">IsRunningDedicatedServer</span>();
+                <span class="hljs-type">bool</span> bHasAWorldBegunPlay = <span class="hljs-literal">false</span>;
+                <span class="hljs-type">bool</span> bHasPlayersConnected = <span class="hljs-literal">false</span>;
+
+                <span class="hljs-comment">// Look for conditions in the worlds that would change the GC frequency</span>
+                <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> FWorldContext&amp; Context : WorldList) {
+                    <span class="hljs-keyword">if</span> (UWorld* World = Context.<span class="hljs-built_in">World</span>()) {
+                        <span class="hljs-keyword">if</span> (World-&gt;<span class="hljs-built_in">HasBegunPlay</span>()) {
+                            bHasAWorldBegunPlay = <span class="hljs-literal">true</span>;
+                        }
+
+                        <span class="hljs-keyword">if</span> (bTestForPlayers &amp;&amp;
+                            World-&gt;NetDriver &amp;&amp;
+                            World-&gt;NetDriver-&gt;ClientConnections.<span class="hljs-built_in">Num</span>() &gt; <span class="hljs-number">0</span>
+                        ) {
+                            bHasPlayersConnected = <span class="hljs-literal">true</span>;
+                        }
+
+                        <span class="hljs-comment">// If we found the conditions we wanted, no need to continue iterating</span>
+                        <span class="hljs-keyword">if</span> (bHasAWorldBegunPlay &amp;&amp;
+                            (!bTestForPlayers || bHasPlayersConnected)
+                        ){
+                            <span class="hljs-keyword">break</span>;
+                        }
+                    }
+                }</code></pre>
             </div>
           </div>
           <p>This for loop looks for situations that might change GC frequency. Specifically, as described above, it checks all worlds on the server for connected players. The resulting <code>bHasPlayersConnected</code> is used by the previously mentioned <code>GetTimeBetweenGarbageCollectionPasses(bool)</code>. The main reason the no-argument <code>GetTimeBetweenGarbageCollectionPasses()</code> is not used here is that the engine also needs to know whether a world has begun play, namely <code>bHasAWorldBegunPlay</code>. The code immediately below uses it:</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        if (bHasAWorldBegunPlay)
-        {
-          TimeSinceLastPendingKillPurge += FApp::GetDeltaTime();
-          const float TimeBetweenPurgingPendingKillObjects = GetTimeBetweenGarbageCollectionPasses(bHasPlayersConnected);
-          // See if we should delay garbage collect for this frame
-          if (bShouldDelayGarbageCollect)
-          {
-            bShouldDelayGarbageCollect = false;
-          }
-          else if (IsIncrementalReachabilityAnalysisPending())
-          {
-            SCOPE_CYCLE_COUNTER(STAT_GCMarkTime);
-            PerformIncrementalReachabilityAnalysis(GetReachabilityAnalysisTimeLimit());
-          }
-          // Perform incremental purge update if it's pending or in progress.
-          else if (!IsIncrementalPurgePending()
-            // Purge reference to pending kill objects every now and so often.
-            &amp;&amp; (TimeSinceLastPendingKillPurge &gt; TimeBetweenPurgingPendingKillObjects) &amp;&amp; TimeBetweenPurgingPendingKillObjects &gt; 0.f)
-          {
-            SCOPE_CYCLE_COUNTER(STAT_GCMarkTime);
-            PerformGarbageCollectionAndCleanupActors();
-          }
-          else
-          {
-            SCOPE_CYCLE_COUNTER(STAT_GCSweepTime);
-            float IncGCTime = GetIncrementalGCTimePerFrame();
-            IncrementalPurgeGarbage(true, IncGCTime);
-          }
-        }
-      }
-    }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">if</span> (bHasAWorldBegunPlay)
+                {
+                    TimeSinceLastPendingKillPurge += FApp::<span class="hljs-built_in">GetDeltaTime</span>();
+
+                    <span class="hljs-type">const</span> <span class="hljs-type">float</span> TimeBetweenPurgingPendingKillObjects = <span class="hljs-built_in">GetTimeBetweenGarbageCollectionPasses</span>(bHasPlayersConnected);
+
+                    <span class="hljs-comment">// See if we should delay garbage collect for this frame</span>
+                    <span class="hljs-keyword">if</span> (bShouldDelayGarbageCollect)
+                    {
+                        bShouldDelayGarbageCollect = <span class="hljs-literal">false</span>;
+                    }
+                    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsIncrementalReachabilityAnalysisPending</span>())
+                    {
+                        <span class="hljs-built_in">SCOPE_CYCLE_COUNTER</span>(STAT_GCMarkTime);
+                        <span class="hljs-built_in">PerformIncrementalReachabilityAnalysis</span>(<span class="hljs-built_in">GetReachabilityAnalysisTimeLimit</span>());
+                    }
+                    <span class="hljs-comment">// Perform incremental purge update if it&#x27;s pending or in progress.</span>
+                    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">IsIncrementalPurgePending</span>()
+                        <span class="hljs-comment">// Purge reference to pending kill objects every now and so often.</span>
+                        &amp;&amp; (TimeSinceLastPendingKillPurge &gt; TimeBetweenPurgingPendingKillObjects) &amp;&amp; TimeBetweenPurgingPendingKillObjects &gt; <span class="hljs-number">0.f</span>)
+                    {
+                        <span class="hljs-built_in">SCOPE_CYCLE_COUNTER</span>(STAT_GCMarkTime);
+                        <span class="hljs-built_in">PerformGarbageCollectionAndCleanupActors</span>();
+                    }
+                    <span class="hljs-keyword">else</span>
+                    {
+                        <span class="hljs-built_in">SCOPE_CYCLE_COUNTER</span>(STAT_GCSweepTime);
+                        <span class="hljs-type">float</span> IncGCTime = <span class="hljs-built_in">GetIncrementalGCTimePerFrame</span>();
+                        <span class="hljs-built_in">IncrementalPurgeGarbage</span>(<span class="hljs-literal">true</span>, IncGCTime);
+                    }
+                }
+            }
+        }</code></pre>
             </div>
           </div>
           <p>The general logic is that the engine only tracks time and evaluates garbage collection once at least one world has begun running. If incremental collection tasks remain from the previous frame, it continues that work. If there are no incremental collection tasks, it checks whether the elapsed time has reached the interval to determine whether a new garbage collection cycle should begin.</p>
@@ -431,13 +436,13 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (const int32 Interval = CVarCollectGarbageEveryFrame.GetValueOnGameThread())
-    {
-      if (0 == (GFrameCounter % Interval))
-      {
-        ForceGarbageCollection(true);
-      }
-    }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (<span class="hljs-type">const</span> int32 Interval = CVarCollectGarbageEveryFrame.<span class="hljs-built_in">GetValueOnGameThread</span>())
+        {
+            <span class="hljs-keyword">if</span> (<span class="hljs-number">0</span> == (GFrameCounter % Interval))
+            {
+                <span class="hljs-built_in">ForceGarbageCollection</span>(<span class="hljs-literal">true</span>);
+            }
+        }</code></pre>
             </div>
           </div>
           <p>This code handles forced intervention in garbage collection through a console variable, forcing garbage collection every <code>Interval</code> frames.</p>
@@ -449,15 +454,16 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    else if (CVarContinuousIncrementalGC.GetValueOnGameThread() &gt; 0 &amp;&amp;
-        !IsIncrementalReachabilityAnalysisPending() &amp;&amp;
-        !IsIncrementalUnhashPending() &amp;&amp;
-        !IsIncrementalPurgePending())
-    {
-      ForceGarbageCollection(false);
-    }
-    LastGCFrame = GFrameCounter;
-  }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (CVarContinuousIncrementalGC.<span class="hljs-built_in">GetValueOnGameThread</span>() &gt; <span class="hljs-number">0</span> &amp;&amp;
+                !<span class="hljs-built_in">IsIncrementalReachabilityAnalysisPending</span>() &amp;&amp;
+                !<span class="hljs-built_in">IsIncrementalUnhashPending</span>() &amp;&amp;
+                !<span class="hljs-built_in">IsIncrementalPurgePending</span>())
+        {
+            <span class="hljs-built_in">ForceGarbageCollection</span>(<span class="hljs-literal">false</span>);
+        }
+
+        LastGCFrame = GFrameCounter;
+    }</code></pre>
             </div>
           </div>
           <ul>
@@ -468,10 +474,10 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  else if (IsIncrementalReachabilityAnalysisPending())
-  {
-    PerformIncrementalReachabilityAnalysis(GetReachabilityAnalysisTimeLimit());
-  }
+              <pre><code class="language-cpp">    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsIncrementalReachabilityAnalysisPending</span>())
+    {
+        <span class="hljs-built_in">PerformIncrementalReachabilityAnalysis</span>(<span class="hljs-built_in">GetReachabilityAnalysisTimeLimit</span>());
+    }
 }</code></pre>
             </div>
           </div>
@@ -481,22 +487,22 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UEngine::PerformGarbageCollectionAndCleanupActors()
-{
-  // We don't collect garbage while there are outstanding async load requests as we would need
-  // to block on loading the remaining data.
-  if (GPerformGCWhileAsyncLoading || !IsAsyncLoading())
-  {
-    bool bForcePurge = true;
-    for (FWorldContext&amp; Context : WorldList)
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UEngine::PerformGarbageCollectionAndCleanupActors</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-comment">// We don&#x27;t collect garbage while there are outstanding async load requests as we would need</span>
+    <span class="hljs-comment">// to block on loading the remaining data.</span>
+    <span class="hljs-keyword">if</span> (GPerformGCWhileAsyncLoading || !<span class="hljs-built_in">IsAsyncLoading</span>())
     {
-      UWorld* World = Context.World();
-      if (World != nullptr &amp;&amp; World-&gt;IsGameWorld())
-      {
-        bForcePurge = false;
-        break;
-      }
-    }</code></pre>
+        <span class="hljs-type">bool</span> bForcePurge = <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">for</span> (FWorldContext&amp; Context : WorldList)
+        {
+            UWorld* World = Context.<span class="hljs-built_in">World</span>();
+            <span class="hljs-keyword">if</span> (World != <span class="hljs-literal">nullptr</span> &amp;&amp; World-&gt;<span class="hljs-built_in">IsGameWorld</span>())
+            {
+                bForcePurge = <span class="hljs-literal">false</span>;
+                <span class="hljs-keyword">break</span>;
+            }
+        }</code></pre>
             </div>
           </div>
           <ul>
@@ -510,19 +516,20 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // Perform housekeeping.
-    if (TryCollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, bForcePurge))
-    {
-      ForEachObjectOfClass(UWorld::StaticClass(), [](UObject* World)
-      {
-        CastChecked&lt;UWorld&gt;(World)-&gt;CleanupActors();
-      });
-      // Reset counter.
-      TimeSinceLastPendingKillPurge = 0.0f;
-      bFullPurgeTriggered = false;
-      LastGCFrame = GFrameCounter;
+              <pre><code class="language-cpp">        <span class="hljs-comment">// Perform housekeeping.</span>
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">TryCollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, bForcePurge))
+        {
+            <span class="hljs-built_in">ForEachObjectOfClass</span>(UWorld::<span class="hljs-built_in">StaticClass</span>(), [](UObject* World)
+            {
+                <span class="hljs-built_in">CastChecked</span>&lt;UWorld&gt;(World)-&gt;<span class="hljs-built_in">CleanupActors</span>();
+            });
+
+            <span class="hljs-comment">// Reset counter.</span>
+            TimeSinceLastPendingKillPurge = <span class="hljs-number">0.0f</span>;
+            bFullPurgeTriggered = <span class="hljs-literal">false</span>;
+            LastGCFrame = GFrameCounter;
+        }
     }
-  }
 }</code></pre>
             </div>
           </div>
@@ -532,27 +539,28 @@ void UEngine::ConditionalCollectGarbage()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// if(bFullPurgeTriggered)
-if (TryCollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true))
+              <pre><code class="language-cpp"><span class="hljs-comment">// if(bFullPurgeTriggered)</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-built_in">TryCollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, <span class="hljs-literal">true</span>))
 {
-  ForEachObjectOfClass(UWorld::StaticClass(),[](UObject* World)
-  {
-    CastChecked&lt;UWorld&gt;(World)-&gt;CleanupActors();
-  });
-  TimeSinceLastPendingKillPurge = 0.0f;
-  bFullPurgeTriggered = false;
-  bShouldDelayGarbageCollect = false;
+    <span class="hljs-built_in">ForEachObjectOfClass</span>(UWorld::<span class="hljs-built_in">StaticClass</span>(),[](UObject* World)
+    {
+        <span class="hljs-built_in">CastChecked</span>&lt;UWorld&gt;(World)-&gt;<span class="hljs-built_in">CleanupActors</span>();
+    });
+    TimeSinceLastPendingKillPurge = <span class="hljs-number">0.0f</span>;
+    bFullPurgeTriggered = <span class="hljs-literal">false</span>;
+    bShouldDelayGarbageCollect = <span class="hljs-literal">false</span>;
 }
-// UEngine::PerformGarbageCollectionAndCleanupActors
-if (TryCollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, bForcePurge))
+
+<span class="hljs-comment">// UEngine::PerformGarbageCollectionAndCleanupActors</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-built_in">TryCollectGarbage</span>(GARBAGE_COLLECTION_KEEPFLAGS, bForcePurge))
 {
-  ForEachObjectOfClass(UWorld::StaticClass(), [](UObject* World)
-  {
-    CastChecked&lt;UWorld&gt;(World)-&gt;CleanupActors();
-  });
-  TimeSinceLastPendingKillPurge = 0.0f;
-  bFullPurgeTriggered = false;
-  LastGCFrame = GFrameCounter;
+    <span class="hljs-built_in">ForEachObjectOfClass</span>(UWorld::<span class="hljs-built_in">StaticClass</span>(), [](UObject* World)
+    {
+        <span class="hljs-built_in">CastChecked</span>&lt;UWorld&gt;(World)-&gt;<span class="hljs-built_in">CleanupActors</span>();
+    });
+    TimeSinceLastPendingKillPurge = <span class="hljs-number">0.0f</span>;
+    bFullPurgeTriggered = <span class="hljs-literal">false</span>;
+    LastGCFrame = GFrameCounter;
 }</code></pre>
             </div>
           </div>
@@ -587,35 +595,41 @@ if (TryCollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, bForcePurge))
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// GarbageColleciton.cpp
-void PerformReachabilityAnalysis(EObjectFlags KeepFlags, const EGCOptions Options) {
-  LLM_SCOPE(ELLMTag::GC);
-  const bool bIsGarbageTracking = !GReachabilityState.IsSuspended() &amp;&amp; Stats.bFoundGarbageRef;
-  if (!GReachabilityState.IsSuspended()) {
-    StartReachabilityAnalysis(KeepFlags, Options);
-    // We start verse GC here so that the objects are unmarked prior to verse marking them
-    StartVerseGC();
-  }
-  {
-    const double StartTime = FPlatformTime::Seconds();
-    while (true) {
-      PerformReachabilityAnalysisPass(Options);
-      if (GReachabilityState.IsSuspended()) {
-// We may have suspended either via incremental timeout, or because verse GC is still marking.
-// If we are not incremental, keep going while verse GC adds to GReachableObjects.
-        if (EnumHasAnyFlags(Options, EGCOptions::IncrementalReachability)) {
-          break;
-        }
-      }
-      else if (Private::GReachableObjects.IsEmpty() &amp;&amp; Private::GReachableClusters.IsEmpty()) {
-// We terminate verse GC here now that both sides have nothing left to mark.
-// This check must happen only when !IsSuspended, so verse GC can no longer add to GReachableObjects.
-        StopVerseGC();
-        break;
-      }
+              <pre><code class="language-cpp"><span class="hljs-comment">// GarbageColleciton.cpp</span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">PerformReachabilityAnalysis</span><span class="hljs-params">(EObjectFlags KeepFlags, <span class="hljs-type">const</span> EGCOptions Options)</span> </span>{
+    <span class="hljs-built_in">LLM_SCOPE</span>(ELLMTag::GC);
+
+    <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bIsGarbageTracking = !GReachabilityState.<span class="hljs-built_in">IsSuspended</span>() &amp;&amp; Stats.bFoundGarbageRef;
+
+    <span class="hljs-keyword">if</span> (!GReachabilityState.<span class="hljs-built_in">IsSuspended</span>()) {
+        <span class="hljs-built_in">StartReachabilityAnalysis</span>(KeepFlags, Options);
+        <span class="hljs-comment">// We start verse GC here so that the objects are unmarked prior to verse marking them</span>
+        <span class="hljs-built_in">StartVerseGC</span>();
     }
-    // ... time tracing
-  }</code></pre>
+
+    {
+        <span class="hljs-type">const</span> <span class="hljs-type">double</span> StartTime = FPlatformTime::<span class="hljs-built_in">Seconds</span>();
+
+        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+            <span class="hljs-built_in">PerformReachabilityAnalysisPass</span>(Options);
+
+            <span class="hljs-keyword">if</span> (GReachabilityState.<span class="hljs-built_in">IsSuspended</span>()) {
+<span class="hljs-comment">// We may have suspended either via incremental timeout, or because verse GC is still marking.</span>
+<span class="hljs-comment">// If we are not incremental, keep going while verse GC adds to GReachableObjects.</span>
+                <span class="hljs-keyword">if</span> (<span class="hljs-built_in">EnumHasAnyFlags</span>(Options, EGCOptions::IncrementalReachability)) {
+                    <span class="hljs-keyword">break</span>;
+                }
+            }
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (Private::GReachableObjects.<span class="hljs-built_in">IsEmpty</span>() &amp;&amp; Private::GReachableClusters.<span class="hljs-built_in">IsEmpty</span>()) {
+<span class="hljs-comment">// We terminate verse GC here now that both sides have nothing left to mark.</span>
+<span class="hljs-comment">// This check must happen only when !IsSuspended, so verse GC can no longer add to GReachableObjects.</span>
+                <span class="hljs-built_in">StopVerseGC</span>();
+                <span class="hljs-keyword">break</span>;
+            }
+        }
+        <span class="hljs-comment">// ... time tracing</span>
+    }</code></pre>
             </div>
           </div>
           <p>This while loop executes <code>PerformReachabilityAnalysisPass</code>, the main function for reachability marking. Its role is to advance reachability analysis by one step. This function will be introduced in detail below. Reachability analysis is completed through repeated steps in the loop, which only exits in these two situations:</p>
@@ -631,14 +645,14 @@ void PerformReachabilityAnalysis(EObjectFlags KeepFlags, const EGCOptions Option
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
               <pre><code class="language-cpp">PRAGMA_DISABLE_DEPRECATION_WARNINGS
-  // Allowing external systems to add object roots. This can't be done through AddReferencedObjects
-  // because it may require tracing objects (via FGarbageCollectionTracer) multiple times
-  if (!GReachabilityState.IsSuspended())
-  {
-    const double StartTime = FPlatformTime::Seconds();
-    FCoreUObjectDelegates::TraceExternalRootsForReachabilityAnalysis.Broadcast(*this, KeepFlags, !(Options &amp; EGCOptions::Parallel));
-    GGCStats.TraceExternalRootsTime += FPlatformTime::Seconds() - StartTime;
-  }
+    <span class="hljs-comment">// Allowing external systems to add object roots. This can&#x27;t be done through AddReferencedObjects</span>
+    <span class="hljs-comment">// because it may require tracing objects (via FGarbageCollectionTracer) multiple times</span>
+    <span class="hljs-keyword">if</span> (!GReachabilityState.<span class="hljs-built_in">IsSuspended</span>())
+    {
+        <span class="hljs-type">const</span> <span class="hljs-type">double</span> StartTime = FPlatformTime::<span class="hljs-built_in">Seconds</span>();
+        FCoreUObjectDelegates::TraceExternalRootsForReachabilityAnalysis.<span class="hljs-built_in">Broadcast</span>(*<span class="hljs-keyword">this</span>, KeepFlags, !(Options &amp; EGCOptions::Parallel));
+        GGCStats.TraceExternalRootsTime += FPlatformTime::<span class="hljs-built_in">Seconds</span>() - StartTime;
+    }
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 }</code></pre>
             </div>
@@ -650,76 +664,78 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// GarbageCollection.cpp
-void PerformReachabilityAnalysisPass(const EGCOptions Options)
-{
-  FContextPoolScope Pool;
-  FWorkerContext* Context = nullptr;
-  if (!GReachabilityState.IsSuspended())
-  {
-    Context = Pool.AllocateFromPool();
-  }
-  else
-  {
-    Context = GReachabilityState.GetContextArray()[0];
-    Context-&gt;bDidWork = false;
-    InitialObjects.Reset();
-  }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-comment">// GarbageCollection.cpp</span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">PerformReachabilityAnalysisPass</span><span class="hljs-params">(<span class="hljs-type">const</span> EGCOptions Options)</span>
+</span>{
+    FContextPoolScope Pool;
+    FWorkerContext* Context = <span class="hljs-literal">nullptr</span>;
+
+    <span class="hljs-keyword">if</span> (!GReachabilityState.<span class="hljs-built_in">IsSuspended</span>())
+    {
+        Context = Pool.<span class="hljs-built_in">AllocateFromPool</span>();
+    }
+    <span class="hljs-keyword">else</span>
+    {
+        Context = GReachabilityState.<span class="hljs-built_in">GetContextArray</span>()[<span class="hljs-number">0</span>];
+        Context-&gt;bDidWork = <span class="hljs-literal">false</span>;
+        InitialObjects.<span class="hljs-built_in">Reset</span>();
+    }</code></pre>
             </div>
           </div>
           <p>First, a context, <code>FWorkContext</code>, is created. This context contains the initial objects and reference information for the local thread. If incremental collection is paused, the previous incremental collection context is used directly. If it is not paused, a new work context is created. Another important variable used here is the cached list of reachable objects, <code>GReachableObjects</code> (called the “reachable object cache” below). This is a static object that stores <code>UObject*</code> pointers. It caches objects left unprocessed when incremental garbage collection is suspended. If incremental collection is suspended, these objects will be processed in the next incremental collection.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (!Private::GReachableObjects.IsEmpty())
-  {
-    // Add objects marked with the GC barrier to the inital set of objects for the next iteration of incremental reachability
-    Private::GReachableObjects.PopAllAndEmpty(InitialObjects);
-    GGCStats.NumBarrierObjects += InitialObjects.Num();
-    UE_LOG(LogGarbage, Verbose, TEXT(&quot;Adding %d object(s) marker by GC barrier to the list of objects to process&quot;), InitialObjects.Num());
-    ConditionallyAddBarrierReferencesToHistory(*Context);
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (!Private::GReachableObjects.<span class="hljs-built_in">IsEmpty</span>())
+    {
+        <span class="hljs-comment">// Add objects marked with the GC barrier to the inital set of objects for the next iteration of incremental reachability</span>
+        Private::GReachableObjects.<span class="hljs-built_in">PopAllAndEmpty</span>(InitialObjects);
+        GGCStats.NumBarrierObjects += InitialObjects.<span class="hljs-built_in">Num</span>();
+        <span class="hljs-built_in">UE_LOG</span>(LogGarbage, Verbose, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;Adding %d object(s) marker by GC barrier to the list of objects to process&quot;</span>), InitialObjects.<span class="hljs-built_in">Num</span>());
+        <span class="hljs-built_in">ConditionallyAddBarrierReferencesToHistory</span>(*Context);
+    }</code></pre>
             </div>
           </div>
           <p>Next, the function moves the objects cached in <code>GReachableObjects</code> to <code>InitialObjects</code> for later processing.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  else if (GReachabilityState.GetNumIterations() == 0 || (Stats.bFoundGarbageRef &amp;&amp; !GReachabilityState.IsSuspended()))
-  {
-    Context-&gt;InitialNativeReferences = GetInitialReferences(Options);
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (GReachabilityState.<span class="hljs-built_in">GetNumIterations</span>() == <span class="hljs-number">0</span> || (Stats.bFoundGarbageRef &amp;&amp; !GReachabilityState.<span class="hljs-built_in">IsSuspended</span>()))
+    {
+        Context-&gt;InitialNativeReferences = <span class="hljs-built_in">GetInitialReferences</span>(Options);
+    }</code></pre>
             </div>
           </div>
           <p>If the reachable object cache is empty, initialize the initial references, <code>InitialNativeRefernces</code>, in the work context. todo</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (!Private::GReachableClusters.IsEmpty())
-  {
-    // Process cluster roots that were marked as reachable by the GC barrier
-    TArray&lt;FUObjectItem*&gt; KeepClusterRefs;
-    Private::GReachableClusters.PopAllAndEmpty(KeepClusterRefs);
-    for (FUObjectItem* ObjectItem : KeepClusterRefs)
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (!Private::GReachableClusters.<span class="hljs-built_in">IsEmpty</span>())
     {
-      // Mark referenced clusters and mutable objects as reachable
-      MarkReferencedClustersAsReachable&lt;EGCOptions::None&gt;(ObjectItem-&gt;GetClusterIndex(), InitialObjects);
-    }
-  }</code></pre>
+        <span class="hljs-comment">// Process cluster roots that were marked as reachable by the GC barrier</span>
+        TArray&lt;FUObjectItem*&gt; KeepClusterRefs;
+        Private::GReachableClusters.<span class="hljs-built_in">PopAllAndEmpty</span>(KeepClusterRefs);
+        <span class="hljs-keyword">for</span> (FUObjectItem* ObjectItem : KeepClusterRefs)
+        {
+            <span class="hljs-comment">// Mark referenced clusters and mutable objects as reachable</span>
+            <span class="hljs-built_in">MarkReferencedClustersAsReachable</span>&lt;EGCOptions::None&gt;(ObjectItem-&gt;<span class="hljs-built_in">GetClusterIndex</span>(), InitialObjects);
+        }
+    }</code></pre>
             </div>
           </div>
           <p>Here, the reachable cluster cache is processed similarly to the reachable object cache above (todo). The code above marks all clusters referenced by reachable clusters as reachable.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  Context-&gt;SetInitialObjectsUnpadded(InitialObjects);</code></pre>
+              <pre><code class="language-cpp">    Context-&gt;<span class="hljs-built_in">SetInitialObjectsUnpadded</span>(InitialObjects);</code></pre>
             </div>
           </div>
           <p>todo!</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  PerformReachabilityAnalysisOnObjects(Context, Options);</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-built_in">PerformReachabilityAnalysisOnObjects</span>(Context, Options);</code></pre>
             </div>
           </div>
           <p>This function is a key part of reachability analysis. It calls the reachability analysis function according to the current configuration:
@@ -727,13 +743,13 @@ void PerformReachabilityAnalysisPass(const EGCOptions Options)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (!GReachabilityState.IsSuspended())
-  {
-    GReachabilityState.ResetWorkers();
-    Stats.AddStats(Context-&gt;Stats);
-    GReachabilityState.UpdateStats(Context-&gt;Stats);
-    Pool.ReturnToPool(Context);
-  }
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (!GReachabilityState.<span class="hljs-built_in">IsSuspended</span>())
+    {
+        GReachabilityState.<span class="hljs-built_in">ResetWorkers</span>();
+        Stats.<span class="hljs-built_in">AddStats</span>(Context-&gt;Stats);
+        GReachabilityState.<span class="hljs-built_in">UpdateStats</span>(Context-&gt;Stats);
+        Pool.<span class="hljs-built_in">ReturnToPool</span>(Context);
+    }
 }</code></pre>
             </div>
           </div>
@@ -755,78 +771,86 @@ void PerformReachabilityAnalysisPass(const EGCOptions Options)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">template&lt;bool bPerformFullPurge&gt;
-void PostCollectGarbageImpl(EObjectFlags KeepFlags)
-{
-  const double PostCollectStartTime = FPlatformTime::Seconds();
-  using namespace UE::GC;
-  using namespace UE::GC::Private;
-  if (!GIsIncrementalReachabilityPending)
-  {
-    FContextPoolScope ContextPool;
-    TConstArrayView&lt;TUniquePtr&lt;FWorkerContext&gt;&gt; AllContexts = ContextPool.PeekFree();
-    // This needs to happen before clusters get dissolved otherwisise cluster information will be missing from history
-    UpdateGCHistory(AllContexts);
-    // Reconstruct clusters if needed
-    if (GUObjectClusters.ClustersNeedDissolving())
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-keyword">template</span>&lt;<span class="hljs-type">bool</span> bPerformFullPurge&gt;
+<span class="hljs-type">void</span> <span class="hljs-title">PostCollectGarbageImpl</span><span class="hljs-params">(EObjectFlags KeepFlags)</span>
+</span>{
+    <span class="hljs-type">const</span> <span class="hljs-type">double</span> PostCollectStartTime = FPlatformTime::<span class="hljs-built_in">Seconds</span>();
+
+    <span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> UE::GC;
+    <span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> UE::GC::Private;
+
+    <span class="hljs-keyword">if</span> (!GIsIncrementalReachabilityPending)
     {
-      const double StartTime = FPlatformTime::Seconds();
-      GUObjectClusters.DissolveClusters();
-      UE_LOG(LogGarbage, Log, TEXT(&quot;%f ms for dissolving GC clusters&quot;), (FPlatformTime::Seconds() - StartTime) * 1000);
-    }
-    DumpGarbageReferencers(AllContexts);
-    const EGatherOptions GatherOptions = GetObjectGatherOptions();
-    DissolveUnreachableClusters(GatherOptions);</code></pre>
+        FContextPoolScope ContextPool;
+        TConstArrayView&lt;TUniquePtr&lt;FWorkerContext&gt;&gt; AllContexts = ContextPool.<span class="hljs-built_in">PeekFree</span>();
+        <span class="hljs-comment">// This needs to happen before clusters get dissolved otherwisise cluster information will be missing from history</span>
+        <span class="hljs-built_in">UpdateGCHistory</span>(AllContexts);
+
+        <span class="hljs-comment">// Reconstruct clusters if needed</span>
+        <span class="hljs-keyword">if</span> (GUObjectClusters.<span class="hljs-built_in">ClustersNeedDissolving</span>())
+        {
+            <span class="hljs-type">const</span> <span class="hljs-type">double</span> StartTime = FPlatformTime::<span class="hljs-built_in">Seconds</span>();
+            GUObjectClusters.<span class="hljs-built_in">DissolveClusters</span>();
+            <span class="hljs-built_in">UE_LOG</span>(LogGarbage, Log, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;%f ms for dissolving GC clusters&quot;</span>), (FPlatformTime::<span class="hljs-built_in">Seconds</span>() - StartTime) * <span class="hljs-number">1000</span>);
+        }
+
+        <span class="hljs-built_in">DumpGarbageReferencers</span>(AllContexts);
+
+        <span class="hljs-type">const</span> EGatherOptions GatherOptions = <span class="hljs-built_in">GetObjectGatherOptions</span>();
+        <span class="hljs-built_in">DissolveUnreachableClusters</span>(GatherOptions);</code></pre>
             </div>
           </div>
           <p>The logic above is mainly responsible for dissolving unreachable object clusters. I won't go into detail here.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // This needs to happen after DissolveUnreachableClusters since it can mark more objects as unreachable
-    if (GReachabilityState.GetNumIterations() &gt; 1){
-      ClearWeakReferences&lt;true&gt;(AllContexts);
-    } else {
-      ClearWeakReferences&lt;false&gt;(AllContexts);
-    }
-    if (bPerformFullPurge) {
-      ContextPool.Cleanup();
-    }
-    GGatherUnreachableObjectsState.Init();
-    if (bPerformFullPurge || !GAllowIncrementalGather || !FGCFlags::IsIncrementalGatherUnreachableSupported()) {
-      GatherUnreachableObjects(GatherOptions, /*TimeLimit =*/ 0.0);
-    }
-  }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-comment">// This needs to happen after DissolveUnreachableClusters since it can mark more objects as unreachable</span>
+        <span class="hljs-keyword">if</span> (GReachabilityState.<span class="hljs-built_in">GetNumIterations</span>() &gt; <span class="hljs-number">1</span>){
+            <span class="hljs-built_in">ClearWeakReferences</span>&lt;<span class="hljs-literal">true</span>&gt;(AllContexts);
+        } <span class="hljs-keyword">else</span> {
+            <span class="hljs-built_in">ClearWeakReferences</span>&lt;<span class="hljs-literal">false</span>&gt;(AllContexts);
+        }
+        <span class="hljs-keyword">if</span> (bPerformFullPurge) {
+            ContextPool.<span class="hljs-built_in">Cleanup</span>();
+        }
+        GGatherUnreachableObjectsState.<span class="hljs-built_in">Init</span>();
+        <span class="hljs-keyword">if</span> (bPerformFullPurge || !GAllowIncrementalGather || !FGCFlags::<span class="hljs-built_in">IsIncrementalGatherUnreachableSupported</span>()) {
+            <span class="hljs-built_in">GatherUnreachableObjects</span>(GatherOptions, <span class="hljs-comment">/*TimeLimit =*/</span> <span class="hljs-number">0.0</span>);
+        }
+    }</code></pre>
             </div>
           </div>
           <p>Mark objects as unreachable and add them to <code>GUnreachableObjects</code>.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  GIsGarbageCollectingAndLockingUObjectHashTables = false;
-  UnlockUObjectHashTables();
-  GIsGarbageCollecting = false;
-  // The hash tables lock was released when reachability analysis was done.
-  // BeginDestroy, FinishDestroy, destructors and callbacks are allowed to call functions like StaticAllocateObject and StaticFindObject.
-  // Now release the GC lock to allow async loading and other threads to perform UObject operations under the FGCScopeGuard.
-  ReleaseGCLock();</code></pre>
+              <pre><code class="language-cpp">    GIsGarbageCollectingAndLockingUObjectHashTables = <span class="hljs-literal">false</span>;
+    <span class="hljs-built_in">UnlockUObjectHashTables</span>();
+
+    GIsGarbageCollecting = <span class="hljs-literal">false</span>;
+
+    <span class="hljs-comment">// The hash tables lock was released when reachability analysis was done.</span>
+    <span class="hljs-comment">// BeginDestroy, FinishDestroy, destructors and callbacks are allowed to call functions like StaticAllocateObject and StaticFindObject.</span>
+    <span class="hljs-comment">// Now release the GC lock to allow async loading and other threads to perform UObject operations under the FGCScopeGuard.</span>
+    <span class="hljs-built_in">ReleaseGCLock</span>();</code></pre>
             </div>
           </div>
           <p>Only now is reachability analysis fully complete. The process above runs on the main GC thread. Here, the GC lock is released so that subsequent work can run in parallel.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (!GIsIncrementalReachabilityPending)
-  {
-    ...
-    // Perform a full purge by not using a time limit for the incremental purge.
-    if (bPerformFullPurge)
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (!GIsIncrementalReachabilityPending)
     {
-      IncrementalPurgeGarbage(false);
+        ...
+        <span class="hljs-comment">// Perform a full purge by not using a time limit for the incremental purge.</span>
+        <span class="hljs-keyword">if</span> (bPerformFullPurge)
+        {
+            <span class="hljs-built_in">IncrementalPurgeGarbage</span>(<span class="hljs-literal">false</span>);
+        }
+        ...
     }
-    ...
-  }
-  //... log and trace
+
+    <span class="hljs-comment">//... log and trace</span>
 }</code></pre>
             </div>
           </div>
@@ -841,19 +865,20 @@ void PostCollectGarbageImpl(EObjectFlags KeepFlags)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">while (Iterator.Index &lt;= Iterator.LastIndex)
+              <pre><code class="language-cpp"><span class="hljs-keyword">while</span> (Iterator.Index &lt;= Iterator.LastIndex)
 {
-  FUObjectItem* ObjectItem = &amp;GUObjectArray.GetObjectItemArrayUnsafe()[Iterator.Index++];
-  if (FGCFlags::IsMaybeUnreachable_ForGC(ObjectItem))
-  {
-    checkf(!ObjectItem-&gt;HasAnyFlags(EInternalObjectFlags::ClusterRoot), TEXT(&quot;Unreachable cluster root found. Unreachable clusters should have been dissolved in DissolveUnreachableClusters!&quot;));
-    FGCFlags::SetUnreachable(ObjectItem);
-    Iterator.Payload.Add({ ObjectItem });
-  }
-  if (Timer.IsTimeLimitExceeded())
-  {
-    return;
-  }
+    FUObjectItem* ObjectItem = &amp;GUObjectArray.<span class="hljs-built_in">GetObjectItemArrayUnsafe</span>()[Iterator.Index++];
+    <span class="hljs-keyword">if</span> (FGCFlags::<span class="hljs-built_in">IsMaybeUnreachable_ForGC</span>(ObjectItem))
+    {
+        <span class="hljs-built_in">checkf</span>(!ObjectItem-&gt;<span class="hljs-built_in">HasAnyFlags</span>(EInternalObjectFlags::ClusterRoot), <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;Unreachable cluster root found. Unreachable clusters should have been dissolved in DissolveUnreachableClusters!&quot;</span>));
+        FGCFlags::<span class="hljs-built_in">SetUnreachable</span>(ObjectItem);
+        Iterator.Payload.<span class="hljs-built_in">Add</span>({ ObjectItem });
+    }
+
+    <span class="hljs-keyword">if</span> (Timer.<span class="hljs-built_in">IsTimeLimitExceeded</span>())
+    {
+        <span class="hljs-keyword">return</span>;
+    }
 }</code></pre>
             </div>
           </div>
@@ -871,18 +896,20 @@ void PostCollectGarbageImpl(EObjectFlags KeepFlags)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (IsIncrementalUnhashPending())
-    {
-      bTimeLimitReached = UnhashUnreachableObjects(bUseTimeLimit, TimeLimit);
-      if (GUnrechableObjectIndex &gt;= GUnreachableObjects.Num())
-      {
-        FScopedCBDProfile::DumpProfile();
-      }
-    }
-    if (!bTimeLimitReached)
-    {
-      bCompleted = IncrementalDestroyGarbage(bUseTimeLimit, TimeLimit);
-    }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsIncrementalUnhashPending</span>())
+        {
+            bTimeLimitReached = <span class="hljs-built_in">UnhashUnreachableObjects</span>(bUseTimeLimit, TimeLimit);
+
+            <span class="hljs-keyword">if</span> (GUnrechableObjectIndex &gt;= GUnreachableObjects.<span class="hljs-built_in">Num</span>())
+            {
+                FScopedCBDProfile::<span class="hljs-built_in">DumpProfile</span>();
+            }
+        }
+
+        <span class="hljs-keyword">if</span> (!bTimeLimitReached)
+        {
+            bCompleted = <span class="hljs-built_in">IncrementalDestroyGarbage</span>(bUseTimeLimit, TimeLimit);
+        }</code></pre>
             </div>
           </div>
           <p>In this code, the engine calls <code>UnhashUnreachableObjects()</code>. Its main functions are to:</p>
@@ -901,32 +928,34 @@ void PostCollectGarbageImpl(EObjectFlags KeepFlags)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">bool IncrementalDestroyGarbage(bool bUseTimeLimit, double TimeLimit)
-{
-  ...
-      while (GObjCurrentPurgeObjectIndex &lt; GUnreachableObjects.Num())
-      {
-        FUObjectItem* ObjectItem = GUnreachableObjects[GObjCurrentPurgeObjectIndex].ObjectItem;
-        checkSlow(ObjectItem);
-        check(!FGCFlags::IsReachable_ForGC(ObjectItem) &amp;&amp; FGCFlags::IsMaybeUnreachable_ForGC(ObjectItem));
-        if (ObjectItem-&gt;IsUnreachable())
-        {
-          UObject* Object = static_cast&lt;UObject*&gt;(ObjectItem-&gt;Object);
-          // Object should always have had BeginDestroy called on it and never already be destroyed
-          check( Object-&gt;HasAnyFlags( RF_BeginDestroyed ) &amp;&amp; !Object-&gt;HasAnyFlags( RF_FinishDestroyed ) );
-          // Only proceed with destroying the object if the asynchronous cleanup started by BeginDestroy has finished.
-          if(Object-&gt;IsReadyForFinishDestroy())
-          {
-            UE::GC::GDetailedStats.IncPurgeCount(Object);
-            // Send FinishDestroy message.
-            Object-&gt;ConditionalFinishDestroy();
-          }
-          else
-          {
-            GGCObjectsPendingDestruction.Add(Object);
-            GGCObjectsPendingDestructionCount++;
-          }
-        }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">IncrementalDestroyGarbage</span><span class="hljs-params">(<span class="hljs-type">bool</span> bUseTimeLimit, <span class="hljs-type">double</span> TimeLimit)</span>
+</span>{
+    ...
+            <span class="hljs-keyword">while</span> (GObjCurrentPurgeObjectIndex &lt; GUnreachableObjects.<span class="hljs-built_in">Num</span>())
+            {
+                FUObjectItem* ObjectItem = GUnreachableObjects[GObjCurrentPurgeObjectIndex].ObjectItem;
+                <span class="hljs-built_in">checkSlow</span>(ObjectItem);
+
+                <span class="hljs-built_in">check</span>(!FGCFlags::<span class="hljs-built_in">IsReachable_ForGC</span>(ObjectItem) &amp;&amp; FGCFlags::<span class="hljs-built_in">IsMaybeUnreachable_ForGC</span>(ObjectItem));
+                <span class="hljs-keyword">if</span> (ObjectItem-&gt;<span class="hljs-built_in">IsUnreachable</span>())
+                {
+                    UObject* Object = <span class="hljs-keyword">static_cast</span>&lt;UObject*&gt;(ObjectItem-&gt;Object);
+                    <span class="hljs-comment">// Object should always have had BeginDestroy called on it and never already be destroyed</span>
+                    <span class="hljs-built_in">check</span>( Object-&gt;<span class="hljs-built_in">HasAnyFlags</span>( RF_BeginDestroyed ) &amp;&amp; !Object-&gt;<span class="hljs-built_in">HasAnyFlags</span>( RF_FinishDestroyed ) );
+
+                    <span class="hljs-comment">// Only proceed with destroying the object if the asynchronous cleanup started by BeginDestroy has finished.</span>
+                    <span class="hljs-keyword">if</span>(Object-&gt;<span class="hljs-built_in">IsReadyForFinishDestroy</span>())
+                    {
+                        UE::GC::GDetailedStats.<span class="hljs-built_in">IncPurgeCount</span>(Object);
+                        <span class="hljs-comment">// Send FinishDestroy message.</span>
+                        Object-&gt;<span class="hljs-built_in">ConditionalFinishDestroy</span>();
+                    }
+                    <span class="hljs-keyword">else</span>
+                    {
+                        GGCObjectsPendingDestruction.<span class="hljs-built_in">Add</span>(Object);
+                        GGCObjectsPendingDestructionCount++;
+                    }
+                }</code></pre>
             </div>
           </div>
           <p>This part traverses all unreachable objects in <code>GUnreachableObjects</code> and calls their <code>FinishDestory()</code> methods. If <code>IsReadyForFinishDestroy()</code> is not satisfied, processing is deferred (<code>GGCObjectsPendingDestruction</code>). Note that objects are not removed from <code>GUnreachableObjects</code> at this point, nor is their memory freed. Memory will be freed after all objects have executed <code>FinishDestroy</code>.</p>
@@ -947,33 +976,34 @@ void PostCollectGarbageImpl(EObjectFlags KeepFlags)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        ++GObjCurrentPurgeObjectIndex;
-        // Only check time limit every so often to avoid calling FPlatformTime::Seconds too often.
-        const bool bPollTimeLimit = ((TimeLimitTimePollCounter++) % TimeLimitEnforcementGranularityForDestroy == 0);
-        if( bUseTimeLimit &amp;&amp; bPollTimeLimit &amp;&amp; ((FPlatformTime::Seconds() - GCStartTime) &gt; TimeLimit) )
-        {
-          bTimeLimitReached = true;
-          break;
-        }
-      }
-    }</code></pre>
+              <pre><code class="language-cpp">                ++GObjCurrentPurgeObjectIndex;
+
+                <span class="hljs-comment">// Only check time limit every so often to avoid calling FPlatformTime::Seconds too often.</span>
+                <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bPollTimeLimit = ((TimeLimitTimePollCounter++) % TimeLimitEnforcementGranularityForDestroy == <span class="hljs-number">0</span>);
+                <span class="hljs-keyword">if</span>( bUseTimeLimit &amp;&amp; bPollTimeLimit &amp;&amp; ((FPlatformTime::<span class="hljs-built_in">Seconds</span>() - GCStartTime) &gt; TimeLimit) )
+                {
+                    bTimeLimitReached = <span class="hljs-literal">true</span>;
+                    <span class="hljs-keyword">break</span>;
+                }
+            }
+        }</code></pre>
             </div>
           </div>
           <p>Next, the engine checks whether garbage collection has timed out. If so, it exits the while loop. At this point, <code>FinishDestroy()</code> has not yet been called on all garbage objects. A long stretch of code below handles objects whose processing was deferred in <code>GGCObjectsPendingDestruction</code>.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // Have we finished the first round of attempting to call FinishDestroy on unreachable objects?
-    if (GObjCurrentPurgeObjectIndex &gt;= GUnreachableObjects.Num())
-    {
-      ...
-      while( GGCObjectsPendingDestructionCount &gt; 0 )
-      {
-        int32 CurPendingObjIndex = 0;
-        while( CurPendingObjIndex &lt; GGCObjectsPendingDestructionCount )
+              <pre><code class="language-cpp">        <span class="hljs-comment">// Have we finished the first round of attempting to call FinishDestroy on unreachable objects?</span>
+        <span class="hljs-keyword">if</span> (GObjCurrentPurgeObjectIndex &gt;= GUnreachableObjects.<span class="hljs-built_in">Num</span>())
         {
-          ...
-        }</code></pre>
+            ...
+            <span class="hljs-keyword">while</span>( GGCObjectsPendingDestructionCount &gt; <span class="hljs-number">0</span> )
+            {
+                int32 CurPendingObjIndex = <span class="hljs-number">0</span>;
+                <span class="hljs-keyword">while</span>( CurPendingObjIndex &lt; GGCObjectsPendingDestructionCount )
+                {
+                    ...
+                }</code></pre>
             </div>
           </div>
           <p>The outer while loop repeatedly polls <code>GGCObjectsPendingDestruction</code> until the time limit is exceeded or no objects remain pending destruction. An empty array means all work is complete, and the process will enter the memory release phase.</p>
@@ -981,67 +1011,67 @@ void PostCollectGarbageImpl(EObjectFlags KeepFlags)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        if( bUseTimeLimit )
-        {
-          break;
-        }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">if</span>( bUseTimeLimit )
+                {
+                    <span class="hljs-keyword">break</span>;
+                }</code></pre>
             </div>
           </div>
           <p>If a per-frame time limit for CG is set and we have completed one full iteration over all remaining objects, the loop exits immediately, even if time or unprocessed objects remain. At this point, it is likely waiting for the render thread, for example to release resources. Unfinished work continues in the next frame.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        else if( GGCObjectsPendingDestructionCount &gt; 0 ) {
-          if (FPlatformProperties::RequiresCookedData()) {...}
-// Sleep before the next pass to give the render thread some time to release fences.
-          FPlatformProcess::Sleep( 0 );
-        }
-        LastLoopObjectsPendingDestructionCount = GGCObjectsPendingDestructionCount;
-      }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span>( GGCObjectsPendingDestructionCount &gt; <span class="hljs-number">0</span> ) {
+                    <span class="hljs-keyword">if</span> (FPlatformProperties::<span class="hljs-built_in">RequiresCookedData</span>()) {...}
+<span class="hljs-comment">// Sleep before the next pass to give the render thread some time to release fences.</span>
+                    FPlatformProcess::<span class="hljs-built_in">Sleep</span>( <span class="hljs-number">0</span> );
+                }
+                LastLoopObjectsPendingDestructionCount = GGCObjectsPendingDestructionCount;
+            }</code></pre>
             </div>
           </div>
           <p>If no time limit is set, the engine checks elapsed time at the end of a loop and prints a log message to alert the developer if it considers the duration too long.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      // Have all objects been destroyed now?
-      if( GGCObjectsPendingDestructionCount == 0 )
-      {
-        ...
-// Release memory we used for objects pending destruction, leaving some slack space
-        GGCObjectsPendingDestruction.Empty( 256 );
-// Destroy has been routed to all objects so it's safe to delete objects now.
-        GObjFinishDestroyHasBeenRoutedToAllObjects = true;
-        GObjCurrentPurgeObjectIndexNeedsReset = true;
-        GWarningTimeOutHasBeenDisplayedGC = false;
-      }
-    }
-  }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-comment">// Have all objects been destroyed now?</span>
+            <span class="hljs-keyword">if</span>( GGCObjectsPendingDestructionCount == <span class="hljs-number">0</span> )
+            {
+                ...
+<span class="hljs-comment">// Release memory we used for objects pending destruction, leaving some slack space</span>
+                GGCObjectsPendingDestruction.<span class="hljs-built_in">Empty</span>( <span class="hljs-number">256</span> );
+<span class="hljs-comment">// Destroy has been routed to all objects so it&#x27;s safe to delete objects now.</span>
+                GObjFinishDestroyHasBeenRoutedToAllObjects = <span class="hljs-literal">true</span>;
+                GObjCurrentPurgeObjectIndexNeedsReset = <span class="hljs-literal">true</span>;
+                GWarningTimeOutHasBeenDisplayedGC = <span class="hljs-literal">false</span>;
+            }
+        }
+    }</code></pre>
             </div>
           </div>
           <p>After leaving the loop, it checks once more whether <code>FinishDestroy</code> has completed. If the pending destruction array is not empty, it will be processed in this function in the next frame. If it is empty, all destruction work is complete, and memory can be freed! The function then sets <code>GObjFinishDestroyHasBeenRoutedToAllObjects</code> to <code>true</code>. This Boolean will be used shortly. The following code is where memory is actually freed.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (GObjFinishDestroyHasBeenRoutedToAllObjects &amp;&amp; !bTimeLimitReached)
-  {
-    ...
-    GUObjectPurge.DestroyObjects(bUseTimeLimit, TimeLimit, GCStartTime);
-    ...
-    if (GUObjectPurge.IsFinished())
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (GObjFinishDestroyHasBeenRoutedToAllObjects &amp;&amp; !bTimeLimitReached)
     {
-      bCompleted = true;
-      ...
+        ...
+        GUObjectPurge.<span class="hljs-built_in">DestroyObjects</span>(bUseTimeLimit, TimeLimit, GCStartTime);
+        ...
+        <span class="hljs-keyword">if</span> (GUObjectPurge.<span class="hljs-built_in">IsFinished</span>())
+        {
+            bCompleted = <span class="hljs-literal">true</span>;
+            ...
+        }
     }
-  }
-  //...log</code></pre>
+    <span class="hljs-comment">//...log</span></code></pre>
             </div>
           </div>
           <p>I've kept only the core call here. The key is <code>DestroyObjects()</code>, which traverses <code>GUnreachableObjects</code> and frees their memory. I won't go deeper into memory release here. After all objects have been freed, <code>bCompleted</code> is set to <code>true</code> and returned at the end.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  return bCompleted;
+              <pre><code class="language-cpp">    <span class="hljs-keyword">return</span> bCompleted;
 }</code></pre>
             </div>
           </div>
@@ -1065,39 +1095,40 @@ The way to check directly whether a <code>UObjet</code> is garbage is to use <co
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UWorld::CleanupActors()
-{
-  // 遍历所有世界
-  for (ULevel* Level : Levels)
-  {
-    if(ensure(Level != nullptr) &amp;&amp; (CurrentLevelPendingVisibility != Level))
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UWorld::CleanupActors</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-comment">// 遍历所有世界</span>
+    <span class="hljs-keyword">for</span> (ULevel* Level : Levels)
     {
-      const int32 FirstDynamicIndex = 2;
-      int32 NumActorsToRemove = 0;
-      // 反向遍历 Actors，因为会发生删除 Actor
-      for(int32 ActorIndex=Level-&gt;Actors.Num()-1;
-        ActorIndex&gt;=FirstDynamicIndex;
-        ActorIndex-- )
-      {
-        // 为了减少内存操作次数，在遇到空 Actor 时，
-        // 引擎会增加一个连续空 Actor 计数，即上面的 NumActorsToRemove
-        // 在遇到非空对象的时候，才会把之前遇到的一系列连续的空 Actor 删除
-        if (Level-&gt;Actors[ActorIndex] == nullptr)
+        <span class="hljs-keyword">if</span>(<span class="hljs-built_in">ensure</span>(Level != <span class="hljs-literal">nullptr</span>) &amp;&amp; (CurrentLevelPendingVisibility != Level))
         {
-          ++NumActorsToRemove;
+
+            <span class="hljs-type">const</span> int32 FirstDynamicIndex = <span class="hljs-number">2</span>;
+            int32 NumActorsToRemove = <span class="hljs-number">0</span>;
+            <span class="hljs-comment">// 反向遍历 Actors，因为会发生删除 Actor</span>
+            <span class="hljs-keyword">for</span>(int32 ActorIndex=Level-&gt;Actors.<span class="hljs-built_in">Num</span>()<span class="hljs-number">-1</span>;
+                ActorIndex&gt;=FirstDynamicIndex;
+                ActorIndex-- )
+            {
+                <span class="hljs-comment">// 为了减少内存操作次数，在遇到空 Actor 时，</span>
+                <span class="hljs-comment">// 引擎会增加一个连续空 Actor 计数，即上面的 NumActorsToRemove</span>
+                <span class="hljs-comment">// 在遇到非空对象的时候，才会把之前遇到的一系列连续的空 Actor 删除</span>
+                <span class="hljs-keyword">if</span> (Level-&gt;Actors[ActorIndex] == <span class="hljs-literal">nullptr</span>)
+                {
+                    ++NumActorsToRemove;
+                }
+                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (NumActorsToRemove &gt; <span class="hljs-number">0</span>)
+                {
+                    Level-&gt;Actors.<span class="hljs-built_in">RemoveAt</span>(ActorIndex<span class="hljs-number">+1</span>, NumActorsToRemove, EAllowShrinking::No);
+                    NumActorsToRemove = <span class="hljs-number">0</span>;
+                }
+            }
+            <span class="hljs-keyword">if</span> (NumActorsToRemove &gt; <span class="hljs-number">0</span>)
+            {
+                Level-&gt;Actors.<span class="hljs-built_in">RemoveAt</span>(FirstDynamicIndex, NumActorsToRemove, EAllowShrinking::No);
+            }
         }
-        else if (NumActorsToRemove &gt; 0)
-        {
-          Level-&gt;Actors.RemoveAt(ActorIndex+1, NumActorsToRemove, EAllowShrinking::No);
-          NumActorsToRemove = 0;
-        }
-      }
-      if (NumActorsToRemove &gt; 0)
-      {
-        Level-&gt;Actors.RemoveAt(FirstDynamicIndex, NumActorsToRemove, EAllowShrinking::No);
-      }
     }
-  }
 }</code></pre>
             </div>
           </div>
@@ -1118,19 +1149,20 @@ The way to check directly whether a <code>UObjet</code> is garbage is to use <co
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  typedef void(FRealtimeGC::*ReachabilityAnalysisFn)(FWorkerContext&amp;);
-  /** Pointers to functions used for Reachability Analysis */
-  ReachabilityAnalysisFn ReachabilityAnalysisFunctions[8];</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-function"><span class="hljs-keyword">typedef</span> <span class="hljs-title">void</span><span class="hljs-params">(FRealtimeGC::*ReachabilityAnalysisFn)</span><span class="hljs-params">(FWorkerContext&amp;)</span></span>;
+
+    <span class="hljs-comment">/** Pointers to functions used for Reachability Analysis */</span>
+    ReachabilityAnalysisFn ReachabilityAnalysisFunctions[<span class="hljs-number">8</span>];</code></pre>
             </div>
           </div>
           <p>This array of function pointers is initialized in the constructor of <code>FRealtimeGC</code>. Here is the initialization code for <code>EGCOptions::None</code>:</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">FRealtimeGC()
+              <pre><code class="language-cpp"><span class="hljs-built_in">FRealtimeGC</span>()
 {
-  ReachabilityAnalysisFunctions[GetGCFunctionIndex(EGCOptions::None)] = &amp;FRealtimeGC::PerformReachabilityAnalysisOnObjectsInternal&lt;EGCOptions::None | EGCOptions::None&gt;;
-  ...
+    ReachabilityAnalysisFunctions[<span class="hljs-built_in">GetGCFunctionIndex</span>(EGCOptions::None)] = &amp;FRealtimeGC::PerformReachabilityAnalysisOnObjectsInternal&lt;EGCOptions::None | EGCOptions::None&gt;;
+    ...
 }</code></pre>
             </div>
           </div>
@@ -1138,14 +1170,14 @@ The way to check directly whether a <code>UObjet</code> is garbage is to use <co
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  template &lt;EGCOptions Options&gt;
-  void PerformReachabilityAnalysisOnObjectsInternal(FWorkerContext&amp; Context)
-  {
-    TRACE_CPUPROFILER_EVENT_SCOPE(PerformReachabilityAnalysisOnObjectsInternal);
-    //... Editor Only
-    TReachabilityProcessor&lt;Options&gt; Processor;
-    CollectReferencesForGC&lt;TReachabilityCollector&lt;Options&gt;&gt;(Processor, Context);
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">template</span> &lt;EGCOptions Options&gt;
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">PerformReachabilityAnalysisOnObjectsInternal</span><span class="hljs-params">(FWorkerContext&amp; Context)</span>
+    </span>{
+        <span class="hljs-built_in">TRACE_CPUPROFILER_EVENT_SCOPE</span>(PerformReachabilityAnalysisOnObjectsInternal);
+        <span class="hljs-comment">//... Editor Only</span>
+        TReachabilityProcessor&lt;Options&gt; Processor;
+        CollectReferencesForGC&lt;TReachabilityCollector&lt;Options&gt;&gt;(Processor, Context);
+    }</code></pre>
             </div>
           </div>
           <ul>
@@ -1157,22 +1189,25 @@ The way to check directly whether a <code>UObjet</code> is garbage is to use <co
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">template&lt;class CollectorType, class ProcessorType&gt;
-FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FWorkerContext&amp; Context)
-{
-    using FastReferenceCollector = TFastReferenceCollector&lt;ProcessorType, CollectorType&gt;;
-    if constexpr (IsParallel(ProcessorType::Options))
-    {       ProcessAsync([](void* P, FWorkerContext&amp; C) { FastReferenceCollector(*reinterpret_cast&lt;ProcessorType*&gt;(P)).ProcessObjectArray(C); }, &amp;Processor, Context);
-    }    else
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> CollectorType, <span class="hljs-keyword">class</span> ProcessorType&gt;
+FORCEINLINE <span class="hljs-type">void</span> <span class="hljs-title">CollectReferencesForGC</span><span class="hljs-params">(ProcessorType&amp; Processor, UE::GC::FWorkerContext&amp; Context)</span>
+</span>{
+    <span class="hljs-keyword">using</span> FastReferenceCollector = TFastReferenceCollector&lt;ProcessorType, CollectorType&gt;;
+
+    <span class="hljs-function"><span class="hljs-keyword">if</span> <span class="hljs-title">constexpr</span> <span class="hljs-params">(IsParallel(ProcessorType::Options))</span>
+    </span>{       <span class="hljs-built_in">ProcessAsync</span>([](<span class="hljs-type">void</span>* P, FWorkerContext&amp; C) { <span class="hljs-built_in">FastReferenceCollector</span>(*<span class="hljs-keyword">reinterpret_cast</span>&lt;ProcessorType*&gt;(P)).<span class="hljs-built_in">ProcessObjectArray</span>(C); }, &amp;Processor, Context);
+    }    <span class="hljs-keyword">else</span>
     {
-       if (!GReachabilityState.IsSuspended())
-       {          GReachabilityState.SetupWorkers(1);
-          GReachabilityState.GetContextArray()[0] = &amp;Context;
+       <span class="hljs-keyword">if</span> (!GReachabilityState.<span class="hljs-built_in">IsSuspended</span>())
+       {          GReachabilityState.<span class="hljs-built_in">SetupWorkers</span>(<span class="hljs-number">1</span>);
+          GReachabilityState.<span class="hljs-built_in">GetContextArray</span>()[<span class="hljs-number">0</span>] = &amp;Context;
        }
-       FastReferenceCollector(Processor).ProcessObjectArray(Context);
-       Context.ResetInitialObjects();
-       Context.InitialNativeReferences = TConstArrayView&lt;UObject**&gt;();
-       GReachabilityState.CheckIfAnyContextIsSuspended();
+       <span class="hljs-built_in">FastReferenceCollector</span>(Processor).<span class="hljs-built_in">ProcessObjectArray</span>(Context);
+
+       Context.<span class="hljs-built_in">ResetInitialObjects</span>();
+       Context.InitialNativeReferences = <span class="hljs-built_in">TConstArrayView</span>&lt;UObject**&gt;();
+
+       GReachabilityState.<span class="hljs-built_in">CheckIfAnyContextIsSuspended</span>();
     }}</code></pre>
             </div>
           </div>
@@ -1180,21 +1215,23 @@ FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FW
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">FastReferenceCollector(Processor).ProcessObjectArray(Context);</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-built_in">FastReferenceCollector</span>(Processor).<span class="hljs-built_in">ProcessObjectArray</span>(Context);</code></pre>
             </div>
           </div>
           <p><code>ProcessObjectArray()</code> recursively traverses the object reference chain and marks all reachable objects. Below is a detailed analysis:</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  void ProcessObjectArray(FWorkerContext&amp; Context)
-  {
-    Context.bDidWork = true;
-    Context.bIsSuspended = false;
-    static_assert(!EnumHasAllFlags(Options, EGCOptions::Parallel | EGCOptions::AutogenerateSchemas), &quot;Can't assemble token streams in parallel&quot;);
-    CollectorType Collector(Processor, Context);
-    // Either TDirectDispatcher living on the stack or TBatchDispatcher reference owned by Collector
-    decltype(GetDispatcher(Collector, Processor, Context)) Dispatcher = GetDispatcher(Collector, Processor, Context);</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">ProcessObjectArray</span><span class="hljs-params">(FWorkerContext&amp; Context)</span>
+    </span>{
+        Context.bDidWork = <span class="hljs-literal">true</span>;
+        Context.bIsSuspended = <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">static_assert</span>(!<span class="hljs-built_in">EnumHasAllFlags</span>(Options, EGCOptions::Parallel | EGCOptions::AutogenerateSchemas), <span class="hljs-string">&quot;Can&#x27;t assemble token streams in parallel&quot;</span>);
+
+        <span class="hljs-function">CollectorType <span class="hljs-title">Collector</span><span class="hljs-params">(Processor, Context)</span></span>;
+
+        <span class="hljs-comment">// Either TDirectDispatcher living on the stack or TBatchDispatcher reference owned by Collector</span>
+        <span class="hljs-keyword">decltype</span>(<span class="hljs-built_in">GetDispatcher</span>(Collector, Processor, Context)) Dispatcher = <span class="hljs-built_in">GetDispatcher</span>(Collector, Processor, Context);</code></pre>
             </div>
           </div>
           <p>First, the function initializes the work context and creates a collector and a dispatcher:</p>
@@ -1210,13 +1247,13 @@ FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FW
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
               <pre><code class="language-cpp">StoleContext:
-    // Process initial references first
-    Context.ReferencingObject = FGCObject::GGCObjectReferencer;
-    for (UObject** InitialReference : Context.InitialNativeReferences)
-    {
-      Dispatcher.HandleKillableReference(*InitialReference, EMemberlessId::InitialReference, EOrigin::Other);
-    }
-    TConstArrayView&lt;UObject*&gt; CurrentObjects = Context.InitialObjects;</code></pre>
+        <span class="hljs-comment">// Process initial references first</span>
+        Context.ReferencingObject = FGCObject::GGCObjectReferencer;
+        <span class="hljs-keyword">for</span> (UObject** InitialReference : Context.InitialNativeReferences)
+        {
+            Dispatcher.<span class="hljs-built_in">HandleKillableReference</span>(*InitialReference, EMemberlessId::InitialReference, EOrigin::Other);
+        }
+        TConstArrayView&lt;UObject*&gt; CurrentObjects = Context.InitialObjects;</code></pre>
             </div>
           </div>
           <p>This code obtains the root objects from the context.</p>
@@ -1228,10 +1265,10 @@ FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FW
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    while (true)
-    {
-      Context.Stats.AddObjects(CurrentObjects.Num());
-      ProcessObjects(Dispatcher, CurrentObjects);</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>)
+        {
+            Context.Stats.<span class="hljs-built_in">AddObjects</span>(CurrentObjects.<span class="hljs-built_in">Num</span>());
+            <span class="hljs-built_in">ProcessObjects</span>(Dispatcher, CurrentObjects);</code></pre>
             </div>
           </div>
           <ul>
@@ -1245,24 +1282,24 @@ FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FW
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      // Free finished work block
-      if (CurrentObjects.GetData() != Context.InitialObjects.GetData())
-      {
-        Context.ObjectsToSerialize.FreeOwningBlock(CurrentObjects.GetData());
-      }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-comment">// Free finished work block</span>
+            <span class="hljs-keyword">if</span> (CurrentObjects.<span class="hljs-built_in">GetData</span>() != Context.InitialObjects.<span class="hljs-built_in">GetData</span>())
+            {
+                Context.ObjectsToSerialize.<span class="hljs-built_in">FreeOwningBlock</span>(CurrentObjects.<span class="hljs-built_in">GetData</span>());
+            }</code></pre>
             </div>
           </div>
           <p>Once <code>CurrentObjects</code> has been traversed, it is no longer needed, so it is freed here. (Of course, the initial object list cannot be freed, which is why the condition is necessary.)</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      if (Processor.IsTimeLimitExceeded())
-      {
-        FlushWork(Dispatcher);
-        Dispatcher.Suspend();
-        SuspendWork(Context);
-        return;
-      }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-keyword">if</span> (Processor.<span class="hljs-built_in">IsTimeLimitExceeded</span>())
+            {
+                <span class="hljs-built_in">FlushWork</span>(Dispatcher);
+                Dispatcher.<span class="hljs-built_in">Suspend</span>();
+                <span class="hljs-built_in">SuspendWork</span>(Context);
+                <span class="hljs-keyword">return</span>;
+            }</code></pre>
             </div>
           </div>
           <p>This code checks whether incremental collection has exceeded its time budget for one frame. If it has timed out, collection is paused and resumes in the next frame.</p>
@@ -1283,31 +1320,32 @@ FORCEINLINE void CollectReferencesForGC(ProcessorType&amp; Processor, UE::GC::FW
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      int32 BlockSize = FWorkBlock::ObjectCapacity;
-      FWorkBlockifier&amp; RemainingObjects = Context.ObjectsToSerialize;
-      FWorkBlock* Block = RemainingObjects.PopFullBlock&lt;Options&gt;();</code></pre>
+              <pre><code class="language-cpp">            int32 BlockSize = FWorkBlock::ObjectCapacity;
+            FWorkBlockifier&amp; RemainingObjects = Context.ObjectsToSerialize;
+            FWorkBlock* Block = RemainingObjects.<span class="hljs-built_in">PopFullBlock</span>&lt;Options&gt;();</code></pre>
             </div>
           </div>
           <p>This code takes a full-sized work block (<code>FWorkBlock</code>) from the objects currently awaiting processing. If a full work block cannot be obtained (the pending count is greater than the block capacity), more fine-grained work allocation follows:</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      if (!Block)
-      {
-        if constexpr (bIsParallel)
-        {
-          FSlowARO::ProcessUnbalancedCalls(Context, Collector);
-        }
+              <pre><code class="language-cpp">            <span class="hljs-keyword">if</span> (!Block)
+            {
+                <span class="hljs-function"><span class="hljs-keyword">if</span> <span class="hljs-title">constexpr</span> <span class="hljs-params">(bIsParallel)</span>
+                </span>{
+                    FSlowARO::<span class="hljs-built_in">ProcessUnbalancedCalls</span>(Context, Collector);
+                }
+
 StoleARO:
-        FlushWork(Dispatcher);</code></pre>
+                <span class="hljs-built_in">FlushWork</span>(Dispatcher);</code></pre>
             </div>
           </div>
           <p><code>FlushWork(Dispatcher)</code> merges the local thread's task results into the shared <code>RemainingObjects</code>. This increases the number of objects in <code>RemainingObjects</code>, and the engine then tries to obtain a work block again below:</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        if (Block = RemainingObjects.PopFullBlock&lt;Options&gt;(); Block);
-        else if (Block = RemainingObjects.PopPartialBlock(/* out if successful */ BlockSize); Block);</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">if</span> (Block = RemainingObjects.<span class="hljs-built_in">PopFullBlock</span>&lt;Options&gt;(); Block);
+                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (Block = RemainingObjects.<span class="hljs-built_in">PopPartialBlock</span>(<span class="hljs-comment">/* out if successful */</span> BlockSize); Block);</code></pre>
             </div>
           </div>
           <p>If it still cannot take out a work block, it takes just one work block. If it cannot take even one, this thread's work is finished.</p>
@@ -1322,16 +1360,16 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        else if (bIsParallel) // if constexpr yields MSVC unreferenced label warning
-        {
-          switch (StealWork(/* in-out */ Context, Collector, /* out */ Block, Options))
-          {
-            case ELoot::Nothing:  break;        // Done, stop working
-            case ELoot::Block: break;        // Stole full block, process it
-            case ELoot::ARO:  goto StoleARO;    // Stole and made ARO calls that feed into Dispatcher queues and RemainingObjects
-            case ELoot::Context:  goto StoleContext;  // Stole initial references and initial objects worker that hasn't started working
-          }
-        }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (bIsParallel) <span class="hljs-comment">// if constexpr yields MSVC unreferenced label warning</span>
+                {
+                    <span class="hljs-keyword">switch</span> (<span class="hljs-built_in">StealWork</span>(<span class="hljs-comment">/* in-out */</span> Context, Collector, <span class="hljs-comment">/* out */</span> Block, Options))
+                    {
+                        <span class="hljs-keyword">case</span> ELoot::Nothing:    <span class="hljs-keyword">break</span>;                <span class="hljs-comment">// Done, stop working</span>
+                        <span class="hljs-keyword">case</span> ELoot::Block: <span class="hljs-keyword">break</span>;                <span class="hljs-comment">// Stole full block, process it</span>
+                        <span class="hljs-keyword">case</span> ELoot::ARO:    <span class="hljs-keyword">goto</span> StoleARO;        <span class="hljs-comment">// Stole and made ARO calls that feed into Dispatcher queues and RemainingObjects</span>
+                        <span class="hljs-keyword">case</span> ELoot::Context:    <span class="hljs-keyword">goto</span> StoleContext;    <span class="hljs-comment">// Stole initial references and initial objects worker that hasn&#x27;t started working</span>
+                    }
+                }</code></pre>
             </div>
           </div>
           <p>Now that this thread has no work left, <code>StealWork()</code> attempts to obtain unfinished work from other threads. Based on the current context, it returns an <code>ELoot</code> enum indicating the kind of work the current task can steal. <code>StealWork()</code> also directly assigns to the work context passed in.</p>
@@ -1353,27 +1391,27 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        if (!Block)
-        {
-          break;
-        }
-      }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-keyword">if</span> (!Block)
+                {
+                    <span class="hljs-keyword">break</span>;
+                }
+            }</code></pre>
             </div>
           </div>
           <p>An empty Block means neither <code>RemainingObjects</code> nor the other threads have any work left to do. The while loop therefore exits, ending the traversal.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      CurrentObjects = MakeArrayView(Block-&gt;Objects, BlockSize);
-    } // while (true)</code></pre>
+              <pre><code class="language-cpp">            CurrentObjects = <span class="hljs-built_in">MakeArrayView</span>(Block-&gt;Objects, BlockSize);
+        } <span class="hljs-comment">// while (true)</span></code></pre>
             </div>
           </div>
           <p>If work is not finished (a work block was obtained), set the current work objects to the objects in that block. They will be processed in the next iteration.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    Processor.LogDetailedStatsSummary();
-  }</code></pre>
+              <pre><code class="language-cpp">        Processor.<span class="hljs-built_in">LogDetailedStatsSummary</span>();
+    }</code></pre>
             </div>
           </div>
           <hr class="divider_block">
@@ -1381,13 +1419,13 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">FORCEINLINE_DEBUGGABLE void ProcessObjects(DispatcherType&amp; Dispatcher, TConstArrayView&lt;UObject*&gt; CurrentObjects)
-{
-  for (FPrefetchingObjectIterator It(CurrentObjects); It.HasMore(); It.Advance())
-  {
-    UObject* CurrentObject = It.GetCurrentObject();
-    UClass* Class = CurrentObject-&gt;GetClass();
-    UObject* Outer = CurrentObject-&gt;GetOuter();</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function">FORCEINLINE_DEBUGGABLE <span class="hljs-type">void</span> <span class="hljs-title">ProcessObjects</span><span class="hljs-params">(DispatcherType&amp; Dispatcher, TConstArrayView&lt;UObject*&gt; CurrentObjects)</span>
+</span>{
+    <span class="hljs-keyword">for</span> (FPrefetchingObjectIterator <span class="hljs-built_in">It</span>(CurrentObjects); It.<span class="hljs-built_in">HasMore</span>(); It.<span class="hljs-built_in">Advance</span>())
+    {
+        UObject* CurrentObject = It.<span class="hljs-built_in">GetCurrentObject</span>();
+        UClass* Class = CurrentObject-&gt;<span class="hljs-built_in">GetClass</span>();
+        UObject* Outer = CurrentObject-&gt;<span class="hljs-built_in">GetOuter</span>();</code></pre>
             </div>
           </div>
           <p>First, it iterates over <code>CurrentObjects</code> in a for loop and obtains information about each object and its class.</p>
@@ -1402,12 +1440,13 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (!!(Options &amp; EGCOptions::AutogenerateSchemas) &amp;&amp; !Class-&gt;HasAnyClassFlags(CLASS_TokenStreamAssembled))
-    {
-      Class-&gt;AssembleReferenceTokenStream();
-    }
-    FSchemaView Schema = Class-&gt;ReferenceSchema.Get();
-    Dispatcher.Context.ReferencingObject = CurrentObject;</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (!!(Options &amp; EGCOptions::AutogenerateSchemas) &amp;&amp; !Class-&gt;<span class="hljs-built_in">HasAnyClassFlags</span>(CLASS_TokenStreamAssembled))
+        {
+            Class-&gt;<span class="hljs-built_in">AssembleReferenceTokenStream</span>();
+        }
+
+        FSchemaView Schema = Class-&gt;ReferenceSchema.<span class="hljs-built_in">Get</span>();
+        Dispatcher.Context.ReferencingObject = CurrentObject;</code></pre>
             </div>
           </div>
           <ul>
@@ -1418,14 +1457,14 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // Emit base references
-    Dispatcher.HandleImmutableReference(Class, EMemberlessId::Class, EOrigin::Other);
-    Dispatcher.HandleImmutableReference(Outer, EMemberlessId::Outer, EOrigin::Other);
-#if WITH_EDITOR
-    UObject* Package = CurrentObject-&gt;GetExternalPackageInternal();
-    Package = Package != CurrentObject ? Package : nullptr;
-    Dispatcher.HandleImmutableReference(Package, EMemberlessId::ExternalPackage, EOrigin::Other);
-#endif</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-comment">// Emit base references</span>
+        Dispatcher.<span class="hljs-built_in">HandleImmutableReference</span>(Class, EMemberlessId::Class, EOrigin::Other);
+        Dispatcher.<span class="hljs-built_in">HandleImmutableReference</span>(Outer, EMemberlessId::Outer, EOrigin::Other);
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> WITH_EDITOR</span>
+        UObject* Package = CurrentObject-&gt;<span class="hljs-built_in">GetExternalPackageInternal</span>();
+        Package = Package != CurrentObject ? Package : <span class="hljs-literal">nullptr</span>;
+        Dispatcher.<span class="hljs-built_in">HandleImmutableReference</span>(Package, EMemberlessId::ExternalPackage, EOrigin::Other);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span></code></pre>
             </div>
           </div>
           <ul>
@@ -1438,13 +1477,13 @@ StoleARO:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (!Schema.IsEmpty())
-    {
-      typename DispatcherType::SchemaStackScopeType SchemaStack(Dispatcher.Context, Schema);
-      Processor.BeginTimingObject(CurrentObject);
-      Private::VisitMembers(Dispatcher, Schema, CurrentObject);
-      Processor.UpdateDetailedStats(CurrentObject);
-    }}}</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (!Schema.<span class="hljs-built_in">IsEmpty</span>())
+        {
+            <span class="hljs-function"><span class="hljs-keyword">typename</span> DispatcherType::SchemaStackScopeType <span class="hljs-title">SchemaStack</span><span class="hljs-params">(Dispatcher.Context, Schema)</span></span>;
+            Processor.<span class="hljs-built_in">BeginTimingObject</span>(CurrentObject);
+            Private::<span class="hljs-built_in">VisitMembers</span>(Dispatcher, Schema, CurrentObject);
+            Processor.<span class="hljs-built_in">UpdateDetailedStats</span>(CurrentObject);
+        }}}</code></pre>
             </div>
           </div>
           <p>The next part of the code checks whether the object graph associated with this class is nonempty and, if so, executes the traversal logic.</p>

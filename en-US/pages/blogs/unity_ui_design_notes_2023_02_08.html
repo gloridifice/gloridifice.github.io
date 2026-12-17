@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/blogs/unity_ui_design_notes_2023_02_08.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/unity_ui_design_notes_2023_02_08.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unity_ui_design_notes_2023_02_08.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>UI Design and Development Notes [Unity], 2023.2.8 Edition</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -136,26 +133,29 @@ Readers who need controller support might want to read about the Selectable clas
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">private MyUIComponent componetSelf;
-private void OnEnable()
+              <pre><code class="language-csharp"><span class="hljs-keyword">private</span> MyUIComponent componetSelf;
+<span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnEnable</span>()</span>
 {
-    componetSelf = target as MyUIComponent;
+        componetSelf = target <span class="hljs-keyword">as</span> MyUIComponent;
 }
-public override void OnInspectorGUI()
+
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnInspectorGUI</span>()</span>
 {
-    base.OnInspectorGUI();
-    //objectSelf 指这个 editor 脚本所对应的组件(target)
-    //objectSelf.TextComponent 是一个例子，指这个预制体内被修改的组件，这里是文字
-    Undo.RecordObject(componetSelf.TextComponent, &quot;descriptive name of this operation&quot;);
-    //这里执行需要做的操作，例如修改文字的内容和字号
-    componetSelf.TextComponent.text = EditorGUILayout.TextField(&quot;Name&quot;, componetSelf.TextComponent.text);
-    componetSelf.TextComponent.fontSize = EditorGUILayout.FloatField(&quot;Font Size&quot;, componetSelf.TextComponent.fontSize);
+        <span class="hljs-keyword">base</span>.OnInspectorGUI();
+
+        <span class="hljs-comment">//objectSelf 指这个 editor 脚本所对应的组件(target)</span>
+        <span class="hljs-comment">//objectSelf.TextComponent 是一个例子，指这个预制体内被修改的组件，这里是文字</span>
+        Undo.RecordObject(componetSelf.TextComponent, <span class="hljs-string">&quot;descriptive name of this operation&quot;</span>);
+
+        <span class="hljs-comment">//这里执行需要做的操作，例如修改文字的内容和字号</span>
+        componetSelf.TextComponent.text = EditorGUILayout.TextField(<span class="hljs-string">&quot;Name&quot;</span>, componetSelf.TextComponent.text);
+        componetSelf.TextComponent.fontSize = EditorGUILayout.FloatField(<span class="hljs-string">&quot;Font Size&quot;</span>, componetSelf.TextComponent.fontSize);
     
-    //标记文字组件被修改
-    EditorUtility.SetDirty(componetSelf.TextComponent);
-    PrefabUtility.RecordPrefabInstancePropertyModifications(componetSelf.TextComponent);
-    //标记场景中我们的物体被修改
-    EditorSceneManager.MarkSceneDirty(componetSelf.gameObject.scene);
+        <span class="hljs-comment">//标记文字组件被修改</span>
+        EditorUtility.SetDirty(componetSelf.TextComponent);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(componetSelf.TextComponent);
+        <span class="hljs-comment">//标记场景中我们的物体被修改</span>
+        EditorSceneManager.MarkSceneDirty(componetSelf.gameObject.scene);
 }</code></pre>
             </div>
           </div>
@@ -189,39 +189,45 @@ public override void OnInspectorGUI()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">    [Serializable] // 使可以在 Inspector 编辑
-    public class SimpleTweener
+              <pre><code class="language-csharp">        [<span class="hljs-meta">Serializable</span>] <span class="hljs-comment">// 使可以在 Inspector 编辑</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">SimpleTweener</span>
     {
-        [HideInInspector] public float time; // 动画的当前时间
-        public float duration; //动画的持续时长
-        public AnimationCurve curve; //动画曲线
-        private bool isActive; //是否正在进行
-        private bool isPositive; //是否进行正向计时
-        public float ProgressRate =&gt; time / duration; //动画播放的进度
-        public Action&lt;float&gt; doAnimation = (value) =&gt; { };
-        public void Update()
+        [<span class="hljs-meta">HideInInspector</span>] <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> time; <span class="hljs-comment">// 动画的当前时间</span>
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> duration; <span class="hljs-comment">//动画的持续时长</span>
+        <span class="hljs-keyword">public</span> AnimationCurve curve; <span class="hljs-comment">//动画曲线</span>
+
+        <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> isActive; <span class="hljs-comment">//是否正在进行</span>
+        <span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> isPositive; <span class="hljs-comment">//是否进行正向计时</span>
+
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">float</span> ProgressRate =&gt; time / duration; <span class="hljs-comment">//动画播放的进度</span>
+
+        <span class="hljs-keyword">public</span> Action&lt;<span class="hljs-built_in">float</span>&gt; doAnimation = (<span class="hljs-keyword">value</span>) =&gt; { };
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
         {
-            if (isActive)
+            <span class="hljs-keyword">if</span> (isActive)
             {
                 time = isPositive ? 
                     Mathf.Min(time + Time.deltaTime, duration) : 
-                    Mathf.Max(time - Time.deltaTime, 0);
+                    Mathf.Max(time - Time.deltaTime, <span class="hljs-number">0</span>);
                 
-                if (time == 0 || time == duration) isActive = false;
+                <span class="hljs-keyword">if</span> (time == <span class="hljs-number">0</span> || time == duration) isActive = <span class="hljs-literal">false</span>;
                 
-                float result = curve.Evaluate(ProgressRate); //对曲线进行采样
+                <span class="hljs-built_in">float</span> result = curve.Evaluate(ProgressRate); <span class="hljs-comment">//对曲线进行采样</span>
                 doAnimation.Invoke(result);
             }
         }
-        public void Start()
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Start</span>()</span>
         {
-            isActive = true;
-            isPositive = true;
+            isActive = <span class="hljs-literal">true</span>;
+            isPositive = <span class="hljs-literal">true</span>;
         }
-        public void Stop()
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Stop</span>()</span>
         {
-            isActive = true;
-            isPositive = false;
+            isActive = <span class="hljs-literal">true</span>;
+            isPositive = <span class="hljs-literal">false</span>;
         }
     }</code></pre>
             </div>
@@ -230,35 +236,39 @@ public override void OnInspectorGUI()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">public class AnimationTestBehaviour : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+              <pre><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AnimationTestBehaviour</span> : <span class="hljs-title">MonoBehaviour</span>, <span class="hljs-title">IPointerEnterHandler</span>, <span class="hljs-title">IPointerExitHandler</span>
 {
-        public SimpleTweener tweener;
-        public Image image;
-        private void OnEnable()
+                <span class="hljs-keyword">public</span> SimpleTweener tweener;
+        <span class="hljs-keyword">public</span> Image image;
+
+        <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnEnable</span>()</span>
         {
             tweener.doAnimation += DoTween;
         }
-        private void OnDisable()
+                <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnDisable</span>()</span>
         {
             tweener.doAnimation -= DoTween;
         }
-        
-        private void Update()
+                
+        <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>
         {
             tweener.Update();
         }
-        void DoTween(float value)
+
+        <span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">DoTween</span>(<span class="hljs-params"><span class="hljs-built_in">float</span> <span class="hljs-keyword">value</span></span>)</span>
         {
             Color color = image.color;
-            color.a = value;
+            color.a = <span class="hljs-keyword">value</span>;
             image.color = color;
-            image.transform.localScale = (0.5f + value) * Vector3.one;
+            image.transform.localScale = (<span class="hljs-number">0.5f</span> + <span class="hljs-keyword">value</span>) * Vector3.one;
         }
-        public void OnPointerEnter(PointerEventData eventData)
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnPointerEnter</span>(<span class="hljs-params">PointerEventData eventData</span>)</span>
         {
             tweener.Start();
         }
-        public void OnPointerExit(PointerEventData eventData)
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnPointerExit</span>(<span class="hljs-params">PointerEventData eventData</span>)</span>
         {
             tweener.Stop();
         }
@@ -283,17 +293,17 @@ public override void OnInspectorGUI()
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">float value = Mathf.Lerp(currentSize, targetSize, speed);</code></pre>
+              <pre><code class="language-csharp"><span class="hljs-built_in">float</span> <span class="hljs-keyword">value</span> = Mathf.Lerp(currentSize, targetSize, speed);</code></pre>
             </div>
           </div>
           <p><code>speed</code> is the speed of approach, between 0 and 1. If calling this in Update, remember to multiply <code>speed</code> by <code>Time.deltaTime</code>.</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">csharp</div>
-              <pre><code class="language-csharp">public void Update(){
-  float currentSize = transform.localScale.x;
-  currentSize = Mathf.Lerp(currentSize, targetSize, speed * (Time.deltaTime * 50f));
-  image.transform.localScale = currentSize * Vector3.one;
+              <pre><code class="language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Update</span>()</span>{
+    <span class="hljs-built_in">float</span> currentSize = transform.localScale.x;
+    currentSize = Mathf.Lerp(currentSize, targetSize, speed * (Time.deltaTime * <span class="hljs-number">50f</span>));
+    image.transform.localScale = currentSize * Vector3.one;
 }</code></pre>
             </div>
           </div>

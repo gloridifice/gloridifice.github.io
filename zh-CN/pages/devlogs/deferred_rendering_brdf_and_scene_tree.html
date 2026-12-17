@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/deferred_rendering_brdf_and_scene_tree.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/devlogs/deferred_rendering_brdf_and_scene_tree.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/deferred_rendering_brdf_and_scene_tree.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>延迟渲染管线、微表面 BRDF、法线变换、物体继承树 UI</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -91,22 +88,22 @@ N_{ormal} = (M^{-1})^T
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">const MIN_SCALE: f32 = 0.001;
-pub fn model_normal_matrix(&amp;self) -&gt; (Mat4, Mat3) {
-    let translation = Matrix4::from_translation(self.position);
-    let scale = Matrix4::from_nonuniform_scale(self.scale.x, self.scale.y, self.scale.z);
-    let rotation = Matrix4::from(self.rotation);
-    #[rustfmt::skip]
-    let scale_t = Matrix3::new(
-        1. / self.scale.x.max(Self::MIN_SACLE), 0.0, 0.0,
-        0.0, 1. / self.scale.y.max(Self::MIN_SACLE), 0.0,
-        0.0, 0.0, 1. / self.scale.z.max(Self::MIN_SACLE)
+              <pre><code class="language-rust"><span class="hljs-keyword">const</span> MIN_SCALE: <span class="hljs-type">f32</span> = <span class="hljs-number">0.001</span>;
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">model_normal_matrix</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> (Mat4, Mat3) {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">translation</span> = Matrix4::<span class="hljs-title function_ invoke__">from_translation</span>(<span class="hljs-keyword">self</span>.position);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">scale</span> = Matrix4::<span class="hljs-title function_ invoke__">from_nonuniform_scale</span>(<span class="hljs-keyword">self</span>.scale.x, <span class="hljs-keyword">self</span>.scale.y, <span class="hljs-keyword">self</span>.scale.z);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">rotation</span> = Matrix4::<span class="hljs-title function_ invoke__">from</span>(<span class="hljs-keyword">self</span>.rotation);
+    <span class="hljs-meta">#[rustfmt::skip]</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">scale_t</span> = Matrix3::<span class="hljs-title function_ invoke__">new</span>(
+        <span class="hljs-number">1</span>. / <span class="hljs-keyword">self</span>.scale.x.<span class="hljs-title function_ invoke__">max</span>(<span class="hljs-keyword">Self</span>::MIN_SACLE), <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>,
+        <span class="hljs-number">0.0</span>, <span class="hljs-number">1</span>. / <span class="hljs-keyword">self</span>.scale.y.<span class="hljs-title function_ invoke__">max</span>(<span class="hljs-keyword">Self</span>::MIN_SACLE), <span class="hljs-number">0.0</span>,
+        <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">1</span>. / <span class="hljs-keyword">self</span>.scale.z.<span class="hljs-title function_ invoke__">max</span>(<span class="hljs-keyword">Self</span>::MIN_SACLE)
     );
-    let model_matrix = translation * rotation * scale;
-    let normal_matrix = Matrix3::from_cols(
-        rotation.x.truncate(),
-        rotation.y.truncate(),
-        rotation.z.truncate(),
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">model_matrix</span> = translation * rotation * scale;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">normal_matrix</span> = Matrix3::<span class="hljs-title function_ invoke__">from_cols</span>(
+        rotation.x.<span class="hljs-title function_ invoke__">truncate</span>(),
+        rotation.y.<span class="hljs-title function_ invoke__">truncate</span>(),
+        rotation.z.<span class="hljs-title function_ invoke__">truncate</span>(),
     ) * scale_t;
     (model_matrix, normal_matrix)
 }</code></pre>
@@ -119,11 +116,11 @@ pub fn model_normal_matrix(&amp;self) -&gt; (Mat4, Mat3) {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fragment: Some(wgpu::FragmentState {
-  module: &amp;shader,
-  entry_point: &quot;fs_main&quot;,
-  targets: &amp;targets, // &amp;[Option&lt;ColorTargetState&gt;]
-  compilation_options: wgpu::PipelineCompilationOptions::default(),
+              <pre><code class="language-rust">fragment: <span class="hljs-title function_ invoke__">Some</span>(wgpu::FragmentState {
+    module: &amp;shader,
+    entry_point: <span class="hljs-string">&quot;fs_main&quot;</span>,
+    targets: &amp;targets, <span class="hljs-comment">// &amp;[Option&lt;ColorTargetState&gt;]</span>
+    compilation_options: wgpu::PipelineCompilationOptions::<span class="hljs-title function_ invoke__">default</span>(),
 }),</code></pre>
             </div>
           </div>
@@ -160,17 +157,18 @@ pub fn model_normal_matrix(&amp;self) -&gt; (Mat4, Mat3) {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">// write_g_buffer.wgsl
-struct FragmentOutput{
-    @location(0) world_pos: vec4&lt;f32&gt;,
-    @location(1) normal: vec4&lt;f32&gt;,
-    // For PBR
-    @location(2) base_color: vec4&lt;f32&gt;,
-    @location(3) pbr_parameters: vec4&lt;f32&gt;, // 0: Metallic, 1: Roughness, 2: Reflectance, 3: Ambient occlusion
+              <pre><code class="language-rust"><span class="hljs-comment">// write_g_buffer.wgsl</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">FragmentOutput</span>{
+    @<span class="hljs-title function_ invoke__">location</span>(<span class="hljs-number">0</span>) world_pos: vec4&lt;<span class="hljs-type">f32</span>&gt;,
+    @<span class="hljs-title function_ invoke__">location</span>(<span class="hljs-number">1</span>) normal: vec4&lt;<span class="hljs-type">f32</span>&gt;,
+    <span class="hljs-comment">// For PBR</span>
+    @<span class="hljs-title function_ invoke__">location</span>(<span class="hljs-number">2</span>) base_color: vec4&lt;<span class="hljs-type">f32</span>&gt;,
+    @<span class="hljs-title function_ invoke__">location</span>(<span class="hljs-number">3</span>) pbr_parameters: vec4&lt;<span class="hljs-type">f32</span>&gt;, <span class="hljs-comment">// 0: Metallic, 1: Roughness, 2: Reflectance, 3: Ambient occlusion</span>
 }
+
 ...
 @fragment
-fn fs_main(in: VertexOutput) -&gt; FragmentOutput { 
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">fs_main</span>(<span class="hljs-keyword">in</span>: VertexOutput) <span class="hljs-punctuation">-&gt;</span> FragmentOutput { 
 ...</code></pre>
             </div>
           </div>
@@ -182,12 +180,12 @@ fn fs_main(in: VertexOutput) -&gt; FragmentOutput {
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">@vertex
-fn vs_main(
-    @builtin(vertex_index) vertex_index: u32,
-) -&gt; VertexOutput {
-    let uv = vec2&lt;f32&gt;(f32(vertex_index &gt;&gt; 1u), f32(vertex_index &amp; 1u)) * 2.0;
-    let clip_position = vec4&lt;f32&gt;(uv * vec2&lt;f32&gt;(2.0, -2.0) + vec2&lt;f32&gt;(-1.0, 1.0), 0.0, 1.0);
-    return VertexOutput(clip_position, uv);
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">vs_main</span>(
+    @<span class="hljs-title function_ invoke__">builtin</span>(vertex_index) vertex_index: <span class="hljs-type">u32</span>,
+) <span class="hljs-punctuation">-&gt;</span> VertexOutput {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">uv</span> = vec2&lt;<span class="hljs-type">f32</span>&gt;(<span class="hljs-title function_ invoke__">f32</span>(vertex_index &gt;&gt; <span class="hljs-number">1</span>u), <span class="hljs-title function_ invoke__">f32</span>(vertex_index &amp; <span class="hljs-number">1</span>u)) * <span class="hljs-number">2.0</span>;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">clip_position</span> = vec4&lt;<span class="hljs-type">f32</span>&gt;(uv * vec2&lt;<span class="hljs-type">f32</span>&gt;(<span class="hljs-number">2.0</span>, -<span class="hljs-number">2.0</span>) + vec2&lt;<span class="hljs-type">f32</span>&gt;(-<span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>), <span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">VertexOutput</span>(clip_position, uv);
 }</code></pre>
             </div>
           </div>
@@ -195,9 +193,9 @@ fn vs_main(
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn render(){
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">render</span>(){
 ...
-  render_pass.draw(0..3, 0..1);
+    render_pass.<span class="hljs-title function_ invoke__">draw</span>(<span class="hljs-number">0</span>..<span class="hljs-number">3</span>, <span class="hljs-number">0</span>..<span class="hljs-number">1</span>);
 ...
 }</code></pre>
             </div>
@@ -210,16 +208,16 @@ fn vs_main(
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">wgpu::SamplerDescriptor {
-  address_mode_u: wgpu::AddressMode::ClampToEdge,
-  address_mode_v: wgpu::AddressMode::ClampToEdge,
-  address_mode_w: wgpu::AddressMode::ClampToEdge,
-  mag_filter: wgpu::FilterMode::Nearest,
-  min_filter: wgpu::FilterMode::Nearest,
-  mipmap_filter: wgpu::FilterMode::Nearest,
-  compare: None,
-  lod_min_clamp: 0.0,
-  lod_max_clamp: 100.0,
-  ..Default::default()
+    address_mode_u: wgpu::AddressMode::ClampToEdge,
+    address_mode_v: wgpu::AddressMode::ClampToEdge,
+    address_mode_w: wgpu::AddressMode::ClampToEdge,
+    mag_filter: wgpu::FilterMode::Nearest,
+    min_filter: wgpu::FilterMode::Nearest,
+    mipmap_filter: wgpu::FilterMode::Nearest,
+    compare: <span class="hljs-literal">None</span>,
+    lod_min_clamp: <span class="hljs-number">0.0</span>,
+    lod_max_clamp: <span class="hljs-number">100.0</span>,
+    ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
 }</code></pre>
             </div>
           </div>
@@ -261,7 +259,7 @@ fn vs_main(
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let radiance = intensity / ((decay * pow2(distance)) + 0.001);</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">radiance</span> = intensity / ((decay * <span class="hljs-title function_ invoke__">pow2</span>(distance)) + <span class="hljs-number">0.001</span>);</code></pre>
             </div>
           </div>
           <p><code>intensity</code> 和 <code>decay</code> 是光源的属性，<code>distance</code> 是世界空间下光源到片源的距离，世界空间下的坐标方才记录在 G-Buffer 中了，<code>+ 0.001</code> 是为了除法安全。</p>
@@ -270,21 +268,23 @@ fn vs_main(
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">    let point_lights_num = light.lights_nums.x;
-    for (var i = 0u; i &lt; point_lights_num; i += 1u) {
-        let li = point_lights[i];
-        let world2light_unnorm = li.position.xyz - world_pos;
-        let world2camera_unnorm = camera.position - world_pos;
-        let dist = length(world2light_unnorm);
-        if dist &gt; li.distance { continue; }
-        let dir = normalize(world2light_unnorm);
-        let radiance = li.intensity / ((li.decay * pow2(dist)) + 0.001); // + 0.001 for division safety
-        surface_color += calculate_light(
+              <pre><code class="language-rust">    <span class="hljs-keyword">let</span> <span class="hljs-variable">point_lights_num</span> = light.lights_nums.x;
+
+    <span class="hljs-keyword">for</span> (var i = <span class="hljs-number">0</span>u; i &lt; point_lights_num; i += <span class="hljs-number">1</span>u) {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">li</span> = point_lights[i];
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">world2light_unnorm</span> = li.position.xyz - world_pos;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">world2camera_unnorm</span> = camera.position - world_pos;
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">dist</span> = <span class="hljs-title function_ invoke__">length</span>(world2light_unnorm);
+        <span class="hljs-keyword">if</span> dist &gt; li.distance { <span class="hljs-keyword">continue</span>; }
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">dir</span> = <span class="hljs-title function_ invoke__">normalize</span>(world2light_unnorm);
+
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">radiance</span> = li.intensity / ((li.decay * <span class="hljs-title function_ invoke__">pow2</span>(dist)) + <span class="hljs-number">0.001</span>); <span class="hljs-comment">// + 0.001 for division safety</span>
+        surface_color += <span class="hljs-title function_ invoke__">calculate_light</span>(
             li.color.xyz,
             radiance,
             surface,
             dir,
-            normalize(world2camera_unnorm),
+            <span class="hljs-title function_ invoke__">normalize</span>(world2camera_unnorm),
         );</code></pre>
             </div>
           </div>
@@ -319,12 +319,12 @@ fn vs_main(
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let f0 = 0.16 * reflectance * reflectance * (1.0 - metallic) + baseColor * metallic;
-let diffuse_color = (1.0 - metallic) * base_color;
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">f0</span> = <span class="hljs-number">0.16</span> * reflectance * reflectance * (<span class="hljs-number">1.0</span> - metallic) + baseColor * metallic;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">diffuse_color</span> = (<span class="hljs-number">1.0</span> - metallic) * base_color;
 ...
-fn perceptual_roughness_to_roughness(perceptual_roughness: f32) -&gt; f32 {
-    let clamped = clamp(perceptual_roughness, 0.089, 1.0);
-    return clamped * clamped;
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">perceptual_roughness_to_roughness</span>(perceptual_roughness: <span class="hljs-type">f32</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">f32</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">clamped</span> = <span class="hljs-title function_ invoke__">clamp</span>(perceptual_roughness, <span class="hljs-number">0.089</span>, <span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">return</span> clamped * clamped;
 }</code></pre>
             </div>
           </div>

@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/blogs/bevy_rendering_architecture.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/bevy_rendering_architecture.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/bevy_rendering_architecture.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Bevy 引擎渲染架构设计概览</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -58,12 +55,12 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn build(&amp;self, app: &amp;mut App) {
-  ...
-  let render_app = match app.get_sub_app_mut(RenderApp) {
-    Ok(render_app) =&gt; render_app,
-    Err(_) =&gt; return,
-  };
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">build</span>(&amp;<span class="hljs-keyword">self</span>, app: &amp;<span class="hljs-keyword">mut</span> App) {
+    ...
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">render_app</span> = <span class="hljs-keyword">match</span> app.<span class="hljs-title function_ invoke__">get_sub_app_mut</span>(RenderApp) {
+    <span class="hljs-title function_ invoke__">Ok</span>(render_app) =&gt; render_app,
+    <span class="hljs-title function_ invoke__">Err</span>(_) =&gt; <span class="hljs-keyword">return</span>,
+    };
 }</code></pre>
             </div>
           </div>
@@ -72,7 +69,7 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub enum RenderSet {
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">RenderSet</span> {
     ExtractCommands,
     PrepareAssets,
     ManageViews,
@@ -83,7 +80,7 @@ init_all();</script>
     PrepareResources,
     PrepareResourcesFlush,
     PrepareBindGroups,
-    Render, //!!
+    Render, <span class="hljs-comment">//!!</span>
     Cleanup,
     PostCleanup,
 }</code></pre>
@@ -93,7 +90,7 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">render_app.add_systems(Render, custom_system.in_set(RenderSet::Queue));</code></pre>
+              <pre><code class="language-rust">render_app.<span class="hljs-title function_ invoke__">add_systems</span>(Render, custom_system.<span class="hljs-title function_ invoke__">in_set</span>(RenderSet::Queue));</code></pre>
             </div>
           </div>
           <h1 id="heading1_3" index-text="IV">管理渲染流程的数据结构</h1>
@@ -101,22 +98,23 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub trait Node:
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">trait</span> <span class="hljs-title class_">Node</span>:
     Downcast
-    + Send
-    + Sync
-    + 'static {
-    // Required method
-    fn run&lt;'w&gt;(
-        &amp;self,
-        graph: &amp;mut RenderGraphContext&lt;'_&gt;,
-        render_context: &amp;mut RenderContext&lt;'w&gt;,
-        world: &amp;'w World,
-    ) -&gt; Result&lt;(), NodeRunError&gt;;
-    // Provided methods
-    fn input(&amp;self) -&gt; Vec&lt;SlotInfo&gt; { ... }
-    fn output(&amp;self) -&gt; Vec&lt;SlotInfo&gt; { ... }
-    fn update(&amp;mut self, _world: &amp;mut World) { ... }
+    + <span class="hljs-built_in">Send</span>
+    + <span class="hljs-built_in">Sync</span>
+    + <span class="hljs-symbol">&#x27;static</span> {
+    <span class="hljs-comment">// Required method</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">run</span>&lt;<span class="hljs-symbol">&#x27;w</span>&gt;(
+        &amp;<span class="hljs-keyword">self</span>,
+        graph: &amp;<span class="hljs-keyword">mut</span> RenderGraphContext&lt;<span class="hljs-symbol">&#x27;_</span>&gt;,
+        render_context: &amp;<span class="hljs-keyword">mut</span> RenderContext&lt;<span class="hljs-symbol">&#x27;w</span>&gt;,
+        world: &amp;<span class="hljs-symbol">&#x27;w</span> World,
+    ) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;(), NodeRunError&gt;;
+
+    <span class="hljs-comment">// Provided methods</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">input</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Vec</span>&lt;SlotInfo&gt; { ... }
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">output</span>(&amp;<span class="hljs-keyword">self</span>) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Vec</span>&lt;SlotInfo&gt; { ... }
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">update</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, _world: &amp;<span class="hljs-keyword">mut</span> World) { ... }
 }</code></pre>
             </div>
           </div>
@@ -126,9 +124,9 @@ init_all();</script>
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">render_app
-    // 添加一个子图
-    .add_render_sub_graph(Core3d)
-    // 添加 Node
+        <span class="hljs-comment">// 添加一个子图</span>
+    .<span class="hljs-title function_ invoke__">add_render_sub_graph</span>(Core3d)
+    <span class="hljs-comment">// 添加 Node</span>
     .add_render_graph_node::&lt;ViewNodeRunner&lt;PrepassNode&gt;&gt;(Core3d, Node3d::Prepass)
     .add_render_graph_node::&lt;ViewNodeRunner&lt;DeferredGBufferPrepassNode&gt;&gt;(
         Core3d,
@@ -136,8 +134,8 @@ init_all();</script>
     )
     ...
     ...
-    // 定义边（Node 的顺序）
-    .add_render_graph_edges( 
+    <span class="hljs-comment">// 定义边（Node 的顺序）</span>
+        .<span class="hljs-title function_ invoke__">add_render_graph_edges</span>( 
         Core3d,
         (
             Node3d::Prepass,
@@ -160,9 +158,9 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">// * 实现 RenderLable 需要实现 Debug, Clone, Eq
-#[derive(Debug, Clone, Hash, PartialEq, Eq, RenderLabel)]
-pub struct StartFooPass;</code></pre>
+              <pre><code class="language-rust"><span class="hljs-comment">// * 实现 RenderLable 需要实现 Debug, Clone, Eq</span>
+<span class="hljs-meta">#[derive(Debug, Clone, Hash, PartialEq, Eq, RenderLabel)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">StartFooPass</span>;</code></pre>
             </div>
           </div>
           <p>另外，在上面的代码中，我们可以发现添加 Node 的时候，只传入了 Node 的类型，而不是一个结构题。因为 <code>#add_render_graph_node</code> 要求了传入 Node 类型是实现 <code>FromWorld</code> trait 的。<code>FromWorld</code> 这个 trait 支持从 world 创建一个对应类型的实例。所以不必我们手工添加一个实例。</p>
@@ -175,18 +173,20 @@ pub struct StartFooPass;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub trait ViewNode {
-    type ViewQuery: ReadOnlyQueryData;
-    // Required method
-    fn run&lt;'w&gt;(
-        &amp;self,
-        graph: &amp;mut RenderGraphContext&lt;'_&gt;,
-        render_context: &amp;mut RenderContext&lt;'w&gt;,
-        view_query: &lt;Self::ViewQuery as WorldQuery&gt;::Item&lt;'w&gt;,
-        world: &amp;'w World,
-    ) -&gt; Result&lt;(), NodeRunError&gt;;
-    // Provided method
-    fn update(&amp;mut self, _world: &amp;mut World) { ... }
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">trait</span> <span class="hljs-title class_">ViewNode</span> {
+    <span class="hljs-keyword">type</span> <span class="hljs-title class_">ViewQuery</span>: ReadOnlyQueryData;
+
+    <span class="hljs-comment">// Required method</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">run</span>&lt;<span class="hljs-symbol">&#x27;w</span>&gt;(
+        &amp;<span class="hljs-keyword">self</span>,
+        graph: &amp;<span class="hljs-keyword">mut</span> RenderGraphContext&lt;<span class="hljs-symbol">&#x27;_</span>&gt;,
+        render_context: &amp;<span class="hljs-keyword">mut</span> RenderContext&lt;<span class="hljs-symbol">&#x27;w</span>&gt;,
+        view_query: &lt;<span class="hljs-keyword">Self</span>::ViewQuery <span class="hljs-keyword">as</span> WorldQuery&gt;::Item&lt;<span class="hljs-symbol">&#x27;w</span>&gt;,
+        world: &amp;<span class="hljs-symbol">&#x27;w</span> World,
+    ) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;(), NodeRunError&gt;;
+
+    <span class="hljs-comment">// Provided method</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">update</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, _world: &amp;<span class="hljs-keyword">mut</span> World) { ... }
 }</code></pre>
             </div>
           </div>
@@ -220,15 +220,15 @@ pub struct StartFooPass;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">impl ViewNode for MainOpaquePass3dNode {
-    type ViewQuery = (
+              <pre><code class="language-rust"><span class="hljs-keyword">impl</span> <span class="hljs-title class_">ViewNode</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">MainOpaquePass3dNode</span> {
+    <span class="hljs-keyword">type</span> <span class="hljs-title class_">ViewQuery</span> = (
         Entity,
-        &amp;'static ExtractedCamera,
-        &amp;'static ViewTarget,
-        &amp;'static ViewDepthTexture,
-        Option&lt;&amp;'static SkyboxPipelineId&gt;,
-        Option&lt;&amp;'static SkyboxBindGroup&gt;,
-        &amp;'static ViewUniformOffset,
+        &amp;<span class="hljs-symbol">&#x27;static</span> ExtractedCamera,
+        &amp;<span class="hljs-symbol">&#x27;static</span> ViewTarget,
+        &amp;<span class="hljs-symbol">&#x27;static</span> ViewDepthTexture,
+        <span class="hljs-type">Option</span>&lt;&amp;<span class="hljs-symbol">&#x27;static</span> SkyboxPipelineId&gt;,
+        <span class="hljs-type">Option</span>&lt;&amp;<span class="hljs-symbol">&#x27;static</span> SkyboxBindGroup&gt;,
+        &amp;<span class="hljs-symbol">&#x27;static</span> ViewUniformOffset,
     );
     ...
 }</code></pre>
@@ -274,12 +274,13 @@ pub struct StartFooPass;</code></pre>
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">...
-fn run(...) { // impl ViewNode for MainOpaquePass3dNode
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">run</span>(...) { <span class="hljs-comment">// impl ViewNode for MainOpaquePass3dNode</span>
 ...
-  let opaque_phase = ... // 从世界获得 Opaque3d 的 BinnedRenderPhase 实例（用 Resource 管理）
-  // 渲染这个渲染阶段
-  opaque_phase.render(&amp;mut render_pass, world, view_entity); 
-  // 返回值是一个 Result，实际使用中需要处理异常，这里简写
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">opaque_phase</span> = ... <span class="hljs-comment">// 从世界获得 Opaque3d 的 BinnedRenderPhase 实例（用 Resource 管理）</span>
+
+    <span class="hljs-comment">// 渲染这个渲染阶段</span>
+    opaque_phase.<span class="hljs-title function_ invoke__">render</span>(&amp;<span class="hljs-keyword">mut</span> render_pass, world, view_entity); 
+    <span class="hljs-comment">// 返回值是一个 Result，实际使用中需要处理异常，这里简写</span>
 }
 ...</code></pre>
             </div>
@@ -288,20 +289,21 @@ fn run(...) { // impl ViewNode for MainOpaquePass3dNode
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">// Item: 需要实现 BinnedPhaseItem
-pub struct Opaque3d {
-    ...
+              <pre><code class="language-rust"><span class="hljs-comment">// Item: 需要实现 BinnedPhaseItem</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Opaque3d</span> {
+        ...
 }
-impl BinnedPhaseItem for Opaque3d {
-    type BinKey = Opaque3dBinKey;
-    ...
+<span class="hljs-keyword">impl</span> <span class="hljs-title class_">BinnedPhaseItem</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">Opaque3d</span> {
+    <span class="hljs-keyword">type</span> <span class="hljs-title class_">BinKey</span> = Opaque3dBinKey;
+        ...
 }
-// Key: 需要实现 Clone + Send + Sync + Eq + Ord + Hash
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Opaque3dBinKey { // Key
-    pub pipeline: CachedRenderPipelineId,
-    pub draw_function: DrawFunctionId,
-    ...
+
+<span class="hljs-comment">// Key: 需要实现 Clone + Send + Sync + Eq + Ord + Hash</span>
+<span class="hljs-meta">#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Opaque3dBinKey</span> { <span class="hljs-comment">// Key</span>
+    <span class="hljs-keyword">pub</span> pipeline: CachedRenderPipelineId,
+    <span class="hljs-keyword">pub</span> draw_function: DrawFunctionId,
+        ...
 }</code></pre>
             </div>
           </div>
@@ -310,9 +312,9 @@ pub struct Opaque3dBinKey { // Key
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub fn add(
-    &amp;mut self,
-    key: &lt;BPI as BinnedPhaseItem&gt;::BinKey,
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">add</span>(
+    &amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>,
+    key: &lt;BPI <span class="hljs-keyword">as</span> BinnedPhaseItem&gt;::BinKey,
     entity: (Entity, MainEntity),
     phase_type: BinnedRenderPhaseType,
 )</code></pre>
@@ -322,7 +324,7 @@ pub struct Opaque3dBinKey { // Key
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub struct MainEntity(Entity);</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">MainEntity</span>(Entity);</code></pre>
             </div>
           </div>
           <h2 id="heading2_0">Draw trait、DrawFunctions</h2>
@@ -330,23 +332,24 @@ pub struct Opaque3dBinKey { // Key
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub trait Draw&lt;P&gt;:
-    Send
-    + Sync
-    + 'static
-where
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">trait</span> <span class="hljs-title class_">Draw</span>&lt;P&gt;:
+    <span class="hljs-built_in">Send</span>
+    + <span class="hljs-built_in">Sync</span>
+    + <span class="hljs-symbol">&#x27;static</span>
+<span class="hljs-keyword">where</span>
     P: PhaseItem,
 {
-    // Required method
-    fn draw&lt;'w&gt;(
-        &amp;mut self,
-        world: &amp;'w World,
-        pass: &amp;mut TrackedRenderPass&lt;'w&gt;,
+    <span class="hljs-comment">// Required method</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">draw</span>&lt;<span class="hljs-symbol">&#x27;w</span>&gt;(
+        &amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>,
+        world: &amp;<span class="hljs-symbol">&#x27;w</span> World,
+        pass: &amp;<span class="hljs-keyword">mut</span> TrackedRenderPass&lt;<span class="hljs-symbol">&#x27;w</span>&gt;,
         view: Entity,
         item: &amp;P,
-    ) -&gt; Result&lt;(), DrawError&gt;;
-    // Provided method
-    fn prepare(&amp;mut self, world: &amp;World) { ... }
+    ) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;(), DrawError&gt;;
+
+    <span class="hljs-comment">// Provided method</span>
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">prepare</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, world: &amp;World) { ... }
 }</code></pre>
             </div>
           </div>
@@ -355,31 +358,35 @@ where
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">// 声明一个新的 Command
-struct DrawCustomPhaseItem;
-// 为其实现 RenderCommand trait
-impl&lt;P&gt; RenderCommand&lt;P&gt; for DrawCustomPhaseItem
-where
+              <pre><code class="language-rust"><span class="hljs-comment">// 声明一个新的 Command</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">DrawCustomPhaseItem</span>;
+
+<span class="hljs-comment">// 为其实现 RenderCommand trait</span>
+<span class="hljs-keyword">impl</span>&lt;P&gt; RenderCommand&lt;P&gt; <span class="hljs-keyword">for</span> <span class="hljs-title class_">DrawCustomPhaseItem</span>
+<span class="hljs-keyword">where</span>
     P: PhaseItem,
 {
-    type Param = SRes&lt;CustomPhaseItemBuffers&gt;;
-    type ViewQuery = ();
-    type ItemQuery = ();
-    fn render&lt;'w&gt;(...) -&gt; RenderCommandResult {
-        // 渲染行为
-        ...
+      <span class="hljs-keyword">type</span> <span class="hljs-title class_">Param</span> = SRes&lt;CustomPhaseItemBuffers&gt;;
+    <span class="hljs-keyword">type</span> <span class="hljs-title class_">ViewQuery</span> = ();
+    <span class="hljs-keyword">type</span> <span class="hljs-title class_">ItemQuery</span> = ();
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">render</span>&lt;<span class="hljs-symbol">&#x27;w</span>&gt;(...) <span class="hljs-punctuation">-&gt;</span> RenderCommandResult {
+            <span class="hljs-comment">// 渲染行为</span>
+                ...
     }
 }
-// 一系列 RenderCommand 的元组被实现了 RenderCommand，
-// 我们借由这种方式来将多个 Command 结合在一起
-type DrawCustomPhaseItemCommands = (SetItemPipeline, DrawCustomPhaseItem);
+
+<span class="hljs-comment">// 一系列 RenderCommand 的元组被实现了 RenderCommand，</span>
+<span class="hljs-comment">// 我们借由这种方式来将多个 Command 结合在一起</span>
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">DrawCustomPhaseItemCommands</span> = (SetItemPipeline, DrawCustomPhaseItem);
+
 ...
-fn main() {
-    ...
-    app.get_sub_app_mut(RenderApp)
-      .unwrap()
-      ...
-      // 为 App 的 Opaque3d 渲染阶段添加 DrawCustomPhaseItemCommands
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+        ...
+    app.<span class="hljs-title function_ invoke__">get_sub_app_mut</span>(RenderApp)
+      .<span class="hljs-title function_ invoke__">unwrap</span>()
+            ...
+            <span class="hljs-comment">// 为 App 的 Opaque3d 渲染阶段添加 DrawCustomPhaseItemCommands</span>
       .add_render_command::&lt;Opaque3d, DrawCustomPhaseItemCommands&gt;()
 }</code></pre>
             </div>
@@ -391,28 +398,28 @@ fn main() {
               <div class="code_block">
                 <div class="code_part">
                   <div class="code_lang rss-ignore">rust</div>
-                  <pre><code class="language-rust">  impl AddRenderCommand for SubApp {
-      fn add_render_command&lt;P: PhaseItem, C: RenderCommand&lt;P&gt; + Send + Sync + 'static&gt;(
-          &amp;mut self,
-      ) -&gt; &amp;mut Self
-      where
-          C::Param: ReadOnlySystemParam,
-      {
-          let draw_function = RenderCommandState::&lt;P, C&gt;::new(self.world_mut());
-          let draw_functions = self
-              .world()
-              .get_resource::&lt;DrawFunctions&lt;P&gt;&gt;()
-              .unwrap_or_else(|| {
-                  panic!(
-                      &quot;DrawFunctions&lt;{}&gt; must be added to the world as a resource \
-                       before adding render commands to it&quot;,
-                      core::any::type_name::&lt;P&gt;(),
-                  );
-              });
-          draw_functions.write().add_with::&lt;C, _&gt;(draw_function);
-          self
-      }
-  }</code></pre>
+                  <pre><code class="language-rust"><span class="hljs-keyword">impl</span> <span class="hljs-title class_">AddRenderCommand</span> <span class="hljs-keyword">for</span> <span class="hljs-title class_">SubApp</span> {
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">add_render_command</span>&lt;P: PhaseItem, C: RenderCommand&lt;P&gt; + <span class="hljs-built_in">Send</span> + <span class="hljs-built_in">Sync</span> + <span class="hljs-symbol">&#x27;static</span>&gt;(
+        &amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>,
+    ) <span class="hljs-punctuation">-&gt;</span> &amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">Self</span>
+    <span class="hljs-keyword">where</span>
+        C::Param: ReadOnlySystemParam,
+    {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">draw_function</span> = RenderCommandState::&lt;P, C&gt;::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-keyword">self</span>.<span class="hljs-title function_ invoke__">world_mut</span>());
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">draw_functions</span> = <span class="hljs-keyword">self</span>
+            .<span class="hljs-title function_ invoke__">world</span>()
+            .get_resource::&lt;DrawFunctions&lt;P&gt;&gt;()
+            .<span class="hljs-title function_ invoke__">unwrap_or_else</span>(|| {
+                <span class="hljs-built_in">panic!</span>(
+                    <span class="hljs-string">&quot;DrawFunctions&lt;{}&gt; must be added to the world as a resource \
+                     before adding render commands to it&quot;</span>,
+                    core::any::type_name::&lt;P&gt;(),
+                );
+            });
+        draw_functions.<span class="hljs-title function_ invoke__">write</span>().add_with::&lt;C, _&gt;(draw_function);
+        <span class="hljs-keyword">self</span>
+    }
+}</code></pre>
                 </div>
               </div>
             </li>
@@ -435,12 +442,12 @@ fn main() {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub fn render&lt;'w&gt;(
-    &amp;self,
-    render_pass: &amp;mut TrackedRenderPass&lt;'w&gt;,
-    world: &amp;'w World,
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">render</span>&lt;<span class="hljs-symbol">&#x27;w</span>&gt;(
+    &amp;<span class="hljs-keyword">self</span>,
+    render_pass: &amp;<span class="hljs-keyword">mut</span> TrackedRenderPass&lt;<span class="hljs-symbol">&#x27;w</span>&gt;,
+    world: &amp;<span class="hljs-symbol">&#x27;w</span> World,
     view: Entity,
-) -&gt; Result&lt;(), DrawError&gt;</code></pre>
+) <span class="hljs-punctuation">-&gt;</span> <span class="hljs-type">Result</span>&lt;(), DrawError&gt;</code></pre>
             </div>
           </div>
           <p>参考阅读 

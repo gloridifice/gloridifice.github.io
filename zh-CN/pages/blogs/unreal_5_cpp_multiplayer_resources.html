@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unreal_5_cpp_multiplayer_resources.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/unreal_5_cpp_multiplayer_resources.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unreal_5_cpp_multiplayer_resources.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Unreal 5 C++ 多人游戏入门资料</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -141,8 +138,8 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">MyComponent = CreateDefaultSubobject&lt;UMyCustomComponent&gt;(TEXT(&quot;MyComponentName&quot;));
-MyComponent-&gt;SetupAttachment(RootComponent); // RootComponent 是 Actor 的默认根组件</code></pre>
+              <pre><code class="language-cpp">MyComponent = <span class="hljs-built_in">CreateDefaultSubobject</span>&lt;UMyCustomComponent&gt;(<span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;MyComponentName&quot;</span>));
+MyComponent-&gt;<span class="hljs-built_in">SetupAttachment</span>(RootComponent); <span class="hljs-comment">// RootComponent 是 Actor 的默认根组件</span></code></pre>
             </div>
           </div>
           <p>如果需要一个组件有物理属性，可以使用其子类 <code>USceneComponent</code>，更进一步的，如果在此基础上还需要物理碰撞或者渲染能力，可以使用 <code>UPrimitiveComponent</code>。下面是常见的子类与其用途。</p>
@@ -188,7 +185,7 @@ MyComponent-&gt;SetupAttachment(RootComponent); // RootComponent 是 Actor 的�
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">UPROPERTY()
+              <pre><code class="language-cpp"><span class="hljs-built_in">UPROPERTY</span>()
 UMyObjectClass* Foo;</code></pre>
             </div>
           </div>
@@ -200,7 +197,7 @@ UMyObjectClass* Foo;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">UPROPERTY()
+              <pre><code class="language-cpp"><span class="hljs-built_in">UPROPERTY</span>()
 TArray&lt;UMyObjectClass*&gt; Foo;</code></pre>
             </div>
           </div>
@@ -347,53 +344,59 @@ UE 源码起源早于 C++ 11。另一方面，自主的智能指针有利于多�
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">AMyActor::AMyActor()
+              <pre><code class="language-cpp">AMyActor::<span class="hljs-built_in">AMyActor</span>()
 {
-  bReplicates = true; // 启用 Actor 的复制
-  ...
+    bReplicates = <span class="hljs-literal">true</span>; <span class="hljs-comment">// 启用 Actor 的复制</span>
+    ...
 }</code></pre>
             </div>
           </div>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">#pragma once
-#include &quot;CoreMinimal.h&quot;
-#include &quot;GameFramework/Actor.h&quot;
-#include &quot;MyActor.generated.h&quot;
-UCLASS()
-class HELLOUNREAL_API AMyActor : public APawn
+              <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">pragma</span> once</span>
+
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;CoreMinimal.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;GameFramework/Actor.h&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;MyActor.generated.h&quot;</span></span>
+
+<span class="hljs-built_in">UCLASS</span>()
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">HELLOUNREAL_API</span> AMyActor : <span class="hljs-keyword">public</span> APawn
 {
-  GENERATED_BODY()
-  
-public:  
-  AMyActor();
-  UPROPERTY(EditAnywhere)
-  AMyActor* Friend;
-  // ========== Replication ==========
-  
-  /// 要想声明一个可以被复制的变量，首先需要使用 Replicated 或 ReplicatedUsing（见下）标签
-  /// 接着还必须在 GetLifetimeReplicatedProps 注册要复制的变量（见下）
-  UPROPERTY(Replicated)
-  bool IsSleeping;
-  /// @c ReplicatedUsing 为复制提供了一个声明回调的机会，
-  /// 这个功能被称作 &quot;RepNotify&quot;。
-  /// 在这个例子中，@c OnRep_OwnedCatsCount 会在客户端成功收到变量的复制值时运行。
-  /// 需要注意的是，这个在回调中并不需要执行赋值，赋值在注册后是自动的。
-  /// 回调函数会在被复制赋值之后被触发。
-  UPROPERTY(ReplicatedUsing=OnRep_OwnedCatsCount)
-  int OwnedCatsCount;
-  /// 所有有复制变量的 Actor 都需要重载该函数，其作用是注册需要网络复制的变量。
-  /// 
-  /// 其会被在 Actor 被创建并加入网络时被触发，用于构建网络同步的元数据；
-  /// 通常在服务端，是服务器生成 Actor 时调用此函数。
-  /// 
-  /// 使用该函数务必首先调用 @c Super::GetLifetimeReplicatedProps 以确保父类的内容被注册
-  void GetLifetimeReplicatedProps(TArray&lt;FLifetimeProperty&gt;&amp; OutLifetimeProps) const override;
-  
-protected:
-  UFUNCTION()
-  void OnRep_OwnedCatsCount();
+    <span class="hljs-built_in">GENERATED_BODY</span>()
+    
+<span class="hljs-keyword">public</span>:    
+    <span class="hljs-built_in">AMyActor</span>();
+
+    <span class="hljs-built_in">UPROPERTY</span>(EditAnywhere)
+    AMyActor* Friend;
+
+    <span class="hljs-comment">// ========== Replication ==========</span>
+    
+    <span class="hljs-comment">/// 要想声明一个可以被复制的变量，首先需要使用 Replicated 或 ReplicatedUsing（见下）标签</span>
+    <span class="hljs-comment">/// 接着还必须在 GetLifetimeReplicatedProps 注册要复制的变量（见下）</span>
+    <span class="hljs-built_in">UPROPERTY</span>(Replicated)
+    <span class="hljs-type">bool</span> IsSleeping;
+
+    <span class="hljs-comment">/// @c ReplicatedUsing 为复制提供了一个声明回调的机会，</span>
+    <span class="hljs-comment">/// 这个功能被称作 &quot;RepNotify&quot;。</span>
+    <span class="hljs-comment">/// 在这个例子中，@c OnRep_OwnedCatsCount 会在客户端成功收到变量的复制值时运行。</span>
+    <span class="hljs-comment">/// 需要注意的是，这个在回调中并不需要执行赋值，赋值在注册后是自动的。</span>
+    <span class="hljs-comment">/// 回调函数会在被复制赋值之后被触发。</span>
+    <span class="hljs-built_in">UPROPERTY</span>(ReplicatedUsing=OnRep_OwnedCatsCount)
+    <span class="hljs-type">int</span> OwnedCatsCount;
+
+    <span class="hljs-comment">/// 所有有复制变量的 Actor 都需要重载该函数，其作用是注册需要网络复制的变量。</span>
+    <span class="hljs-comment">/// </span>
+    <span class="hljs-comment">/// 其会被在 Actor 被创建并加入网络时被触发，用于构建网络同步的元数据；</span>
+    <span class="hljs-comment">/// 通常在服务端，是服务器生成 Actor 时调用此函数。</span>
+    <span class="hljs-comment">/// </span>
+    <span class="hljs-comment">/// 使用该函数务必首先调用 @c Super::GetLifetimeReplicatedProps 以确保父类的内容被注册</span>
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">GetLifetimeReplicatedProps</span><span class="hljs-params">(TArray&lt;FLifetimeProperty&gt;&amp; OutLifetimeProps)</span> <span class="hljs-type">const</span> <span class="hljs-keyword">override</span></span>;
+    
+<span class="hljs-keyword">protected</span>:
+    <span class="hljs-built_in">UFUNCTION</span>()
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnRep_OwnedCatsCount</span><span class="hljs-params">()</span></span>;
 };</code></pre>
             </div>
           </div>
@@ -517,9 +520,10 @@ protected:
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">AActor::SetDormancy(ENetDormancy::DORM_Awake); // 唤醒
-AActor::FlushNetDormancy(); // 唤醒
-AActor::SetDormancy(ENetDormancy::DORM_DormantAll); // 休眠</code></pre>
+              <pre><code class="language-cpp">AActor::<span class="hljs-built_in">SetDormancy</span>(ENetDormancy::DORM_Awake); <span class="hljs-comment">// 唤醒</span>
+AActor::<span class="hljs-built_in">FlushNetDormancy</span>(); <span class="hljs-comment">// 唤醒</span>
+
+AActor::<span class="hljs-built_in">SetDormancy</span>(ENetDormancy::DORM_DormantAll); <span class="hljs-comment">// 休眠</span></code></pre>
             </div>
           </div>
           <h2 id="heading2_10">RPC 远程函数调用</h2>
@@ -556,24 +560,26 @@ AActor::SetDormancy(ENetDormancy::DORM_DormantAll); // 休眠</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  /// RPC 远程函数调用，可以实现跨端调用函数的功能。
-  /// @c Reliable 标签声明了这此调用一定要被抵达，不管带宽情况如何；
-  /// 默认的可靠性是 Unreliable.
-  /// @c WithCalidation 提供了简单的程序验证，通过实现对应的 XXX_Validate 函数实现
-  UFUNCTION(Server, Reliable, WithValidation)
-  void ServerRequestPetCat();
-  UFUNCTION(Client)
-  void ClientPlayPetCat();
-  UFUNCTION(NetMulticast)
-  void NetMulticastRPC();</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-comment">/// RPC 远程函数调用，可以实现跨端调用函数的功能。</span>
+    <span class="hljs-comment">/// @c Reliable 标签声明了这此调用一定要被抵达，不管带宽情况如何；</span>
+    <span class="hljs-comment">/// 默认的可靠性是 Unreliable.</span>
+    <span class="hljs-comment">/// @c WithCalidation 提供了简单的程序验证，通过实现对应的 XXX_Validate 函数实现</span>
+    <span class="hljs-built_in">UFUNCTION</span>(Server, Reliable, WithValidation)
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">ServerRequestPetCat</span><span class="hljs-params">()</span></span>;
+
+    <span class="hljs-built_in">UFUNCTION</span>(Client)
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">ClientPlayPetCat</span><span class="hljs-params">()</span></span>;
+
+    <span class="hljs-built_in">UFUNCTION</span>(NetMulticast)
+    <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">NetMulticastRPC</span><span class="hljs-params">()</span></span>;</code></pre>
             </div>
           </div>
           <p>在实现 RPC 函数时，函数名会有所不同：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void AMyActor::ServerRequestPetCat_Implementation() { ... }
-bool AMyActor::ServerRequestPetCat_Validate() { ... }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">AMyActor::ServerRequestPetCat_Implementation</span><span class="hljs-params">()</span> </span>{ ... }
+<span class="hljs-function"><span class="hljs-type">bool</span> <span class="hljs-title">AMyActor::ServerRequestPetCat_Validate</span><span class="hljs-params">()</span> </span>{ ... }</code></pre>
             </div>
           </div>
           <p>想要使用一个 RPC 函数，只需要调用其原本的定义（即原名）即可。下面是一段让你的朋友摸你的猫的示例：</p>
@@ -581,13 +587,15 @@ bool AMyActor::ServerRequestPetCat_Validate() { ... }</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">UPROPERTY(Replicated)
+              <pre><code class="language-cpp"><span class="hljs-built_in">UPROPERTY</span>(Replicated)
 AMyActor* Friend;
-void LetMyFriendPetMyCat() {
-  Friend-&gt;ServerRequestPetCat();
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">LetMyFriendPetMyCat</span><span class="hljs-params">()</span> </span>{
+    Friend-&gt;<span class="hljs-built_in">ServerRequestPetCat</span>();
 }
-void ServerRequestPetCat_Implementatoin() {
-  ClientPlayPetCat()
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">ServerRequestPetCat_Implementatoin</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-built_in">ClientPlayPetCat</span>()
 }</code></pre>
             </div>
           </div>
@@ -596,12 +604,13 @@ void ServerRequestPetCat_Implementatoin() {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void LetMyFriendPetMyCat() {
-    ServerRequestLetMyFriendPetCat();
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">LetMyFriendPetMyCat</span><span class="hljs-params">()</span> </span>{
+        <span class="hljs-built_in">ServerRequestLetMyFriendPetCat</span>();
 }
-void ServerRequestLetMyFriendPetCat_Implementation() {
-    if (IsValid(Friend) &amp;&amp; TargetFriend-&gt;GetOwner() == GetOwner()) {
-        Friend-&gt;ClientPlayPetCat();
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">ServerRequestLetMyFriendPetCat_Implementation</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsValid</span>(Friend) &amp;&amp; TargetFriend-&gt;<span class="hljs-built_in">GetOwner</span>() == <span class="hljs-built_in">GetOwner</span>()) {
+        Friend-&gt;<span class="hljs-built_in">ClientPlayPetCat</span>();
     }
 }</code></pre>
             </div>
@@ -637,7 +646,7 @@ void ServerRequestLetMyFriendPetCat_Implementation() {
               <div class="code_lang rss-ignore">cpp</div>
               <pre><code class="language-cpp">UBar* Parent;
 ...
-UFoo* Child = Cast&lt;UFoo&gt;(Parent);</code></pre>
+UFoo* Child = <span class="hljs-built_in">Cast</span>&lt;UFoo&gt;(Parent);</code></pre>
             </div>
           </div>
           <ul>
@@ -651,14 +660,15 @@ UFoo* Child = Cast&lt;UFoo&gt;(Parent);</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">UPROPERTY()
+              <pre><code class="language-cpp"><span class="hljs-built_in">UPROPERTY</span>()
 UMyClass* ReflectedPtr;
+
 UMyClass* NotRefletedPtr;
 ...
-// For reflected pointer (UPROPERTY)
-IsValid(ReflectedPtr); 
-// For not reflected pointer
-NotReflectedPtr-&gt;IsValidLowLevel()</code></pre>
+<span class="hljs-comment">// For reflected pointer (UPROPERTY)</span>
+<span class="hljs-built_in">IsValid</span>(ReflectedPtr); 
+<span class="hljs-comment">// For not reflected pointer</span>
+NotReflectedPtr-&gt;<span class="hljs-built_in">IsValidLowLevel</span>()</code></pre>
             </div>
           </div>
           <ul>

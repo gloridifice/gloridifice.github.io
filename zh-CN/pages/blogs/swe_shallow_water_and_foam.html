@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/blogs/swe_shallow_water_and_foam.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/swe_shallow_water_and_foam.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/swe_shallow_water_and_foam.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>快速物理模拟水：浅水方程与泡沫渲染 | 实时水体渲染 vol.1</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -108,7 +105,7 @@ init_all();</script>
           <p>先看一维：库朗数表示扰动在一个子步走了多少格，0.1 就是 0.1 格宽。我们用常数 <code>C</code> 表示选定的库朗数上限。设最大传播速度是 <code>a</code>，一格网格宽度是 <code>dx</code>，那么一个子步的最大时间间隔  <code>max_dt</code> 就是：</p>
           <div class="code_block">
             <div class="code_part">
-              <pre><code>max_dt = C * dx / a;</code></pre>
+              <pre><code>max_dt <span class="syntax-operator">=</span> C <span class="syntax-operator">*</span> dx <span class="syntax-operator">/</span> a<span class="syntax-operator">;</span></code></pre>
             </div>
           </div>
           <p>可以发现，<code>C</code> 越小，每帧模拟的子步数就更多。调参时可以在 C=0.1 ~ 2.0 之间做扫描，看看性能和质量怎么取舍。这个范围不代表稳定范围，能否稳定还取决于离散格式和波速估计。最大传播速度 a 是水流的最大速度 + 重力因素波速度 <span class="inline_math">\sqrt{gh}</span> ，我的项目中水流最大速度为 12m/s，h 估计上界根据游戏场景决定。
@@ -117,12 +114,13 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let a = 12.0 + (9.81 * depth_bound).sqrt();
-let max_dt = 0.2 / (a / dx + a / dz);
-// 把单帧推进时间限制在 100ms 和 128 个稳定子步内
-let elapsed = frame_interval.min(0.1).min(max_dt * 128.0);
-let n = (elapsed / max_dt).ceil().max(1.0) as u32;
-let dt = elapsed / n as f32;</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">a</span> = <span class="hljs-number">12.0</span> + (<span class="hljs-number">9.81</span> * depth_bound).<span class="hljs-title function_ invoke__">sqrt</span>();
+<span class="hljs-keyword">let</span> <span class="hljs-variable">max_dt</span> = <span class="hljs-number">0.2</span> / (a / dx + a / dz);
+
+<span class="hljs-comment">// 把单帧推进时间限制在 100ms 和 128 个稳定子步内</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">elapsed</span> = frame_interval.<span class="hljs-title function_ invoke__">min</span>(<span class="hljs-number">0.1</span>).<span class="hljs-title function_ invoke__">min</span>(max_dt * <span class="hljs-number">128.0</span>);
+<span class="hljs-keyword">let</span> <span class="hljs-variable">n</span> = (elapsed / max_dt).<span class="hljs-title function_ invoke__">ceil</span>().<span class="hljs-title function_ invoke__">max</span>(<span class="hljs-number">1.0</span>) <span class="hljs-keyword">as</span> <span class="hljs-type">u32</span>;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">dt</span> = elapsed / n <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>;</code></pre>
             </div>
           </div>
           <p><img src="/images/content/blogs/graphics/water/swe_shallow_water_and_foam/images/Pasted image 20261118123557.jpg" alt="">
@@ -395,8 +393,8 @@ U_L&amp;=U_i+\tfrac12\delta_i,\qquad U_R=U_{i+1}-\tfrac12\delta_{i+1}
             <div class="code_part">
               <pre><code>case1     case2
 A B       A B
-1 -2      5 2
-- positive direction -&gt;</code></pre>
+1 <span class="syntax-operator">-</span>2      <span class="syntax-number">5</span> <span class="syntax-number">2</span>
+<span class="syntax-operator">-</span> <span class="syntax-string">positive</span> <span class="syntax-string">direction</span> <span class="syntax-operator">-</span><span class="syntax-string">&gt;</span></code></pre>
             </div>
           </div>
           <p>B 格子的水流与 A 格子相反，会尝试发生挤压，这种情况下，我们认为其可能出现泡沫。第二种情况，A 的速度快于 B 的速度很多，也可能发生挤压。用公式表示挤压：

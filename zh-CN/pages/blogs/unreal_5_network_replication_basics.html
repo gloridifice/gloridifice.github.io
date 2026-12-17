@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unreal_5_network_replication_basics.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/unreal_5_network_replication_basics.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/unreal_5_network_replication_basics.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Unreal 5 多人网络同步源码梳理（基础）</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -276,17 +273,18 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// NetDriver.cpp
-void UNetDriver::RegisterTickEvents(class UWorld* InWorld)
-{
-  if (InWorld)
-  {
-    TickDispatchDelegateHandle = InWorld-&gt;OnTickDispatch().AddUObject(this, &amp;UNetDriver::InternalTickDispatch);
-    PostTickDispatchDelegateHandle  = InWorld-&gt;OnPostTickDispatch().AddUObject(this, &amp;UNetDriver::PostTickDispatch);
-    TickFlushDelegateHandle = InWorld-&gt;OnTickFlush().AddUObject(this, &amp;UNetDriver::InternalTickFlush);
-    PostTickFlushDelegateHandle = InWorld-&gt;OnPostTickFlush().AddUObject(this, &amp;UNetDriver::PostTickFlush);
-  }
-}</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-comment">// NetDriver.cpp</span>
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UNetDriver::RegisterTickEvents</span><span class="hljs-params">(<span class="hljs-keyword">class</span> UWorld* InWorld)</span>
+</span>{
+    <span class="hljs-keyword">if</span> (InWorld)
+    {
+        TickDispatchDelegateHandle = InWorld-&gt;<span class="hljs-built_in">OnTickDispatch</span>().<span class="hljs-built_in">AddUObject</span>(<span class="hljs-keyword">this</span>, &amp;UNetDriver::InternalTickDispatch);
+        PostTickDispatchDelegateHandle    = InWorld-&gt;<span class="hljs-built_in">OnPostTickDispatch</span>().<span class="hljs-built_in">AddUObject</span>(<span class="hljs-keyword">this</span>, &amp;UNetDriver::PostTickDispatch);
+        TickFlushDelegateHandle = InWorld-&gt;<span class="hljs-built_in">OnTickFlush</span>().<span class="hljs-built_in">AddUObject</span>(<span class="hljs-keyword">this</span>, &amp;UNetDriver::InternalTickFlush);
+        PostTickFlushDelegateHandle = InWorld-&gt;<span class="hljs-built_in">OnPostTickFlush</span>().<span class="hljs-built_in">AddUObject</span>(<span class="hljs-keyword">this</span>, &amp;UNetDriver::PostTickFlush);
+    }
+}
+</code></pre>
             </div>
           </div>
           <div class="table">
@@ -328,36 +326,43 @@ void UNetDriver::RegisterTickEvents(class UWorld* InWorld)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// NetDriver.cpp/UNetDriver::TickDispatch
-void UNetDriver::TickDispatch( float DeltaTime )
-{
-  SendCycles=0;
-  // Manage realtime values
-  {
-    const double CurrentRealtime = FPlatformTime::Seconds();
-    LastTickDispatchRealtime = CurrentRealtime;
-    // Check to see if too much time is passing between ticks
-    // Setting this to somewhat large value for now, but small enough to catch blocking calls that are causing timeouts
-    constexpr float TickLogThreshold = 5.0f;
-    const float DeltaRealtime = CurrentRealtime - LastTickDispatchRealtime;
-    bDidHitchLastFrame = (DeltaTime &gt; TickLogThreshold || DeltaRealtime &gt; TickLogThreshold);
-    if (bDidHitchLastFrame)
+              <pre><code class="language-cpp"><span class="hljs-comment">// NetDriver.cpp/UNetDriver::TickDispatch</span>
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UNetDriver::TickDispatch</span><span class="hljs-params">( <span class="hljs-type">float</span> DeltaTime )</span>
+</span>{
+    SendCycles=<span class="hljs-number">0</span>;
+
+    <span class="hljs-comment">// Manage realtime values</span>
     {
-      UE_LOG( LogNet, Log, TEXT( &quot;UNetDriver::TickDispatch: Very long time between ticks. DeltaTime: %2.2f, Realtime: %2.2f. %s&quot; ), DeltaTime, DeltaRealtime, *GetName() );
+        <span class="hljs-type">const</span> <span class="hljs-type">double</span> CurrentRealtime = FPlatformTime::<span class="hljs-built_in">Seconds</span>();
+        LastTickDispatchRealtime = CurrentRealtime;
+
+        <span class="hljs-comment">// Check to see if too much time is passing between ticks</span>
+        <span class="hljs-comment">// Setting this to somewhat large value for now, but small enough to catch blocking calls that are causing timeouts</span>
+        <span class="hljs-keyword">constexpr</span> <span class="hljs-type">float</span> TickLogThreshold = <span class="hljs-number">5.0f</span>;
+
+        <span class="hljs-type">const</span> <span class="hljs-type">float</span> DeltaRealtime = CurrentRealtime - LastTickDispatchRealtime;
+        bDidHitchLastFrame = (DeltaTime &gt; TickLogThreshold || DeltaRealtime &gt; TickLogThreshold);
+
+        <span class="hljs-keyword">if</span> (bDidHitchLastFrame)
+        {
+            <span class="hljs-built_in">UE_LOG</span>( LogNet, Log, <span class="hljs-built_in">TEXT</span>( <span class="hljs-string">&quot;UNetDriver::TickDispatch: Very long time between ticks. DeltaTime: %2.2f, Realtime: %2.2f. %s&quot;</span> ), DeltaTime, DeltaRealtime, *<span class="hljs-built_in">GetName</span>() );
+        }
     }
-  }
-  // Get new time.
-  ElapsedTime += DeltaTime;
-  IncomingBunchProcessingElapsedFrameTimeMS = 0.0f;</code></pre>
+
+    <span class="hljs-comment">// Get new time.</span>
+    ElapsedTime += DeltaTime;
+
+    IncomingBunchProcessingElapsedFrameTimeMS = <span class="hljs-number">0.0f</span>;</code></pre>
             </div>
           </div>
           <p>上面这段代码主要更新现实时间相关的内容，并在帧时间过长时打印日志。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  // Checks for standby cheats if enabled
-  UpdateStandbyCheatStatus();
-  ResetNetworkMetrics();</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-comment">// Checks for standby cheats if enabled</span>
+    <span class="hljs-built_in">UpdateStandbyCheatStatus</span>();
+    <span class="hljs-built_in">ResetNetworkMetrics</span>();</code></pre>
             </div>
           </div>
           <ul>
@@ -369,68 +374,74 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (ServerConnection == nullptr)
-  {
-    // Delete any straggler connections
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (ServerConnection == <span class="hljs-literal">nullptr</span>)
     {
-      QUICK_SCOPE_CYCLE_COUNTER(UNetDriver_TickDispatch_CheckClientConnectionCleanup)
-      for (int32 ConnIdx=ClientConnections.Num()-1; ConnIdx&gt;=0; ConnIdx--)
-      {
-        UNetConnection* CurConn = ClientConnections[ConnIdx];
-        if (IsValid(CurConn))
+        <span class="hljs-comment">// Delete any straggler connections</span>
         {
-          if (CurConn-&gt;GetConnectionState() == USOCK_Closed)
-          {
-            CurConn-&gt;CleanUp();
-          }
-          else
-          {
-            CurConn-&gt;PreTickDispatch();
-          }
-        }
-      }
-    }</code></pre>
+            <span class="hljs-built_in">QUICK_SCOPE_CYCLE_COUNTER</span>(UNetDriver_TickDispatch_CheckClientConnectionCleanup)
+
+            <span class="hljs-keyword">for</span> (int32 ConnIdx=ClientConnections.<span class="hljs-built_in">Num</span>()<span class="hljs-number">-1</span>; ConnIdx&gt;=<span class="hljs-number">0</span>; ConnIdx--)
+            {
+                UNetConnection* CurConn = ClientConnections[ConnIdx];
+
+                <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsValid</span>(CurConn))
+                {
+                    <span class="hljs-keyword">if</span> (CurConn-&gt;<span class="hljs-built_in">GetConnectionState</span>() == USOCK_Closed)
+                    {
+                        CurConn-&gt;<span class="hljs-built_in">CleanUp</span>();
+                    }
+                    <span class="hljs-keyword">else</span>
+                    {
+                        CurConn-&gt;<span class="hljs-built_in">PreTickDispatch</span>();
+                    }
+                }
+            }
+        }</code></pre>
             </div>
           </div>
           <p>首先会逆序遍历 <code>ClientConnections</code>，检查连接的合法性，如果不合法，连接被安全清除；如果合法，则调用对应连接的 <code>PreTickDispatch()</code>。被 CleanUp 的连接并不会立刻被销毁，而是会被存储在 <code>RecentlyDisconnectedClients</code> 中，被追踪一段时间，当超过预设的追踪时间后，才会最终从 <code>RecentlyDisconnectedClients</code> 删除，意味着被销毁。上述逻辑的代码如下：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // Clean up recently disconnected client tracking
-    if (RecentlyDisconnectedClients.Num() &gt; 0)
-    {
-      int32 NumToRemove = 0;
-      for (const FDisconnectedClient&amp; CurElement : RecentlyDisconnectedClients)
-      {
-        if ((LastTickDispatchRealtime - CurElement.DisconnectTime) &gt;= RecentlyDisconnectedTrackingTime)
+              <pre><code class="language-cpp">        <span class="hljs-comment">// Clean up recently disconnected client tracking</span>
+        <span class="hljs-keyword">if</span> (RecentlyDisconnectedClients.<span class="hljs-built_in">Num</span>() &gt; <span class="hljs-number">0</span>)
         {
-          verify(MappedClientConnections.Remove(CurElement.Address) == 1);
-          NumToRemove++;
+            int32 NumToRemove = <span class="hljs-number">0</span>;
+
+            <span class="hljs-keyword">for</span> (<span class="hljs-type">const</span> FDisconnectedClient&amp; CurElement : RecentlyDisconnectedClients)
+            {
+                <span class="hljs-keyword">if</span> ((LastTickDispatchRealtime - CurElement.DisconnectTime) &gt;= RecentlyDisconnectedTrackingTime)
+                {
+                    <span class="hljs-built_in">verify</span>(MappedClientConnections.<span class="hljs-built_in">Remove</span>(CurElement.Address) == <span class="hljs-number">1</span>);
+
+                    NumToRemove++;
+                }
+                <span class="hljs-keyword">else</span>
+                {
+                    <span class="hljs-keyword">break</span>;
+                }
+            }
+
+            <span class="hljs-keyword">if</span> (NumToRemove &gt; <span class="hljs-number">0</span>)
+            {
+                RecentlyDisconnectedClients.<span class="hljs-built_in">RemoveAt</span>(<span class="hljs-number">0</span>, NumToRemove);
+            }
         }
-        else
-        {
-          break;
-        }
-      }
-      if (NumToRemove &gt; 0)
-      {
-        RecentlyDisconnectedClients.RemoveAt(0, NumToRemove);
-      }
-    }
-  }</code></pre>
+    }</code></pre>
             </div>
           </div>
           <p>说完了服务器侧，下面的代码与客户端侧有关</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  else if (IsValid(ServerConnection))
-  {
-    ServerConnection-&gt;PreTickDispatch();
-  }
-#if RPC_CSV_TRACKER
-  GReceiveRPCTimingEnabled = (NetDriverName == NAME_GameNetDriver &amp;&amp; ShouldEnableScopeSecondsTimers()) &amp;&amp; (ServerConnection==nullptr);
-#endif
+              <pre><code class="language-cpp">    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsValid</span>(ServerConnection))
+    {
+        ServerConnection-&gt;<span class="hljs-built_in">PreTickDispatch</span>();
+    }
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> RPC_CSV_TRACKER</span>
+    GReceiveRPCTimingEnabled = (NetDriverName == NAME_GameNetDriver &amp;&amp; <span class="hljs-built_in">ShouldEnableScopeSecondsTimers</span>()) &amp;&amp; (ServerConnection==<span class="hljs-literal">nullptr</span>);
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
 }</code></pre>
             </div>
           </div>
@@ -439,50 +450,55 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UIpNetDriver::TickDispatch(float DeltaTime)
-{
-  LLM_SCOPE_BYTAG(NetDriver);
-  Super::TickDispatch( DeltaTime );
-  const bool bUsingReceiveThread = SocketReceiveThreadRunnable.IsValid();
-  if (bUsingReceiveThread)
-  {
-    SocketReceiveThreadRunnable-&gt;PumpOwnerEventQueue();
-  }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UIpNetDriver::TickDispatch</span><span class="hljs-params">(<span class="hljs-type">float</span> DeltaTime)</span>
+</span>{
+    <span class="hljs-built_in">LLM_SCOPE_BYTAG</span>(NetDriver);
+
+    Super::<span class="hljs-built_in">TickDispatch</span>( DeltaTime );
+
+    <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bUsingReceiveThread = SocketReceiveThreadRunnable.<span class="hljs-built_in">IsValid</span>();
+
+    <span class="hljs-keyword">if</span> (bUsingReceiveThread)
+    {
+        SocketReceiveThreadRunnable-&gt;<span class="hljs-built_in">PumpOwnerEventQueue</span>();
+    }</code></pre>
             </div>
           </div>
           <p>若启用了接收线程，则处理接收线程的数据。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">#if !UE_BUILD_SHIPPING
-  ...
-#endif
-  ...
-  // Process all incoming packets
-  for (FPacketIterator It(this); It; ++It)
-  {</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">if</span> !UE_BUILD_SHIPPING</span>
+    ...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+    ...
+    <span class="hljs-comment">// Process all incoming packets</span>
+    <span class="hljs-keyword">for</span> (FPacketIterator <span class="hljs-built_in">It</span>(<span class="hljs-keyword">this</span>); It; ++It)
+    {</code></pre>
             </div>
           </div>
           <p>迭代器遍历所有到达的包，下面开始处理这些包。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    FReceivedPacketView ReceivedPacket;
-    FInPacketTraits&amp; ReceivedTraits = ReceivedPacket.Traits;
-    bool bOk = It.GetCurrentPacket(ReceivedPacket);
-    const TSharedRef&lt;const FInternetAddr&gt; FromAddr = ReceivedPacket.Address.ToSharedRef();
-    UNetConnection* Connection = nullptr;
-    UIpConnection* const MyServerConnection = GetServerConnection();
-    if (bOk)
-    {
-      // Immediately stop processing (continuing to next receive), for empty packets (usually a DDoS)
-      if (ReceivedPacket.DataView.NumBits() == 0)
-      {
-        DDoS.IncBadPacketCounter();
-        continue;
-      }
-      FPacketAudit::NotifyLowLevelReceive((uint8*)ReceivedPacket.DataView.GetData(), ReceivedPacket.DataView.NumBytes());
-    }</code></pre>
+              <pre><code class="language-cpp">        FReceivedPacketView ReceivedPacket;
+        FInPacketTraits&amp; ReceivedTraits = ReceivedPacket.Traits;
+        <span class="hljs-type">bool</span> bOk = It.<span class="hljs-built_in">GetCurrentPacket</span>(ReceivedPacket);
+        <span class="hljs-type">const</span> TSharedRef&lt;<span class="hljs-type">const</span> FInternetAddr&gt; FromAddr = ReceivedPacket.Address.<span class="hljs-built_in">ToSharedRef</span>();
+        UNetConnection* Connection = <span class="hljs-literal">nullptr</span>;
+        UIpConnection* <span class="hljs-type">const</span> MyServerConnection = <span class="hljs-built_in">GetServerConnection</span>();
+
+        <span class="hljs-keyword">if</span> (bOk)
+        {
+            <span class="hljs-comment">// Immediately stop processing (continuing to next receive), for empty packets (usually a DDoS)</span>
+            <span class="hljs-keyword">if</span> (ReceivedPacket.DataView.<span class="hljs-built_in">NumBits</span>() == <span class="hljs-number">0</span>)
+            {
+                DDoS.<span class="hljs-built_in">IncBadPacketCounter</span>();
+                <span class="hljs-keyword">continue</span>;
+            }
+
+            FPacketAudit::<span class="hljs-built_in">NotifyLowLevelReceive</span>((uint8*)ReceivedPacket.DataView.<span class="hljs-built_in">GetData</span>(), ReceivedPacket.DataView.<span class="hljs-built_in">NumBytes</span>());
+        }</code></pre>
             </div>
           </div>
           <ul>
@@ -495,42 +511,44 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    else
-    {
-      if (IsRecvFailBlocking(ReceivedPacket.Error))
-      {
-        break;
-      }
-      else if (ReceivedPacket.Error != SE_ECONNRESET &amp;&amp; ReceivedPacket.Error != SE_UDP_ERR_PORT_UNREACH)
-      {
-        //...log
-        continue;
-      }
-    }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">else</span>
+        {
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsRecvFailBlocking</span>(ReceivedPacket.Error))
+            {
+                <span class="hljs-keyword">break</span>;
+            }
+            <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (ReceivedPacket.Error != SE_ECONNRESET &amp;&amp; ReceivedPacket.Error != SE_UDP_ERR_PORT_UNREACH)
+            {
+                <span class="hljs-comment">//...log</span>
+                <span class="hljs-keyword">continue</span>;
+            }
+        }</code></pre>
             </div>
           </div>
           <p>如果遇到阻塞性的错误，则直接跳出循环。如果包体过大，可能为恶意攻击，客户端可能被重置等问题。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (MyServerConnection)
-    {
-      if (MyServerConnection-&gt;RemoteAddr-&gt;CompareEndpoints(*FromAddr))
-      {
-        Connection = MyServerConnection;
-      }
-      else //...log
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (MyServerConnection)
+        {
+            <span class="hljs-keyword">if</span> (MyServerConnection-&gt;RemoteAddr-&gt;<span class="hljs-built_in">CompareEndpoints</span>(*FromAddr))
+            {
+                Connection = MyServerConnection;
+            }
+            <span class="hljs-keyword">else</span> <span class="hljs-comment">//...log</span>
+        }
+
+        <span class="hljs-keyword">if</span> (Connection == <span class="hljs-literal">nullptr</span>) { ... }
+        <span class="hljs-keyword">if</span>( bOk == <span class="hljs-literal">false</span> ) { <span class="hljs-keyword">if</span>( Connection ) { ... } }
+        <span class="hljs-keyword">else</span> {
+            <span class="hljs-type">bool</span> bIgnorePacket = <span class="hljs-literal">false</span>;
+            <span class="hljs-comment">// If we didn&#x27;t find a client connection, maybe create a new one.</span>
+            <span class="hljs-keyword">if</span> (Connection == <span class="hljs-literal">nullptr</span>) { ... }
+        }
     }
-    if (Connection == nullptr) { ... }
-    if( bOk == false ) { if( Connection ) { ... } }
-    else {
-      bool bIgnorePacket = false;
-      // If we didn't find a client connection, maybe create a new one.
-      if (Connection == nullptr) { ... }
-    }
-  }
-  if (NewIPHashes.Num() &gt; 0) TickNewIPTracking(DeltaTime);
-  DDoS.PostFrameReceive();
+
+    <span class="hljs-keyword">if</span> (NewIPHashes.<span class="hljs-built_in">Num</span>() &gt; <span class="hljs-number">0</span>) <span class="hljs-built_in">TickNewIPTracking</span>(DeltaTime);
+    DDoS.<span class="hljs-built_in">PostFrameReceive</span>();
 }</code></pre>
             </div>
           </div>
@@ -540,37 +558,39 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UNetDriver::PostTickDispatch()
-{
-  // Flush out of order packet caches for connections that did not receive the missing packets during TickDispatch
-  if (ServerConnection != nullptr)
-  {
-    if (IsValid(ServerConnection))
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UNetDriver::PostTickDispatch</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-comment">// Flush out of order packet caches for connections that did not receive the missing packets during TickDispatch</span>
+    <span class="hljs-keyword">if</span> (ServerConnection != <span class="hljs-literal">nullptr</span>)
     {
-      ServerConnection-&gt;PostTickDispatch();
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsValid</span>(ServerConnection))
+        {
+            ServerConnection-&gt;<span class="hljs-built_in">PostTickDispatch</span>();
+        }
     }
-  }
-  TArray&lt;UNetConnection*&gt; ClientConnCopy = ClientConnections;
-  for (UNetConnection* CurConn : ClientConnCopy)
-  {
-    if (IsValid(CurConn))
+
+    TArray&lt;UNetConnection*&gt; ClientConnCopy = ClientConnections;
+    <span class="hljs-keyword">for</span> (UNetConnection* CurConn : ClientConnCopy)
     {
-      CurConn-&gt;PostTickDispatch();
-    }
-  }</code></pre>
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsValid</span>(CurConn))
+        {
+            CurConn-&gt;<span class="hljs-built_in">PostTickDispatch</span>();
+        }
+    }</code></pre>
             </div>
           </div>
           <p>函数首先会执行每个连接的 <code>PostTickDispatch</code>。如上面的代码所示：若为客户端，调用客户端连接的函数；若为服务器，安全地遍历客户端连接列表并调用函数。在 <code>UNetConnection::PostTickDispatch</code> 中，连接会刷新缓存包队列，这个队列用于等待丢失的包到来之前缓存到达的包。同时也会调用 <code>RPCDoS</code> 的 <code>PostTickDispatch()</code>。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">#if UE_WITH_IRIS
-  PostDispatchSendUpdate();
-#endif
-  if (ReplicationDriver)
-  {
-    ReplicationDriver-&gt;PostTickDispatch();
-  }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">if</span> UE_WITH_IRIS</span>
+    <span class="hljs-built_in">PostDispatchSendUpdate</span>();
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+    <span class="hljs-keyword">if</span> (ReplicationDriver)
+    {
+        ReplicationDriver-&gt;<span class="hljs-built_in">PostTickDispatch</span>();
+    }</code></pre>
             </div>
           </div>
           <ul>
@@ -581,23 +601,24 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (GReceiveRPCTimingEnabled)
-  {
-    GRPCCSVTracker.EndTickDispatch();
-    GReceiveRPCTimingEnabled = false;
-  }
-  if (bPendingDestruction)
-  {
-    if (World)
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (GReceiveRPCTimingEnabled)
     {
-      GEngine-&gt;DestroyNamedNetDriver(World, NetDriverName);
+        GRPCCSVTracker.<span class="hljs-built_in">EndTickDispatch</span>();
+        GReceiveRPCTimingEnabled = <span class="hljs-literal">false</span>;
     }
-    else
+
+    <span class="hljs-keyword">if</span> (bPendingDestruction)
     {
-      UE_LOG(LogNet, Error, TEXT(&quot;NetDriver %s pending destruction without valid world.&quot;), *NetDriverName.ToString());
+        <span class="hljs-keyword">if</span> (World)
+        {
+            GEngine-&gt;<span class="hljs-built_in">DestroyNamedNetDriver</span>(World, NetDriverName);
+        }
+        <span class="hljs-keyword">else</span>
+        {
+            <span class="hljs-built_in">UE_LOG</span>(LogNet, Error, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;NetDriver %s pending destruction without valid world.&quot;</span>), *NetDriverName.<span class="hljs-built_in">ToString</span>());
+        }
+        bPendingDestruction = <span class="hljs-literal">false</span>;
     }
-    bPendingDestruction = false;
-  }
 }</code></pre>
             </div>
           </div>
@@ -606,37 +627,39 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UNetDriver::TickFlush(float DeltaSeconds)
-{
-  // ...trace
-  bool bEnableTimer = (NetDriverName == NAME_GameNetDriver) &amp;&amp; ShouldEnableScopeSecondsTimers();
-  if (bEnableTimer)
-  {
-    GTickFlushGameDriverTimeSeconds = 0.0;
-  }
-  FSimpleScopeSecondsCounter ScopedTimer(GTickFlushGameDriverTimeSeconds, bEnableTimer);</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UNetDriver::TickFlush</span><span class="hljs-params">(<span class="hljs-type">float</span> DeltaSeconds)</span>
+</span>{
+    <span class="hljs-comment">// ...trace</span>
+
+    <span class="hljs-type">bool</span> bEnableTimer = (NetDriverName == NAME_GameNetDriver) &amp;&amp; <span class="hljs-built_in">ShouldEnableScopeSecondsTimers</span>();
+    <span class="hljs-keyword">if</span> (bEnableTimer)
+    {
+        GTickFlushGameDriverTimeSeconds = <span class="hljs-number">0.0</span>;
+    }
+    <span class="hljs-function">FSimpleScopeSecondsCounter <span class="hljs-title">ScopedTimer</span><span class="hljs-params">(GTickFlushGameDriverTimeSeconds, bEnableTimer)</span></span>;</code></pre>
             </div>
           </div>
           <p>如上面的代码所示，引擎首先会初始化计时器。接着开始执行 Actor 复制：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (IsServer() &amp;&amp; ClientConnections.Num() &gt; 0 &amp;&amp; !bSkipServerReplicateActors)
-  {
-    // Update all clients.
-#if WITH_SERVER_CODE
-    CSV_SCOPED_TIMING_STAT_EXCLUSIVE(ServerReplicateActors);
-#if UE_WITH_IRIS
-    ...
-#endif // UE_WITH_IRIS
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsServer</span>() &amp;&amp; ClientConnections.<span class="hljs-built_in">Num</span>() &gt; <span class="hljs-number">0</span> &amp;&amp; !bSkipServerReplicateActors)
     {
-      ServerReplicateActors(DeltaSeconds);
+        <span class="hljs-comment">// Update all clients.</span>
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> WITH_SERVER_CODE</span>
+        <span class="hljs-built_in">CSV_SCOPED_TIMING_STAT_EXCLUSIVE</span>(ServerReplicateActors);
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UE_WITH_IRIS</span>
+        ...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// UE_WITH_IRIS</span></span>
+        {
+            <span class="hljs-built_in">ServerReplicateActors</span>(DeltaSeconds);
+        }
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// WITH_SERVER_CODE</span></span>
     }
-#endif // WITH_SERVER_CODE
-  }
-#if UE_WITH_IRIS
-  ...
-#endif // UE_WITH_IRIS</code></pre>
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UE_WITH_IRIS</span>
+    ...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// UE_WITH_IRIS</span></span></code></pre>
             </div>
           </div>
           <p>上述代码对应着服务器的复制（Replication） 机制，由于在 UE 5 中新出了 Iris 复制机制，于此出现了许多宏来区分传统的复制与 Iris 复制。Iris 机制会在后面一章中具体解释，这里为了便于阅读暂时省略。传统的复制机制发生在 <code>ServerReplicateActors()</code> 函数中。</p>
@@ -646,45 +669,51 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">int32 UNetDriver::ServerReplicateActors(float DeltaSeconds)
-{
-  SCOPE_CYCLE_COUNTER(STAT_NetServerRepActorsTime);
-#if WITH_SERVER_CODE
-  if ( ClientConnections.Num() == 0 ) { return 0; }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function">int32 <span class="hljs-title">UNetDriver::ServerReplicateActors</span><span class="hljs-params">(<span class="hljs-type">float</span> DeltaSeconds)</span>
+</span>{
+    <span class="hljs-built_in">SCOPE_CYCLE_COUNTER</span>(STAT_NetServerRepActorsTime);
+
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> WITH_SERVER_CODE</span>
+    <span class="hljs-keyword">if</span> ( ClientConnections.<span class="hljs-built_in">Num</span>() == <span class="hljs-number">0</span> ) { <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>; }</code></pre>
             </div>
           </div>
           <p><code>WITH_SERVER_CODE</code> 直接连着函数的结尾，意味着这个函数只在服务器上运行，如果在客户端执行，会直接返回 0。上面的代码还判断了，在没有服务端连接时，引擎直接跳过同步。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  GetMetrics()-&gt;SetInt(UE::Net::Metric::NumReplicatedActors,0 );
-  GetMetrics()-&gt;SetInt(UE::Net::Metric::NumReplicatedActorBytes, 0);</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-built_in">GetMetrics</span>()-&gt;<span class="hljs-built_in">SetInt</span>(UE::Net::Metric::NumReplicatedActors,<span class="hljs-number">0</span> );
+    <span class="hljs-built_in">GetMetrics</span>()-&gt;<span class="hljs-built_in">SetInt</span>(UE::Net::Metric::NumReplicatedActorBytes, <span class="hljs-number">0</span>);</code></pre>
             </div>
           </div>
           <p>初始化统计指标。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">#if CSV_PROFILER_STATS
-  FScopedNetDriverStats NetDriverStats(this);
-  GNumClientConnections = ClientConnections.Num();
-#endif
-  if (ReplicationDriver)
-  {
-    return ReplicationDriver-&gt;ServerReplicateActors(DeltaSeconds);
-  }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">if</span> CSV_PROFILER_STATS</span>
+    <span class="hljs-function">FScopedNetDriverStats <span class="hljs-title">NetDriverStats</span><span class="hljs-params">(<span class="hljs-keyword">this</span>)</span></span>;
+    GNumClientConnections = ClientConnections.<span class="hljs-built_in">Num</span>();
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span></span>
+
+    <span class="hljs-keyword">if</span> (ReplicationDriver)
+    {
+        <span class="hljs-keyword">return</span> ReplicationDriver-&gt;<span class="hljs-built_in">ServerReplicateActors</span>(DeltaSeconds);
+    }</code></pre>
             </div>
           </div>
           <p>引擎会再检查引擎是否支持 Iris 的 <code>ReplicationDriver</code>，如果支持，则使用 Iris。如果不能，执行接下来的传统复制逻辑的代码。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  check( World );
-  // Bump the ReplicationFrame value to invalidate any properties marked as &quot;unchanged&quot; for this frame.
-  ReplicationFrame++;
-  int32 Updated = 0;
-  const int32 NumClientsToTick = ServerReplicateActors_PrepConnections( DeltaSeconds );
-  if ( NumClientsToTick == 0 ) { return 0; } // No connections are ready this frame</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-built_in">check</span>( World );
+
+    <span class="hljs-comment">// Bump the ReplicationFrame value to invalidate any properties marked as &quot;unchanged&quot; for this frame.</span>
+    ReplicationFrame++;
+
+    int32 Updated = <span class="hljs-number">0</span>;
+
+    <span class="hljs-type">const</span> int32 NumClientsToTick = <span class="hljs-built_in">ServerReplicateActors_PrepConnections</span>( DeltaSeconds );
+
+    <span class="hljs-keyword">if</span> ( NumClientsToTick == <span class="hljs-number">0</span> ) { <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>; } <span class="hljs-comment">// No connections are ready this frame</span></code></pre>
             </div>
           </div>
           <ul>
@@ -696,28 +725,34 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  AWorldSettings* WorldSettings = World-&gt;GetWorldSettings();
-  bool bCPUSaturated    = false;
-  float ServerTickTime  = GEngine-&gt;GetMaxTickRate( DeltaSeconds );
-  if ( ServerTickTime == 0.f )
-  {
-    ServerTickTime = DeltaSeconds;
-  }
-  else
-  {
-    ServerTickTime  = 1.f/ServerTickTime;
-    bCPUSaturated  = DeltaSeconds &gt; 1.2f * ServerTickTime;
-  }
-  TArray&lt;FNetworkObjectInfo*&gt; ConsiderList;
-  ConsiderList.Reserve( GetNetworkObjectList().GetActiveObjects().Num() );
-  // Build the consider list (actors that are ready to replicate)
-  ServerReplicateActors_BuildConsiderList( ConsiderList, ServerTickTime );
-  TSet&lt;UNetConnection*&gt; ConnectionsToClose;
-  FMemMark Mark( FMemStack::Get() );
-  if (OnPreConsiderListUpdateOverride.IsBound())
-  {
-    OnPreConsiderListUpdateOverride.Execute({ DeltaSeconds, nullptr, bCPUSaturated }, Updated, ConsiderList);
-  }</code></pre>
+              <pre><code class="language-cpp">    AWorldSettings* WorldSettings = World-&gt;<span class="hljs-built_in">GetWorldSettings</span>();
+
+    <span class="hljs-type">bool</span> bCPUSaturated        = <span class="hljs-literal">false</span>;
+    <span class="hljs-type">float</span> ServerTickTime    = GEngine-&gt;<span class="hljs-built_in">GetMaxTickRate</span>( DeltaSeconds );
+    <span class="hljs-keyword">if</span> ( ServerTickTime == <span class="hljs-number">0.f</span> )
+    {
+        ServerTickTime = DeltaSeconds;
+    }
+    <span class="hljs-keyword">else</span>
+    {
+        ServerTickTime    = <span class="hljs-number">1.f</span>/ServerTickTime;
+        bCPUSaturated    = DeltaSeconds &gt; <span class="hljs-number">1.2f</span> * ServerTickTime;
+    }
+
+    TArray&lt;FNetworkObjectInfo*&gt; ConsiderList;
+    ConsiderList.<span class="hljs-built_in">Reserve</span>( <span class="hljs-built_in">GetNetworkObjectList</span>().<span class="hljs-built_in">GetActiveObjects</span>().<span class="hljs-built_in">Num</span>() );
+
+    <span class="hljs-comment">// Build the consider list (actors that are ready to replicate)</span>
+    <span class="hljs-built_in">ServerReplicateActors_BuildConsiderList</span>( ConsiderList, ServerTickTime );
+
+    TSet&lt;UNetConnection*&gt; ConnectionsToClose;
+
+    <span class="hljs-function">FMemMark <span class="hljs-title">Mark</span><span class="hljs-params">( FMemStack::Get() )</span></span>;
+
+    <span class="hljs-keyword">if</span> (OnPreConsiderListUpdateOverride.<span class="hljs-built_in">IsBound</span>())
+    {
+        OnPreConsiderListUpdateOverride.<span class="hljs-built_in">Execute</span>({ DeltaSeconds, <span class="hljs-literal">nullptr</span>, bCPUSaturated }, Updated, ConsiderList);
+    }</code></pre>
             </div>
           </div>
           <p>上面这段代码功能主要是构建待同步列表，筛选掉不需要被同步的 <code>Actor</code></p>
@@ -733,46 +768,47 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  for ( int32 i=0; i &lt; ClientConnections.Num(); i++ )
-  {
-    UNetConnection* Connection = ClientConnections[i];
-    check(Connection);
-    // net.DormancyValidate can be set to 2 to validate all dormant actors against last known state before going dormant
-    if ( GNetDormancyValidate == 2 )
+              <pre><code class="language-cpp">    <span class="hljs-keyword">for</span> ( int32 i=<span class="hljs-number">0</span>; i &lt; ClientConnections.<span class="hljs-built_in">Num</span>(); i++ )
     {
-      ...
-    }</code></pre>
+        UNetConnection* Connection = ClientConnections[i];
+        <span class="hljs-built_in">check</span>(Connection);
+
+        <span class="hljs-comment">// net.DormancyValidate can be set to 2 to validate all dormant actors against last known state before going dormant</span>
+        <span class="hljs-keyword">if</span> ( GNetDormancyValidate == <span class="hljs-number">2</span> )
+        {
+            ...
+        }</code></pre>
             </div>
           </div>
           <p>首先会对休眠状态进行验证，主要是对休眠对象从睡眠状态恢复到活跃时尝试更新。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    // if this client shouldn't be ticked this frame
-    if (i &gt;= NumClientsToTick)
-    {
-// UE_LOG(LogNet, Log, TEXT(&quot;skipping update to %s&quot;),*Connection-&gt;GetName());
-// then mark each considered actor as bPendingNetUpdate so that they will be considered again the next frame when the connection is actually ticked
-      for (int32 ConsiderIdx = 0; ConsiderIdx &lt; ConsiderList.Num(); ConsiderIdx++)
-      {
-        AActor *Actor = ConsiderList[ConsiderIdx]-&gt;Actor;
-// if the actor hasn't already been flagged by another connection,
-        if (Actor != NULL &amp;&amp; !ConsiderList[ConsiderIdx]-&gt;bPendingNetUpdate)
+              <pre><code class="language-cpp">        <span class="hljs-comment">// if this client shouldn&#x27;t be ticked this frame</span>
+        <span class="hljs-keyword">if</span> (i &gt;= NumClientsToTick)
         {
-// find the channel
-          UActorChannel *Channel = Connection-&gt;FindActorChannelRef(ConsiderList[ConsiderIdx]-&gt;WeakActor);
-// and if the channel last update time doesn't match the last net update time for the actor
-          if (Channel != NULL &amp;&amp; Channel-&gt;LastUpdateTime &lt; ConsiderList[ConsiderIdx]-&gt;LastNetUpdateTimestamp)
-          {
-//UE_LOG(LogNet, Log, TEXT(&quot;flagging %s for a future update&quot;),*Actor-&gt;GetName());
-// flag it for a pending update
-            ConsiderList[ConsiderIdx]-&gt;bPendingNetUpdate = true;
-          }
-        }
-      }
-// clear the time sensitive flag to avoid sending an extra packet to this connection
-      Connection-&gt;TimeSensitive = false;
-    }</code></pre>
+<span class="hljs-comment">// UE_LOG(LogNet, Log, TEXT(&quot;skipping update to %s&quot;),*Connection-&gt;GetName());</span>
+<span class="hljs-comment">// then mark each considered actor as bPendingNetUpdate so that they will be considered again the next frame when the connection is actually ticked</span>
+            <span class="hljs-keyword">for</span> (int32 ConsiderIdx = <span class="hljs-number">0</span>; ConsiderIdx &lt; ConsiderList.<span class="hljs-built_in">Num</span>(); ConsiderIdx++)
+            {
+                AActor *Actor = ConsiderList[ConsiderIdx]-&gt;Actor;
+<span class="hljs-comment">// if the actor hasn&#x27;t already been flagged by another connection,</span>
+                <span class="hljs-keyword">if</span> (Actor != <span class="hljs-literal">NULL</span> &amp;&amp; !ConsiderList[ConsiderIdx]-&gt;bPendingNetUpdate)
+                {
+<span class="hljs-comment">// find the channel</span>
+                    UActorChannel *Channel = Connection-&gt;<span class="hljs-built_in">FindActorChannelRef</span>(ConsiderList[ConsiderIdx]-&gt;WeakActor);
+<span class="hljs-comment">// and if the channel last update time doesn&#x27;t match the last net update time for the actor</span>
+                    <span class="hljs-keyword">if</span> (Channel != <span class="hljs-literal">NULL</span> &amp;&amp; Channel-&gt;LastUpdateTime &lt; ConsiderList[ConsiderIdx]-&gt;LastNetUpdateTimestamp)
+                    {
+<span class="hljs-comment">//UE_LOG(LogNet, Log, TEXT(&quot;flagging %s for a future update&quot;),*Actor-&gt;GetName());</span>
+<span class="hljs-comment">// flag it for a pending update</span>
+                        ConsiderList[ConsiderIdx]-&gt;bPendingNetUpdate = <span class="hljs-literal">true</span>;
+                    }
+                }
+            }
+<span class="hljs-comment">// clear the time sensitive flag to avoid sending an extra packet to this connection</span>
+            Connection-&gt;TimeSensitive = <span class="hljs-literal">false</span>;
+        }</code></pre>
             </div>
           </div>
           <p>接着，如果一个客户端不需要在这帧被同步，并且它的 <code>Channel</code> 的上次更新时间比连接的更新时间还要早，那么会标记连接的 <code>bPendingNetUpdate</code> 为真，来让其下次被加入同步列表。</p>
@@ -780,20 +816,22 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    else if (Connection-&gt;ViewTarget)
-    {
-      const int32 LocalNumSaturated = GNumSaturatedConnections;
-// Make a list of viewers this connection should consider (this connection and children of this connection)
-      TArray&lt;FNetViewer&gt;&amp; ConnectionViewers = WorldSettings-&gt;ReplicationViewers;
-      ConnectionViewers.Reset();
-      new( ConnectionViewers )FNetViewer( Connection, DeltaSeconds );
-      for ( int32 ViewerIndex = 0; ViewerIndex &lt; Connection-&gt;Children.Num(); ViewerIndex++ )
-      {
-        if ( Connection-&gt;Children[ViewerIndex]-&gt;ViewTarget != NULL )
+              <pre><code class="language-cpp">        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (Connection-&gt;ViewTarget)
         {
-          new( ConnectionViewers )FNetViewer( Connection-&gt;Children[ViewerIndex], DeltaSeconds );
-        }
-      }</code></pre>
+            <span class="hljs-type">const</span> int32 LocalNumSaturated = GNumSaturatedConnections;
+
+<span class="hljs-comment">// Make a list of viewers this connection should consider (this connection and children of this connection)</span>
+            TArray&lt;FNetViewer&gt;&amp; ConnectionViewers = WorldSettings-&gt;ReplicationViewers;
+
+            ConnectionViewers.<span class="hljs-built_in">Reset</span>();
+            <span class="hljs-keyword">new</span>( ConnectionViewers )<span class="hljs-built_in">FNetViewer</span>( Connection, DeltaSeconds );
+            <span class="hljs-keyword">for</span> ( int32 ViewerIndex = <span class="hljs-number">0</span>; ViewerIndex &lt; Connection-&gt;Children.<span class="hljs-built_in">Num</span>(); ViewerIndex++ )
+            {
+                <span class="hljs-keyword">if</span> ( Connection-&gt;Children[ViewerIndex]-&gt;ViewTarget != <span class="hljs-literal">NULL</span> )
+                {
+                    <span class="hljs-keyword">new</span>( ConnectionViewers )<span class="hljs-built_in">FNetViewer</span>( Connection-&gt;Children[ViewerIndex], DeltaSeconds );
+                }
+            }</code></pre>
             </div>
           </div>
           <p>这段代码的逻辑是获取每个连接相关的其它观测者连接</p>
@@ -811,31 +849,34 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      // send ClientAdjustment if necessary
-      // we do this here so that we send a maximum of one per packet to that client; there is no value in stacking additional corrections
-      if ( Connection-&gt;PlayerController )
-      {
-        Connection-&gt;PlayerController-&gt;SendClientAdjustment();
-      }
-      for ( int32 ChildIdx = 0; ChildIdx &lt; Connection-&gt;Children.Num(); ChildIdx++ )
-      {
-        if ( Connection-&gt;Children[ChildIdx]-&gt;PlayerController != NULL )
-        {
-          Connection-&gt;Children[ChildIdx]-&gt;PlayerController-&gt;SendClientAdjustment();
-        }
-      }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-comment">// send ClientAdjustment if necessary</span>
+            <span class="hljs-comment">// we do this here so that we send a maximum of one per packet to that client; there is no value in stacking additional corrections</span>
+            <span class="hljs-keyword">if</span> ( Connection-&gt;PlayerController )
+            {
+                Connection-&gt;PlayerController-&gt;<span class="hljs-built_in">SendClientAdjustment</span>();
+            }
+
+            <span class="hljs-keyword">for</span> ( int32 ChildIdx = <span class="hljs-number">0</span>; ChildIdx &lt; Connection-&gt;Children.<span class="hljs-built_in">Num</span>(); ChildIdx++ )
+            {
+                <span class="hljs-keyword">if</span> ( Connection-&gt;Children[ChildIdx]-&gt;PlayerController != <span class="hljs-literal">NULL</span> )
+                {
+                    Connection-&gt;Children[ChildIdx]-&gt;PlayerController-&gt;<span class="hljs-built_in">SendClientAdjustment</span>();
+                }
+            }</code></pre>
             </div>
           </div>
           <p>遍历所有连接和子连接的 <code>PlayerController</code> 并尝试更新。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      FMemMark RelevantActorMark(FMemStack::Get());
-      const bool bProcessConsiderListIsBound = OnProcessConsiderListOverride.IsBound();
-      if (bProcessConsiderListIsBound)
-      {
-        OnProcessConsiderListOverride.Execute( { DeltaSeconds, Connection, bCPUSaturated }, Updated, ConsiderList );
-      }</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-function">FMemMark <span class="hljs-title">RelevantActorMark</span><span class="hljs-params">(FMemStack::Get())</span></span>;
+
+            <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bProcessConsiderListIsBound = OnProcessConsiderListOverride.<span class="hljs-built_in">IsBound</span>();
+
+            <span class="hljs-keyword">if</span> (bProcessConsiderListIsBound)
+            {
+                OnProcessConsiderListOverride.<span class="hljs-built_in">Execute</span>( { DeltaSeconds, Connection, bCPUSaturated }, Updated, ConsiderList );
+            }</code></pre>
             </div>
           </div>
           <ul>
@@ -849,23 +890,25 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      if (!bProcessConsiderListIsBound)
-      {
-        FActorPriority* PriorityList = NULL;
-        FActorPriority** PriorityActors = NULL;
-        // Get a sorted list of actors for this connection
-        const int32 FinalSortedCount = ServerReplicateActors_PrioritizeActors(Connection, ConnectionViewers, ConsiderList, bCPUSaturated, PriorityList, PriorityActors);</code></pre>
+              <pre><code class="language-cpp">            <span class="hljs-keyword">if</span> (!bProcessConsiderListIsBound)
+            {
+                FActorPriority* PriorityList = <span class="hljs-literal">NULL</span>;
+                FActorPriority** PriorityActors = <span class="hljs-literal">NULL</span>;
+
+                <span class="hljs-comment">// Get a sorted list of actors for this connection</span>
+                <span class="hljs-type">const</span> int32 FinalSortedCount = <span class="hljs-built_in">ServerReplicateActors_PrioritizeActors</span>(Connection, ConnectionViewers, ConsiderList, bCPUSaturated, PriorityList, PriorityActors);</code></pre>
             </div>
           </div>
           <p>这里执行的是默认的同步逻辑。首先引擎会为这个连接生成一个排序的 Actors 列表，这个列表的顺序是按照 Actor 的优先级排序的。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">        // Process the sorted list of actors for this connection
-        TInterval&lt;int32&gt; ActorsIndexRange(0, FinalSortedCount);
-        const int32 LastProcessedActor = ServerReplicateActors_ProcessPrioritizedActorsRange(Connection, ConnectionViewers, PriorityActors, ActorsIndexRange, Updated);
-        ServerReplicateActors_MarkRelevantActors(Connection, ConnectionViewers, LastProcessedActor, FinalSortedCount, PriorityActors);
-      }</code></pre>
+              <pre><code class="language-cpp">                <span class="hljs-comment">// Process the sorted list of actors for this connection</span>
+                <span class="hljs-function">TInterval&lt;int32&gt; <span class="hljs-title">ActorsIndexRange</span><span class="hljs-params">(<span class="hljs-number">0</span>, FinalSortedCount)</span></span>;
+                <span class="hljs-type">const</span> int32 LastProcessedActor = <span class="hljs-built_in">ServerReplicateActors_ProcessPrioritizedActorsRange</span>(Connection, ConnectionViewers, PriorityActors, ActorsIndexRange, Updated);
+
+                <span class="hljs-built_in">ServerReplicateActors_MarkRelevantActors</span>(Connection, ConnectionViewers, LastProcessedActor, FinalSortedCount, PriorityActors);
+            }</code></pre>
             </div>
           </div>
           <p>接着处理高优先级的 Actor</p>
@@ -892,70 +935,72 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">      RelevantActorMark.Pop();
-      ConnectionViewers.Reset();
-      Connection-&gt;LastProcessedFrame = ReplicationFrame;
-      const bool bWasSaturated = GNumSaturatedConnections &gt; LocalNumSaturated;
-      Connection-&gt;TrackReplicationForAnalytics(bWasSaturated);
-    }</code></pre>
+              <pre><code class="language-cpp">            RelevantActorMark.<span class="hljs-built_in">Pop</span>();
+            ConnectionViewers.<span class="hljs-built_in">Reset</span>();
+            Connection-&gt;LastProcessedFrame = ReplicationFrame;
+            <span class="hljs-type">const</span> <span class="hljs-type">bool</span> bWasSaturated = GNumSaturatedConnections &gt; LocalNumSaturated;
+            Connection-&gt;<span class="hljs-built_in">TrackReplicationForAnalytics</span>(bWasSaturated);
+        }</code></pre>
             </div>
           </div>
           <p>接着，上面的代码进行清除和收尾工作，包括释放临时高优先级内存、清空 <code>ConnectionViewers</code>、更新 <code>LastProcessedFrame</code> 到当前帧、进行连接饱和测试（如果处理后包和数增加，说明在这帧出现了带宽瓶颈）。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">    if (Connection-&gt;GetPendingCloseDueToReplicationFailure())
-    {
-      ConnectionsToClose.Add(Connection);
-    }
-  }</code></pre>
+              <pre><code class="language-cpp">        <span class="hljs-keyword">if</span> (Connection-&gt;<span class="hljs-built_in">GetPendingCloseDueToReplicationFailure</span>())
+        {
+            ConnectionsToClose.<span class="hljs-built_in">Add</span>(Connection);
+        }
+    }</code></pre>
             </div>
           </div>
           <p>检查连接是否因为复制行为需要被关闭。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (OnPostConsiderListUpdateOverride.IsBound())
-  {
-    OnPostConsiderListUpdateOverride.ExecuteIfBound( { DeltaSeconds, nullptr, bCPUSaturated }, Updated, ConsiderList );
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (OnPostConsiderListUpdateOverride.<span class="hljs-built_in">IsBound</span>())
+    {
+        OnPostConsiderListUpdateOverride.<span class="hljs-built_in">ExecuteIfBound</span>( { DeltaSeconds, <span class="hljs-literal">nullptr</span>, bCPUSaturated }, Updated, ConsiderList );
+    }</code></pre>
             </div>
           </div>
           <p>广播后处理列表的自定义行为事件 <code>OnPostConsiderListUpdateOverride</code>。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  // shuffle the list of connections if not all connections were ticked
-  if (NumClientsToTick &lt; ClientConnections.Num())
-  {
-    int32 NumConnectionsToMove = NumClientsToTick;
-    while (NumConnectionsToMove &gt; 0)
+              <pre><code class="language-cpp">    <span class="hljs-comment">// shuffle the list of connections if not all connections were ticked</span>
+    <span class="hljs-keyword">if</span> (NumClientsToTick &lt; ClientConnections.<span class="hljs-built_in">Num</span>())
     {
-      // move all the ticked connections to the end of the list so that the other connections are considered first for the next frame
-      UNetConnection *Connection = ClientConnections[0];
-      ClientConnections.RemoveAt(0,1);
-      ClientConnections.Add(Connection);
-      NumConnectionsToMove--;
+        int32 NumConnectionsToMove = NumClientsToTick;
+        <span class="hljs-keyword">while</span> (NumConnectionsToMove &gt; <span class="hljs-number">0</span>)
+        {
+            <span class="hljs-comment">// move all the ticked connections to the end of the list so that the other connections are considered first for the next frame</span>
+            UNetConnection *Connection = ClientConnections[<span class="hljs-number">0</span>];
+            ClientConnections.<span class="hljs-built_in">RemoveAt</span>(<span class="hljs-number">0</span>,<span class="hljs-number">1</span>);
+            ClientConnections.<span class="hljs-built_in">Add</span>(Connection);
+            NumConnectionsToMove--;
+        }
     }
-  }
-  Mark.Pop();</code></pre>
+    Mark.<span class="hljs-built_in">Pop</span>();</code></pre>
             </div>
           </div>
           <p>这段代码的作用是轮转 <code>ClientConnections</code> 列表，<code>ClientConnections</code> 前面被处理了的连接轮转到最后，下帧优先处理没有轮到的连接。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">#if NET_DEBUG_RELEVANT_ACTORS
-  //...debug
-#endif // NET_DEBUG_RELEVANT_ACTORS
-  for (UNetConnection* ConnectionToClose : ConnectionsToClose)
-  {
-    ConnectionToClose-&gt;Close();
-  }
-  return Updated;
-#else
-  return 0;
-#endif // WITH_SERVER_CODE
+              <pre><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">if</span> NET_DEBUG_RELEVANT_ACTORS</span>
+    <span class="hljs-comment">//...debug</span>
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// NET_DEBUG_RELEVANT_ACTORS</span></span>
+
+    <span class="hljs-keyword">for</span> (UNetConnection* ConnectionToClose : ConnectionsToClose)
+    {
+        ConnectionToClose-&gt;<span class="hljs-built_in">Close</span>();
+    }
+
+    <span class="hljs-keyword">return</span> Updated;
+<span class="hljs-meta">#<span class="hljs-keyword">else</span></span>
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// WITH_SERVER_CODE</span></span>
 }</code></pre>
             </div>
           </div>
@@ -965,38 +1010,41 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  // Reset queued bunch amortization timer
-  ProcessQueuedBunchesCurrentFrameMilliseconds = 0.0f;
-  // Poll all sockets.
-  if( ServerConnection )
-  {
-    // Queue client voice packets in the server's voice channel
-    ProcessLocalClientPackets();
-    ServerConnection-&gt;Tick(DeltaSeconds);
-  }
-  else
-  {
-    // Queue up any voice packets the server has locally
-    ProcessLocalServerPackets();
-  }
-  {
-    QUICK_SCOPE_CYCLE_COUNTER(STAT_NetDriver_TickClientConnections)
-    for (UNetConnection* Connection : ClientConnections)
+              <pre><code class="language-cpp">    <span class="hljs-comment">// Reset queued bunch amortization timer</span>
+    ProcessQueuedBunchesCurrentFrameMilliseconds = <span class="hljs-number">0.0f</span>;
+
+    <span class="hljs-comment">// Poll all sockets.</span>
+    <span class="hljs-keyword">if</span>( ServerConnection )
     {
-      Connection-&gt;Tick(DeltaSeconds);
+        <span class="hljs-comment">// Queue client voice packets in the server&#x27;s voice channel</span>
+        <span class="hljs-built_in">ProcessLocalClientPackets</span>();
+        ServerConnection-&gt;<span class="hljs-built_in">Tick</span>(DeltaSeconds);
     }
-  }</code></pre>
+    <span class="hljs-keyword">else</span>
+    {
+        <span class="hljs-comment">// Queue up any voice packets the server has locally</span>
+        <span class="hljs-built_in">ProcessLocalServerPackets</span>();
+    }
+    {
+        <span class="hljs-built_in">QUICK_SCOPE_CYCLE_COUNTER</span>(STAT_NetDriver_TickClientConnections)
+
+        <span class="hljs-keyword">for</span> (UNetConnection* Connection : ClientConnections)
+        {
+            Connection-&gt;<span class="hljs-built_in">Tick</span>(DeltaSeconds);
+        }
+    }</code></pre>
             </div>
           </div>
           <p>这部分主要处理本地的语音包。同时不管是服务端还是服务器，都会执行每个 <code>UNetConnection</code> 的 <code>Tick</code> 函数，下文会具体介绍。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (ConnectionlessHandler.IsValid())
-  {
-    ConnectionlessHandler-&gt;Tick(DeltaSeconds);
-    FlushHandler();
-  }</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (ConnectionlessHandler.<span class="hljs-built_in">IsValid</span>())
+    {
+        ConnectionlessHandler-&gt;<span class="hljs-built_in">Tick</span>(DeltaSeconds);
+
+        <span class="hljs-built_in">FlushHandler</span>();
+    }</code></pre>
             </div>
           </div>
           <p>这段代码强制发送所有 <code>ConnectionlessHandler</code> 里的包。</p>
@@ -1011,11 +1059,11 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  //... debug
-  //... Iris
-  UpdateNetworkStats();
-  // Send the current values of metrics to all of the metrics listeners.
-  GetMetrics()-&gt;ProcessListeners();</code></pre>
+              <pre><code class="language-cpp">    <span class="hljs-comment">//... debug</span>
+    <span class="hljs-comment">//... Iris</span>
+    <span class="hljs-built_in">UpdateNetworkStats</span>();
+    <span class="hljs-comment">// Send the current values of metrics to all of the metrics listeners.</span>
+    <span class="hljs-built_in">GetMetrics</span>()-&gt;<span class="hljs-built_in">ProcessListeners</span>();</code></pre>
             </div>
           </div>
           <ul>
@@ -1029,8 +1077,8 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  // Update the lag state
-  UpdateNetworkLagState();
+              <pre><code class="language-cpp">    <span class="hljs-comment">// Update the lag state</span>
+    <span class="hljs-built_in">UpdateNetworkLagState</span>();
 }</code></pre>
             </div>
           </div>
@@ -1042,12 +1090,12 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">if (!IsInternalAck() &amp;&amp; MaxNetTickRateFloat &lt; EngineTickRate &amp;&amp; DesiredTickRate &gt; 0.0f)
+              <pre><code class="language-cpp"><span class="hljs-keyword">if</span> (!<span class="hljs-built_in">IsInternalAck</span>() &amp;&amp; MaxNetTickRateFloat &lt; EngineTickRate &amp;&amp; DesiredTickRate &gt; <span class="hljs-number">0.0f</span>)
 {
-    const float MinNetFrameTime = 1.0f/DesiredTickRate;
-    if (FrameTime &lt; MinNetFrameTime)
+    <span class="hljs-type">const</span> <span class="hljs-type">float</span> MinNetFrameTime = <span class="hljs-number">1.0f</span>/DesiredTickRate;
+    <span class="hljs-keyword">if</span> (FrameTime &lt; MinNetFrameTime)
     {
-      return;
+        <span class="hljs-keyword">return</span>;
     }
 }</code></pre>
             </div>
@@ -1057,9 +1105,9 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">if (IsInternalAck())
+              <pre><code class="language-cpp"><span class="hljs-keyword">if</span> (<span class="hljs-built_in">IsInternalAck</span>())
 {
-  ...
+    ...
 }</code></pre>
             </div>
           </div>
@@ -1067,14 +1115,14 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">if ( CurrentRealtimeSeconds - StatUpdateTime &gt; StatPeriod )
+              <pre><code class="language-cpp"><span class="hljs-keyword">if</span> ( CurrentRealtimeSeconds - StatUpdateTime &gt; StatPeriod )
 {
-  ...
-  // Add TotalPacketsLost to total since InTotalPackets only counts ACK packets
-  InPacketsLossPercentage.UpdateLoss(InPacketsLost, InTotalPackets + InTotalPacketsLost, StatPeriodCount);
-  // Using OutTotalNotifiedPackets so we do not count packets that are still in transit.
-  OutPacketsLossPercentage.UpdateLoss(OutPacketsLost, OutTotalNotifiedPackets, StatPeriodCount);
-  ...
+    ...
+    <span class="hljs-comment">// Add TotalPacketsLost to total since InTotalPackets only counts ACK packets</span>
+    InPacketsLossPercentage.<span class="hljs-built_in">UpdateLoss</span>(InPacketsLost, InTotalPackets + InTotalPacketsLost, StatPeriodCount);
+    <span class="hljs-comment">// Using OutTotalNotifiedPackets so we do not count packets that are still in transit.</span>
+    OutPacketsLossPercentage.<span class="hljs-built_in">UpdateLoss</span>(OutPacketsLost, OutTotalNotifiedPackets, StatPeriodCount);
+    ...
 }</code></pre>
             </div>
           </div>
@@ -1082,25 +1130,28 @@ void UNetDriver::TickDispatch( float DeltaTime )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">if (bConnectionPendingCloseDueToSocketSendFailure)
+              <pre><code class="language-cpp"><span class="hljs-keyword">if</span> (bConnectionPendingCloseDueToSocketSendFailure)
 {
-    Close(ENetCloseResult::SocketSendFailure);
-    bConnectionPendingCloseDueToSocketSendFailure = false;
-    // early out
-    return;
-}</code></pre>
+    <span class="hljs-built_in">Close</span>(ENetCloseResult::SocketSendFailure);
+    bConnectionPendingCloseDueToSocketSendFailure = <span class="hljs-literal">false</span>;
+    <span class="hljs-comment">// early out</span>
+    <span class="hljs-keyword">return</span>;
+}
+</code></pre>
             </div>
           </div>
           <p>接着会进行超时检测。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">const float Timeout = GetTimeoutValue();
-const bool bReceiveTimedOut = (CurrentRealtimeSeconds - LastReceiveRealtime) &gt; Timeout;
-const bool bGracefulCloseTimedOut = (GetConnectionState() == USOCK_Closing) &amp;&amp; (DriverElapsedTime &gt; bGracefulCloseTimedOut);
-if (bReceiveTimedOut || bGracefulCloseTimedOut)
+              <pre><code class="language-cpp"><span class="hljs-type">const</span> <span class="hljs-type">float</span> Timeout = <span class="hljs-built_in">GetTimeoutValue</span>();
+
+<span class="hljs-type">const</span> <span class="hljs-type">bool</span> bReceiveTimedOut = (CurrentRealtimeSeconds - LastReceiveRealtime) &gt; Timeout;
+<span class="hljs-type">const</span> <span class="hljs-type">bool</span> bGracefulCloseTimedOut = (<span class="hljs-built_in">GetConnectionState</span>() == USOCK_Closing) &amp;&amp; (DriverElapsedTime &gt; bGracefulCloseTimedOut);
+
+<span class="hljs-keyword">if</span> (bReceiveTimedOut || bGracefulCloseTimedOut)
 {
-  ...
+    ...
 }</code></pre>
             </div>
           </div>
@@ -1118,18 +1169,18 @@ if (bReceiveTimedOut || bGracefulCloseTimedOut)
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">if (CVarTickAllOpenChannels.GetValueOnAnyThread() == 0) {
-  for( int32 i=ChannelsToTick.Num()-1; i&gt;=0; i-- ) {
-    ChannelsToTick[i]-&gt;Tick();
-    if (ChannelsToTick[i]-&gt;CanStopTicking())
-      ChannelsToTick.RemoveAt(i);
-  }
+              <pre><code class="language-cpp"><span class="hljs-keyword">if</span> (CVarTickAllOpenChannels.<span class="hljs-built_in">GetValueOnAnyThread</span>() == <span class="hljs-number">0</span>) {
+    <span class="hljs-keyword">for</span>( int32 i=ChannelsToTick.<span class="hljs-built_in">Num</span>()<span class="hljs-number">-1</span>; i&gt;=<span class="hljs-number">0</span>; i-- ) {
+        ChannelsToTick[i]-&gt;<span class="hljs-built_in">Tick</span>();
+        <span class="hljs-keyword">if</span> (ChannelsToTick[i]-&gt;<span class="hljs-built_in">CanStopTicking</span>())
+            ChannelsToTick.<span class="hljs-built_in">RemoveAt</span>(i);
+    }
 }
-else {
-  for (int32 i = OpenChannels.Num() - 1; i &gt;= 0; i--) {
-    if (OpenChannels[i]) OpenChannels[i]-&gt;Tick();
-    else UE_LOG(LogNet, Warning, TEXT(&quot;UNetConnection::Tick: null channel in OpenChannels array. %s&quot;), *Describe());
-  }
+<span class="hljs-keyword">else</span> {
+    <span class="hljs-keyword">for</span> (int32 i = OpenChannels.<span class="hljs-built_in">Num</span>() - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) {
+        <span class="hljs-keyword">if</span> (OpenChannels[i]) OpenChannels[i]-&gt;<span class="hljs-built_in">Tick</span>();
+        <span class="hljs-keyword">else</span> <span class="hljs-built_in">UE_LOG</span>(LogNet, Warning, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;UNetConnection::Tick: null channel in OpenChannels array. %s&quot;</span>), *<span class="hljs-built_in">Describe</span>());
+    }
 }</code></pre>
             </div>
           </div>
@@ -1142,8 +1193,8 @@ else {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">for ( auto ProcessingActorMapIter = KeepProcessingActorChannelBunchesMap.CreateIterator(); ProcessingActorMapIter; ++ProcessingActorMapIter ) {
-  ...
+              <pre><code class="language-cpp"><span class="hljs-keyword">for</span> ( <span class="hljs-keyword">auto</span> ProcessingActorMapIter = KeepProcessingActorChannelBunchesMap.<span class="hljs-built_in">CreateIterator</span>(); ProcessingActorMapIter; ++ProcessingActorMapIter ) {
+    ...
 }</code></pre>
             </div>
           </div>
@@ -1158,32 +1209,36 @@ else {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if ( TimeSensitive || (Driver-&gt;GetElapsedTime() - LastSendTime) &gt; Driver-&gt;KeepAliveTime)
-  {
-    bool bHandlerHandshakeComplete = !Handler.IsValid() || Handler-&gt;IsFullyInitialized();
-    // Delay any packet sends on the server, until we've verified that a packet has been received from the client.
-    if (bHandlerHandshakeComplete &amp;&amp; HasReceivedClientPacket())
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> ( TimeSensitive || (Driver-&gt;<span class="hljs-built_in">GetElapsedTime</span>() - LastSendTime) &gt; Driver-&gt;KeepAliveTime)
     {
-      FlushNet();
-    }
-  }</code></pre>
+        <span class="hljs-type">bool</span> bHandlerHandshakeComplete = !Handler.<span class="hljs-built_in">IsValid</span>() || Handler-&gt;<span class="hljs-built_in">IsFullyInitialized</span>();
+
+        <span class="hljs-comment">// Delay any packet sends on the server, until we&#x27;ve verified that a packet has been received from the client.</span>
+        <span class="hljs-keyword">if</span> (bHandlerHandshakeComplete &amp;&amp; <span class="hljs-built_in">HasReceivedClientPacket</span>())
+        {
+            <span class="hljs-built_in">FlushNet</span>();
+        }
+    }</code></pre>
             </div>
           </div>
           <p><code>FlushNet</code> 会调用底层的 <code>LowLevelSend</code> 来发送数据。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// Resend any queued up raw packets (these come from the reliability handler)
-BufferedPacket* ResendPacket = Handler-&gt;GetQueuedRawPacket();
-if (ResendPacket &amp;&amp; Driver-&gt;IsNetResourceValid())
+              <pre><code class="language-cpp"><span class="hljs-comment">// Resend any queued up raw packets (these come from the reliability handler)</span>
+BufferedPacket* ResendPacket = Handler-&gt;<span class="hljs-built_in">GetQueuedRawPacket</span>();
+
+<span class="hljs-keyword">if</span> (ResendPacket &amp;&amp; Driver-&gt;<span class="hljs-built_in">IsNetResourceValid</span>())
 {
-  Handler-&gt;SetRawSend(true);
-  while (ResendPacket != nullptr)
-  {
-    LowLevelSend(ResendPacket-&gt;Data, ResendPacket-&gt;CountBits, ResendPacket-&gt;Traits);
-    ResendPacket = Handler-&gt;GetQueuedRawPacket();
-  }
-  Handler-&gt;SetRawSend(false);
+    Handler-&gt;<span class="hljs-built_in">SetRawSend</span>(<span class="hljs-literal">true</span>);
+
+    <span class="hljs-keyword">while</span> (ResendPacket != <span class="hljs-literal">nullptr</span>)
+    {
+        <span class="hljs-built_in">LowLevelSend</span>(ResendPacket-&gt;Data, ResendPacket-&gt;CountBits, ResendPacket-&gt;Traits);
+        ResendPacket = Handler-&gt;<span class="hljs-built_in">GetQueuedRawPacket</span>();
+    }
+
+    Handler-&gt;<span class="hljs-built_in">SetRawSend</span>(<span class="hljs-literal">false</span>);
 }
 ...</code></pre>
             </div>
@@ -1194,33 +1249,34 @@ if (ResendPacket &amp;&amp; Driver-&gt;IsNetResourceValid())
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UNetDriver::PostTickFlush()
-{
-#if UE_WITH_IRIS
-  ...
-#endif // UE_WITH_IRIS
-  if (World &amp;&amp; !bSkipClearVoicePackets)
-  {
-    UOnlineEngineInterface::Get()-&gt;ClearVoicePackets(World);
-  }</code></pre>
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UNetDriver::PostTickFlush</span><span class="hljs-params">()</span>
+</span>{
+<span class="hljs-meta">#<span class="hljs-keyword">if</span> UE_WITH_IRIS</span>
+    ...
+<span class="hljs-meta">#<span class="hljs-keyword">endif</span> <span class="hljs-comment">// UE_WITH_IRIS</span></span>
+
+    <span class="hljs-keyword">if</span> (World &amp;&amp; !bSkipClearVoicePackets)
+    {
+        UOnlineEngineInterface::<span class="hljs-built_in">Get</span>()-&gt;<span class="hljs-built_in">ClearVoicePackets</span>(World);
+    }</code></pre>
             </div>
           </div>
           <p>清理语音包（上）。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">  if (bPendingDestruction)
-  {
-    if (World)
+              <pre><code class="language-cpp">    <span class="hljs-keyword">if</span> (bPendingDestruction)
     {
-      GEngine-&gt;DestroyNamedNetDriver(World, NetDriverName);
+        <span class="hljs-keyword">if</span> (World)
+        {
+            GEngine-&gt;<span class="hljs-built_in">DestroyNamedNetDriver</span>(World, NetDriverName);
+        }
+        <span class="hljs-keyword">else</span>
+        {
+            <span class="hljs-built_in">UE_LOG</span>(LogNet, Error, <span class="hljs-built_in">TEXT</span>(<span class="hljs-string">&quot;NetDriver %s pending destruction without valid world.&quot;</span>), *NetDriverName.<span class="hljs-built_in">ToString</span>());
+        }
+        bPendingDestruction = <span class="hljs-literal">false</span>;
     }
-    else
-    {
-      UE_LOG(LogNet, Error, TEXT(&quot;NetDriver %s pending destruction without valid world.&quot;), *NetDriverName.ToString());
-    }
-    bPendingDestruction = false;
-  }
 }</code></pre>
             </div>
           </div>
@@ -1268,13 +1324,14 @@ if (ResendPacket &amp;&amp; Driver-&gt;IsNetResourceValid())
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UEngine::SetClientTravel( UWorld *InWorld, const TCHAR* NextURL, ETravelType InTravelType )
-{
-    FWorldContext &amp;Context = GetWorldContextFromWorldChecked(InWorld);
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UEngine::SetClientTravel</span><span class="hljs-params">( UWorld *InWorld, <span class="hljs-type">const</span> TCHAR* NextURL, ETravelType InTravelType )</span>
+</span>{
+    FWorldContext &amp;Context = <span class="hljs-built_in">GetWorldContextFromWorldChecked</span>(InWorld);
     Context.TravelURL    = NextURL;
     Context.TravelType   = InTravelType;
     ...
-}</code></pre>
+}
+</code></pre>
             </div>
           </div>
           <p>接着，在 <code>UGameEngine::Tick()</code> 中触发的 <code>UGameEngine::TickWorldTravel()</code> 中会调用 <code>UEngine::Browse()</code> 函数，如上文所说的，它会创建并管理一个 <code>UPendingNetGame</code> 实例，这是客户端与服务器握手的重要对象。</p>
@@ -1294,9 +1351,10 @@ if (ResendPacket &amp;&amp; Driver-&gt;IsNetResourceValid())
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">WorldContext.PendingNetGame = NewObject&lt;UPendingNetGame&gt;();
-WorldContext.PendingNetGame-&gt;Initialize(URL); //-V595
-WorldContext.PendingNetGame-&gt;InitNetDriver(); //-V595</code></pre>
+              <pre><code class="language-cpp">WorldContext.PendingNetGame = <span class="hljs-built_in">NewObject</span>&lt;UPendingNetGame&gt;();
+WorldContext.PendingNetGame-&gt;<span class="hljs-built_in">Initialize</span>(URL); <span class="hljs-comment">//-V595</span>
+WorldContext.PendingNetGame-&gt;<span class="hljs-built_in">InitNetDriver</span>(); <span class="hljs-comment">//-V595</span>
+</code></pre>
             </div>
           </div>
           <p>在初始化 PendingNetGame 的过程中，会尝试初始化 NetDriver，客户端的 NetDriver 就是从此创建的。<code>InitNetDriver()</code> 会尝试调用 <code>GEngine-&gt;CreateNamedNetDriver()</code> 来创建 NetDriver，这里不深入介绍。</p>
@@ -1304,23 +1362,24 @@ WorldContext.PendingNetGame-&gt;InitNetDriver(); //-V595</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">// PendingNetGame.cpp
-if( NetDriver-&gt;InitConnect( this, URL, ConnectionError ) )
+              <pre><code class="language-cpp"><span class="hljs-comment">// PendingNetGame.cpp</span>
+<span class="hljs-keyword">if</span>( NetDriver-&gt;<span class="hljs-built_in">InitConnect</span>( <span class="hljs-keyword">this</span>, URL, ConnectionError ) )
 {
-  FNetDelegates::OnPendingNetGameConnectionCreated.Broadcast(this);
-  ULocalPlayer* LocalPlayer = GEngine-&gt;GetFirstGamePlayer(this);
-  if (LocalPlayer)
-  {
-    LocalPlayer-&gt;PreBeginHandshake(ULocalPlayer::FOnPreBeginHandshakeCompleteDelegate::CreateWeakLambda(this,
-      [this]()
-      {
-        BeginHandshake();
-      }));
-  }
-  else
-  {
-    BeginHandshake();
-  }
+    FNetDelegates::OnPendingNetGameConnectionCreated.<span class="hljs-built_in">Broadcast</span>(<span class="hljs-keyword">this</span>);
+
+    ULocalPlayer* LocalPlayer = GEngine-&gt;<span class="hljs-built_in">GetFirstGamePlayer</span>(<span class="hljs-keyword">this</span>);
+    <span class="hljs-keyword">if</span> (LocalPlayer)
+    {
+        LocalPlayer-&gt;<span class="hljs-built_in">PreBeginHandshake</span>(ULocalPlayer::FOnPreBeginHandshakeCompleteDelegate::<span class="hljs-built_in">CreateWeakLambda</span>(<span class="hljs-keyword">this</span>,
+            [<span class="hljs-keyword">this</span>]()
+            {
+                <span class="hljs-built_in">BeginHandshake</span>();
+            }));
+    }
+    <span class="hljs-keyword">else</span>
+    {
+        <span class="hljs-built_in">BeginHandshake</span>();
+    }
 }
 ...</code></pre>
             </div>
@@ -1329,15 +1388,15 @@ if( NetDriver-&gt;InitConnect( this, URL, ConnectionError ) )
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">cpp</div>
-              <pre><code class="language-cpp">void UPendingNetGame::BeginHandshake()
-{
-  // Kick off the connection handshake
-  UNetConnection* ServerConn = NetDriver-&gt;ServerConnection;
-  if (ServerConn-&gt;Handler.IsValid()) { ... }
-  else
-  {
-    SendInitialJoin();
-  }
+              <pre><code class="language-cpp"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">UPendingNetGame::BeginHandshake</span><span class="hljs-params">()</span>
+</span>{
+    <span class="hljs-comment">// Kick off the connection handshake</span>
+    UNetConnection* ServerConn = NetDriver-&gt;ServerConnection;
+    <span class="hljs-keyword">if</span> (ServerConn-&gt;Handler.<span class="hljs-built_in">IsValid</span>()) { ... }
+    <span class="hljs-keyword">else</span>
+    {
+        <span class="hljs-built_in">SendInitialJoin</span>();
+    }
 }</code></pre>
             </div>
           </div>

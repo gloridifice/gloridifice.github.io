@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/devlogs/pipeline_input_egui_tiles_and_shadows.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/devlogs/pipeline_input_egui_tiles_and_shadows.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/pipeline_input_egui_tiles_and_shadows.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Pipeline Refactoring, Input, Egui Tiles, and Shadow Mapping</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -87,16 +84,17 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">#[macro_export]
-macro_rules! bg_layout_descriptor {
+              <pre><code class="language-rust"><span class="hljs-meta">#[macro_export]</span>
+<span class="hljs-built_in">macro_rules!</span> bg_layout_descriptor {
     ([$name:literal] $($i:literal: $vis:expr =&gt; $c:expr;)*) =&gt; {
         wgpu::BindGroupLayoutDescriptor {
-            label: Some($name),
+            label: <span class="hljs-title function_ invoke__">Some</span>($name),
             entries: &amp;[
-                $($c.into_bgl_entry($i, $vis),)*
+                $($c.<span class="hljs-title function_ invoke__">into_bgl_entry</span>($i, $vis),)*
             ]
         }
     };
+
     () =&gt; ()
 }</code></pre>
             </div>
@@ -104,11 +102,11 @@ macro_rules! bg_layout_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let material_bind_group_layout =
-  Arc::new(device.create_bind_group_layout(&amp;bg_layout_descriptor!(
-    [&quot;Material Bind Group Layout&quot;]
-    0: ShaderStages::FRAGMENT =&gt; BGLEntry::Tex2D(false, TextureSampleType::Float { filterable: true });
-    1: ShaderStages::FRAGMENT =&gt; BGLEntry::Sampler(SamplerBindingType::Filtering);
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">material_bind_group_layout</span> =
+    Arc::<span class="hljs-title function_ invoke__">new</span>(device.<span class="hljs-title function_ invoke__">create_bind_group_layout</span>(&amp;bg_layout_descriptor!(
+        [<span class="hljs-string">&quot;Material Bind Group Layout&quot;</span>]
+        <span class="hljs-number">0</span>: ShaderStages::FRAGMENT =&gt; BGLEntry::<span class="hljs-title function_ invoke__">Tex2D</span>(<span class="hljs-literal">false</span>, TextureSampleType::Float { filterable: <span class="hljs-literal">true</span> });
+        <span class="hljs-number">1</span>: ShaderStages::FRAGMENT =&gt; BGLEntry::<span class="hljs-title function_ invoke__">Sampler</span>(SamplerBindingType::Filtering);
 )));</code></pre>
             </div>
           </div>
@@ -117,11 +115,11 @@ macro_rules! bg_layout_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">#[macro_export]
-macro_rules! bg_descriptor {
+              <pre><code class="language-rust"><span class="hljs-meta">#[macro_export]</span>
+<span class="hljs-built_in">macro_rules!</span> bg_descriptor {
     ([$name:literal] [$layout:expr] $($i:literal: $c:expr;)*) =&gt; {
         wgpu::BindGroupDescriptor {
-            label: Some($name),
+            label: <span class="hljs-title function_ invoke__">Some</span>($name),
             layout: $layout,
             entries: &amp;[
                 $(wgpu::BindGroupEntry{
@@ -137,13 +135,13 @@ macro_rules! bg_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let bind_group_layout =
-  Arc::new(device.create_bind_group_layout(&amp;bg_layout_descriptor! (
-    [&quot;Global Bind Group Layout&quot;]
-    0: ShaderStages::VERTEX =&gt; BGLEntry::UniformBuffer(); // Camera Uniform
-    1: ShaderStages::all() =&gt; BGLEntry::UniformBuffer(); // Global Light Uniform
-    2: ShaderStages::FRAGMENT =&gt; BGLEntry::Tex2D(false, TextureSampleType::Depth); // Shadow Map
-    3: ShaderStages::FRAGMENT =&gt; BGLEntry::Sampler(SamplerBindingType::Comparison); // Shadow Map
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">bind_group_layout</span> =
+    Arc::<span class="hljs-title function_ invoke__">new</span>(device.<span class="hljs-title function_ invoke__">create_bind_group_layout</span>(&amp;bg_layout_descriptor! (
+        [<span class="hljs-string">&quot;Global Bind Group Layout&quot;</span>]
+        <span class="hljs-number">0</span>: ShaderStages::VERTEX =&gt; BGLEntry::<span class="hljs-title function_ invoke__">UniformBuffer</span>(); <span class="hljs-comment">// Camera Uniform</span>
+        <span class="hljs-number">1</span>: ShaderStages::<span class="hljs-title function_ invoke__">all</span>() =&gt; BGLEntry::<span class="hljs-title function_ invoke__">UniformBuffer</span>(); <span class="hljs-comment">// Global Light Uniform</span>
+        <span class="hljs-number">2</span>: ShaderStages::FRAGMENT =&gt; BGLEntry::<span class="hljs-title function_ invoke__">Tex2D</span>(<span class="hljs-literal">false</span>, TextureSampleType::Depth); <span class="hljs-comment">// Shadow Map</span>
+        <span class="hljs-number">3</span>: ShaderStages::FRAGMENT =&gt; BGLEntry::<span class="hljs-title function_ invoke__">Sampler</span>(SamplerBindingType::Comparison); <span class="hljs-comment">// Shadow Map</span>
 )));</code></pre>
             </div>
           </div>
@@ -152,14 +150,14 @@ macro_rules! bg_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub struct Input {
-    pub down_keys: HashSet&lt;KeyCode&gt;,
-    pub hold_keys: HashSet&lt;KeyCode&gt;,
-    pub up_keys: HashSet&lt;KeyCode&gt;,
-    pub last_cursor_position: Vec2,
-    pub cursor_position: Vec2,
-    pub cursor_offset: Vec2,
-    pub down_cursor_buttons: HashSet&lt;CursorButton&gt;
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Input</span> {
+    <span class="hljs-keyword">pub</span> down_keys: HashSet&lt;KeyCode&gt;,
+    <span class="hljs-keyword">pub</span> hold_keys: HashSet&lt;KeyCode&gt;,
+    <span class="hljs-keyword">pub</span> up_keys: HashSet&lt;KeyCode&gt;,
+    <span class="hljs-keyword">pub</span> last_cursor_position: Vec2,
+    <span class="hljs-keyword">pub</span> cursor_position: Vec2,
+    <span class="hljs-keyword">pub</span> cursor_offset: Vec2,
+    <span class="hljs-keyword">pub</span> down_cursor_buttons: HashSet&lt;CursorButton&gt;
 }</code></pre>
             </div>
           </div>
@@ -167,22 +165,22 @@ macro_rules! bg_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">    let mut move_vec = Vector3::new(0., 0., 0.);
-    if input.is_key_hold(KeyCode::KeyW) {
-        move_vec += Vector3::new(0.0, 0.0, -1.0);
+              <pre><code class="language-rust">    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">move_vec</span> = Vector3::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-number">0</span>., <span class="hljs-number">0</span>., <span class="hljs-number">0</span>.);
+    <span class="hljs-keyword">if</span> input.<span class="hljs-title function_ invoke__">is_key_hold</span>(KeyCode::KeyW) {
+        move_vec += Vector3::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, -<span class="hljs-number">1.0</span>);
     }
-    ...
-    if input.is_key_hold(KeyCode::Space) {
-        if input.is_key_hold(KeyCode::ShiftLeft) {
-            move_vec += Vector3::new(0.0, -1.0, 0.0);
-        } else {
-            move_vec += Vector3::new(0.0, 1.0, 1.0);
+        ...
+    <span class="hljs-keyword">if</span> input.<span class="hljs-title function_ invoke__">is_key_hold</span>(KeyCode::Space) {
+        <span class="hljs-keyword">if</span> input.<span class="hljs-title function_ invoke__">is_key_hold</span>(KeyCode::ShiftLeft) {
+            move_vec += Vector3::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-number">0.0</span>, -<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>);
+        } <span class="hljs-keyword">else</span> {
+            move_vec += Vector3::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>, <span class="hljs-number">1.0</span>);
         }
     }
-    let delta_time_sec = time.delta_time.as_secs_f32();
-    if move_vec != Vector3::new(0., 0., 0.) {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">delta_time_sec</span> = time.delta_time.<span class="hljs-title function_ invoke__">as_secs_f32</span>();
+    <span class="hljs-keyword">if</span> move_vec != Vector3::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-number">0</span>., <span class="hljs-number">0</span>., <span class="hljs-number">0</span>.) {
         move_vec =
-            cam_transform.rotation.rotate_vector(move_vec.normalize()) * speed * delta_time_sec;
+            cam_transform.rotation.<span class="hljs-title function_ invoke__">rotate_vector</span>(move_vec.<span class="hljs-title function_ invoke__">normalize</span>()) * speed * delta_time_sec;
         cam_transform.position += move_vec;
     }</code></pre>
             </div>
@@ -217,7 +215,7 @@ macro_rules! bg_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub enum MyPane {
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">enum</span> <span class="hljs-title class_">MyPane</span> {
     MainView,
     ControlPanel,
 }</code></pre>
@@ -227,21 +225,22 @@ macro_rules! bg_descriptor {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">struct MyBehavior&lt;'a&gt; {
-    world: &amp;'a mut World, //这里的 World 是 bevy_ecs 中的 Wrold，我们实现 ui 的时候需要用它
+              <pre><code class="language-rust"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">MyBehavior</span>&lt;<span class="hljs-symbol">&#x27;a</span>&gt; {
+    world: &amp;<span class="hljs-symbol">&#x27;a</span> <span class="hljs-keyword">mut</span> World, <span class="hljs-comment">//这里的 World 是 bevy_ecs 中的 Wrold，我们实现 ui 的时候需要用它</span>
 }
-impl&lt;'a&gt; egui_tiles::Behavior&lt;MyPane&gt; for MyBehavior&lt;'a&gt; {
-    fn pane_ui(&amp;mut self, ui: &amp;mut egui::Ui, ..., pane: &amp;mut MyPane) -&gt; egui_tiles::UiResponse {
-        match pane {
-          ...
+
+<span class="hljs-keyword">impl</span>&lt;<span class="hljs-symbol">&#x27;a</span>&gt; egui_tiles::Behavior&lt;MyPane&gt; <span class="hljs-keyword">for</span> <span class="hljs-title class_">MyBehavior</span>&lt;<span class="hljs-symbol">&#x27;a</span>&gt; {
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">pane_ui</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, ui: &amp;<span class="hljs-keyword">mut</span> egui::Ui, ..., pane: &amp;<span class="hljs-keyword">mut</span> MyPane) <span class="hljs-punctuation">-&gt;</span> egui_tiles::UiResponse {
+        <span class="hljs-keyword">match</span> pane {
+            ...
         };
-        egui_tiles::UiResponse::None
+        egui_tiles::UiResponse::<span class="hljs-literal">None</span>
     }
     
-    fn tab_title_for_pane(&amp;mut self, pane: &amp;Pane) -&gt; egui::WidgetText {
-        match pane {
-            Pane::MainView =&gt; &quot;Main View&quot;.into(),
-            Pane::ControlPanel =&gt; &quot;Control Panel&quot;.into(),
+    <span class="hljs-keyword">fn</span> <span class="hljs-title function_">tab_title_for_pane</span>(&amp;<span class="hljs-keyword">mut</span> <span class="hljs-keyword">self</span>, pane: &amp;Pane) <span class="hljs-punctuation">-&gt;</span> egui::WidgetText {
+        <span class="hljs-keyword">match</span> pane {
+            Pane::MainView =&gt; <span class="hljs-string">&quot;Main View&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
+            Pane::ControlPanel =&gt; <span class="hljs-string">&quot;Control Panel&quot;</span>.<span class="hljs-title function_ invoke__">into</span>(),
         }
     }
 }</code></pre>
@@ -251,16 +250,20 @@ impl&lt;'a&gt; egui_tiles::Behavior&lt;MyPane&gt; for MyBehavior&lt;'a&gt; {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn create_tree() -&gt; egui_tiles::Tree&lt;MyPane&gt; {
-    let mut tiles = egui_tiles::Tiles::default();
-    let mut left_tabs_id_vec = vec![];
-    let control_pane = tiles.insert_pane(MyPane::ControlPanel);
-    let main_view_pane = tiles.insert_pane(MyPane::MainView);
-    left_tabs_id_vec.push(tiles.insert_vertical_tile(vec![control_pane]));
-    left_tabs_id_vec.push(tiles.insert_vertical_tile(vec![main_view_pane]));
-    let left_tabs = tiles.insert_tab_tile(left_tabs_id_vec);
-    let root = tiles.insert_horizontal_tile(vec![left_tabs]);
-    egui_tiles::Tree::new(&quot;main_tree&quot;, root, tiles)
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">create_tree</span>() <span class="hljs-punctuation">-&gt;</span> egui_tiles::Tree&lt;MyPane&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">tiles</span> = egui_tiles::Tiles::<span class="hljs-title function_ invoke__">default</span>();
+
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">left_tabs_id_vec</span> = <span class="hljs-built_in">vec!</span>[];
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">control_pane</span> = tiles.<span class="hljs-title function_ invoke__">insert_pane</span>(MyPane::ControlPanel);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">main_view_pane</span> = tiles.<span class="hljs-title function_ invoke__">insert_pane</span>(MyPane::MainView);
+    left_tabs_id_vec.<span class="hljs-title function_ invoke__">push</span>(tiles.<span class="hljs-title function_ invoke__">insert_vertical_tile</span>(<span class="hljs-built_in">vec!</span>[control_pane]));
+    left_tabs_id_vec.<span class="hljs-title function_ invoke__">push</span>(tiles.<span class="hljs-title function_ invoke__">insert_vertical_tile</span>(<span class="hljs-built_in">vec!</span>[main_view_pane]));
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">left_tabs</span> = tiles.<span class="hljs-title function_ invoke__">insert_tab_tile</span>(left_tabs_id_vec);
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">root</span> = tiles.<span class="hljs-title function_ invoke__">insert_horizontal_tile</span>(<span class="hljs-built_in">vec!</span>[left_tabs]);
+
+    egui_tiles::Tree::<span class="hljs-title function_ invoke__">new</span>(<span class="hljs-string">&quot;main_tree&quot;</span>, root, tiles)
 }</code></pre>
             </div>
           </div>
@@ -269,9 +272,9 @@ impl&lt;'a&gt; egui_tiles::Behavior&lt;MyPane&gt; for MyBehavior&lt;'a&gt; {
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">...
-let mut tree = create_tree();
-let mut behavior = TreeBehavior { world };
-tree.ui(&amp;mut behavior, ui);
+<span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">tree</span> = <span class="hljs-title function_ invoke__">create_tree</span>();
+<span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">behavior</span> = TreeBehavior { world };
+tree.<span class="hljs-title function_ invoke__">ui</span>(&amp;<span class="hljs-keyword">mut</span> behavior, ui);
 ...</code></pre>
             </div>
           </div>
@@ -288,7 +291,7 @@ tree.ui(&amp;mut behavior, ui);
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">...
-out.light_space_clip_pos = light.view_proj * vec4&lt;f32&gt;(out.world_pos, 1.0);
+out.light_space_clip_pos = light.view_proj * vec4&lt;<span class="hljs-type">f32</span>&gt;(out.world_pos, <span class="hljs-number">1.0</span>);
 ...</code></pre>
             </div>
           </div>
@@ -297,11 +300,13 @@ out.light_space_clip_pos = light.view_proj * vec4&lt;f32&gt;(out.world_pos, 1.0)
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
               <pre><code class="language-rust">...
-var light_space_pos = in.light_space_clip_pos;
+var light_space_pos = <span class="hljs-keyword">in</span>.light_space_clip_pos;
 var proj_coords = light_space_pos.xyz / light_space_pos.w;
-let flip_correction = vec2&lt;f32&gt;(0.5, -0.5);
-var uv = proj_coords.xy * flip_correction + vec2&lt;f32&gt;(0.5); // reverse y and map [-1, 1] to [0, 1]
-var shadow = textureSampleCompare(tex_shadow_map, samp_shadow_map, uv, proj_coords.z);
+
+<span class="hljs-keyword">let</span> <span class="hljs-variable">flip_correction</span> = vec2&lt;<span class="hljs-type">f32</span>&gt;(<span class="hljs-number">0.5</span>, -<span class="hljs-number">0.5</span>);
+
+var uv = proj_coords.xy * flip_correction + vec2&lt;<span class="hljs-type">f32</span>&gt;(<span class="hljs-number">0.5</span>); <span class="hljs-comment">// reverse y and map [-1, 1] to [0, 1]</span>
+var shadow = <span class="hljs-title function_ invoke__">textureSampleCompare</span>(tex_shadow_map, samp_shadow_map, uv, proj_coords.z);
 ...</code></pre>
             </div>
           </div>

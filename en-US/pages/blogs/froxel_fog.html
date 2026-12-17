@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/en-US/pages/blogs/froxel_fog.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/blogs/froxel_fog.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/froxel_fog.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>Fast Volumetric Rendering with Froxels</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -1086,31 +1083,36 @@ init_all();</script>
           <p>Here's the integration loop:</p>
           <div class="code_block">
             <div class="code_part">
-              <div class="code_lang rss-ignore">c</div>
-              <pre><code class="language-c">ivec2 xy = ivec2(gl_GlobalInvocationID.xy);
-vec3 L_acc = vec3(0.0);  // No accumulated fog light at the camera
-float T_acc = 1.0;       // No attenuation at the camera
-float prev_z = 0.0;
-for (int k = 0; k &lt; params.fog_volume_size.z; ++k) {
-    ivec3 pos = ivec3(xy, k);
-    vec4 V = imageLoad(density_map, pos);
-    vec3 S = V.rgb;
-    float sigma_t = V.a;
-    float z = get_depth_at_pos(fog_cell_size.z, k);
-    float d = abs(z - prev_z);
+              <div class="code_lang rss-ignore">glsl</div>
+              <pre><code class="language-glsl"><span class="hljs-type">ivec2</span> xy = <span class="hljs-type">ivec2</span>(<span class="hljs-built_in">gl_GlobalInvocationID</span>.xy);
+<span class="hljs-type">vec3</span> L_acc = <span class="hljs-type">vec3</span>(<span class="hljs-number">0.0</span>);  <span class="hljs-comment">// No accumulated fog light at the camera</span>
+<span class="hljs-type">float</span> T_acc = <span class="hljs-number">1.0</span>;       <span class="hljs-comment">// No attenuation at the camera</span>
+<span class="hljs-type">float</span> prev_z = <span class="hljs-number">0.0</span>;
+
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; params.fog_volume_size.z; ++k) {
+    <span class="hljs-type">ivec3</span> pos = <span class="hljs-type">ivec3</span>(xy, k);
+    <span class="hljs-type">vec4</span> V = <span class="hljs-built_in">imageLoad</span>(density_map, pos);
+    <span class="hljs-type">vec3</span> S = V.rgb;
+    <span class="hljs-type">float</span> sigma_t = V.a;
+
+    <span class="hljs-type">float</span> z = get_depth_at_pos(fog_cell_size.z, k);
+    <span class="hljs-type">float</span> d = <span class="hljs-built_in">abs</span>(z - prev_z);
     prev_z = z;
-    float T_seg = exp(-sigma_t * d);
-    vec3 L_seg = S * (1.0 - T_seg) / max(sigma_t, 0.00001);
-    L_acc += T_acc * L_seg;  // Light from this segment after passing through the nearer segments
-    T_acc *= T_seg;          // Fold this segment into the accumulated transmittance
-    imageStore(fog_map, pos, vec4(L_acc, T_acc));
+
+    <span class="hljs-type">float</span> T_seg = <span class="hljs-built_in">exp</span>(-sigma_t * d);
+    <span class="hljs-type">vec3</span> L_seg = S * (<span class="hljs-number">1.0</span> - T_seg) / <span class="hljs-built_in">max</span>(sigma_t, <span class="hljs-number">0.00001</span>);
+
+    L_acc += T_acc * L_seg;  <span class="hljs-comment">// Light from this segment after passing through the nearer segments</span>
+    T_acc *= T_seg;          <span class="hljs-comment">// Fold this segment into the accumulated transmittance</span>
+
+    <span class="hljs-built_in">imageStore</span>(fog_map, pos, <span class="hljs-type">vec4</span>(L_acc, T_acc));
 }</code></pre>
             </div>
           </div>
           <p>In the shading stage, screen UVs and fragment depth give us a 3D texture coordinate. We sample <code>fog_map</code> with trilinear filtering to get <span class="inline_math">T</span> and <span class="inline_math">L</span>, then composite the result:</p>
           <div class="code_block">
             <div class="code_part">
-              <pre><code>final_color = T * color + L;</code></pre>
+              <pre><code>final_color <span class="syntax-operator">=</span> T <span class="syntax-operator">*</span> color <span class="syntax-operator">+</span> L<span class="syntax-operator">;</span></code></pre>
             </div>
           </div>
           <h1 id="heading1_3" index-text="IV">A note on rendering water</h1>

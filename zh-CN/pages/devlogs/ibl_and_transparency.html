@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/ibl_and_transparency.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/devlogs/ibl_and_transparency.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/ibl_and_transparency.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>图像照明（IBL）与透明渲染</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -77,49 +74,51 @@ init_all();</script>
           <p>接着在渲染管线中顶点着色器负责将立方体顶点转换到世界空间，片元着色器则根据当前渲染的面方向，从 HDR 全景图中采样对应区域的光照数据。关键代码逻辑如下：</p>
           <div class="code_block">
             <div class="code_part">
-              <pre><code>// 空间方向到平面坐标
-fn sample_spherical_map(dir: vec3&lt;f32&gt;) -&gt; vec2&lt;f32&gt; {
-    let phi = atan2(dir.z, dir.x);
-    let theta = acos(clamp(dir.y, -1.0, 1.0));
-    let uv = vec2&lt;f32&gt;(phi / (2.0 * PI) + 0.5, theta / PI);
-    return uv;
-}
-...
-    // 片源着色器主程序
-    let uv = sample_spherical_map(normalize(in.local_position));
-    let color = textureSample(tex, samp, uv);
-    return vec4&lt;f32&gt;(color.xyz, 1.0);</code></pre>
+              <pre><code><span class="syntax-comment">//</span> <span class="syntax-comment">空间方向到平面坐标</span>
+<span class="syntax-keyword">fn</span> <span class="syntax-function">sample_spherical_map</span><span class="syntax-operator">(</span>dir<span class="syntax-operator">:</span> <span class="syntax-type">vec3</span><span class="syntax-operator">&lt;</span><span class="syntax-type">f32</span><span class="syntax-operator">&gt;)</span> <span class="syntax-operator">-&gt;</span> vec2<span class="syntax-operator">&lt;</span><span class="syntax-type">f32</span><span class="syntax-operator">&gt;</span> <span class="syntax-operator">{</span>
+    <span class="syntax-keyword">let</span> phi <span class="syntax-operator">=</span> <span class="syntax-function">atan2</span><span class="syntax-operator">(</span>dir<span class="syntax-operator">.</span>z<span class="syntax-operator">,</span> dir<span class="syntax-operator">.</span>x<span class="syntax-operator">);</span>
+    <span class="syntax-keyword">let</span> theta <span class="syntax-operator">=</span> <span class="syntax-function">acos</span><span class="syntax-operator">(</span><span class="syntax-function">clamp</span><span class="syntax-operator">(</span>dir<span class="syntax-operator">.</span>y<span class="syntax-operator">,</span> <span class="syntax-operator">-</span><span class="syntax-number">1.0</span><span class="syntax-operator">,</span> <span class="syntax-number">1.0</span><span class="syntax-operator">));</span>
+    <span class="syntax-keyword">let</span> uv <span class="syntax-operator">=</span> vec2<span class="syntax-operator">&lt;</span><span class="syntax-keyword">f32</span><span class="syntax-operator">&gt;(</span><span class="syntax-keyword">phi</span> <span class="syntax-operator">/</span> <span class="syntax-operator">(</span><span class="syntax-number">2.0</span> <span class="syntax-operator">*</span> PI<span class="syntax-operator">)</span> <span class="syntax-operator">+</span> <span class="syntax-number">0.5</span><span class="syntax-operator">,</span> theta <span class="syntax-operator">/</span> PI<span class="syntax-operator">);</span>
+    <span class="syntax-keyword">return</span> uv<span class="syntax-operator">;</span>
+<span class="syntax-operator">}</span>
+<span class="syntax-operator">...</span>
+        <span class="syntax-comment">//</span> <span class="syntax-comment">片源着色器主程序</span>
+        <span class="syntax-keyword">let</span> uv <span class="syntax-operator">=</span> <span class="syntax-function">sample_spherical_map</span><span class="syntax-operator">(</span><span class="syntax-function">normalize</span><span class="syntax-operator">(</span>in<span class="syntax-operator">.</span>local_position<span class="syntax-operator">));</span>
+        <span class="syntax-keyword">let</span> color <span class="syntax-operator">=</span> <span class="syntax-function">textureSample</span><span class="syntax-operator">(</span>tex<span class="syntax-operator">,</span> samp<span class="syntax-operator">,</span> uv<span class="syntax-operator">);</span>
+        <span class="syntax-keyword">return</span> vec4<span class="syntax-operator">&lt;</span><span class="syntax-keyword">f32</span><span class="syntax-operator">&gt;(</span>color<span class="syntax-operator">.</span>xyz<span class="syntax-operator">,</span> <span class="syntax-number">1.0</span><span class="syntax-operator">);</span></code></pre>
             </div>
           </div>
           <p>因为在 Wgpu 中，Cubemap 实质上是六个纹理的数组，同时，因为不能只能渲染到一个 Cubemap 纹理上，所以软件通过多次渲染的方式使用六个不同的变换矩阵进行六次渲染，对应 Cubemap 的每一个面。同时在每次渲染中，软件会为每个纹理创建一个 View，View 是一张纹理的子集的访问信息，它可以限制一张纹理只被访问一小部分，这个纹理作为当前 Pass 的渲染目标。变换矩阵的 BindGroup 已经上传到 GPU 并存储在一个数组中。使用 0 号槽位绑定 Matrix 数组绑定组，1 号槽位绑定 HRD 2D 图像。关键代码逻辑如下：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let ret_texture = device.create_texture(&amp;TextureDescriptor {
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">ret_texture</span> = device.<span class="hljs-title function_ invoke__">create_texture</span>(&amp;TextureDescriptor {
     size: wgpu::Extent3d {
         width: piece_size,
         height: piece_size,
-        depth_or_array_layers: 6, // Cubemap 的 layers 为 6
+        depth_or_array_layers: <span class="hljs-number">6</span>, <span class="hljs-comment">// Cubemap 的 layers 为 6</span>
     },
     ...
 }
 ...
-for i in 0..6 {
-    let matrix_bind_group = self.matrix_bind_groups[i];
-    let target = ret_texture.create_view(&amp;wgpu::TextureViewDescriptor {
-        dimension: Some(wgpu::TextureViewDimension::D2),
-        base_array_layer: i as u32,
-        array_layer_count: Some(1),
-        ..Default::default()
+<span class="hljs-keyword">for</span> <span class="hljs-variable">i</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">6</span> {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">matrix_bind_group</span> = <span class="hljs-keyword">self</span>.matrix_bind_groups[i];
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">target</span> = ret_texture.<span class="hljs-title function_ invoke__">create_view</span>(&amp;wgpu::TextureViewDescriptor {
+        dimension: <span class="hljs-title function_ invoke__">Some</span>(wgpu::TextureViewDimension::D2),
+        base_array_layer: i <span class="hljs-keyword">as</span> <span class="hljs-type">u32</span>,
+        array_layer_count: <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-number">1</span>),
+        ..<span class="hljs-built_in">Default</span>::<span class="hljs-title function_ invoke__">default</span>()
     });
-    // 在 Pass 中设置 target View 为目标
-    let mut render_pass = encoder.begin_render_pass(...);
-    render_pass.set_pipeline(&amp;self.pipeline);
-    render_pass.set_vertex_buffer(0, cube_vertex_buffer.slice(..));
-    render_pass.set_bind_group(0, matrix_bind_group, &amp;[]);
-    render_pass.set_bind_group(1, &amp;texture_bind_group, &amp;[]);
-    render_pass.draw(0..36, 0..1)
-}</code></pre>
+    <span class="hljs-comment">// 在 Pass 中设置 target View 为目标</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">render_pass</span> = encoder.<span class="hljs-title function_ invoke__">begin_render_pass</span>(...);
+
+    render_pass.<span class="hljs-title function_ invoke__">set_pipeline</span>(&amp;<span class="hljs-keyword">self</span>.pipeline);
+    render_pass.<span class="hljs-title function_ invoke__">set_vertex_buffer</span>(<span class="hljs-number">0</span>, cube_vertex_buffer.<span class="hljs-title function_ invoke__">slice</span>(..));
+    render_pass.<span class="hljs-title function_ invoke__">set_bind_group</span>(<span class="hljs-number">0</span>, matrix_bind_group, &amp;[]);
+    render_pass.<span class="hljs-title function_ invoke__">set_bind_group</span>(<span class="hljs-number">1</span>, &amp;texture_bind_group, &amp;[]);
+    render_pass.<span class="hljs-title function_ invoke__">draw</span>(<span class="hljs-number">0</span>..<span class="hljs-number">36</span>, <span class="hljs-number">0</span>..<span class="hljs-number">1</span>)
+}
+</code></pre>
             </div>
           </div>
           <p><code>ret_texture</code> 即为转换后的 Cubemap 纹理。</p>
@@ -129,13 +128,13 @@ for i in 0..6 {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn texel_to_dir(x: u32, y: u32, width: u32, height: u32) -&gt; [f32; 3] {
-    let u = (x as f32 + 0.5) / width as f32;
-    let v = (y as f32 + 0.5) / height as f32;
-    let theta = v * PI; // 纬度
-    let phi = u * 2.0 * PI; // 经度
-    let sin_theta = theta.sin();
-    [sin_theta * phi.cos(), theta.cos(), sin_theta * phi.sin()]
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">texel_to_dir</span>(x: <span class="hljs-type">u32</span>, y: <span class="hljs-type">u32</span>, width: <span class="hljs-type">u32</span>, height: <span class="hljs-type">u32</span>) <span class="hljs-punctuation">-&gt;</span> [<span class="hljs-type">f32</span>; <span class="hljs-number">3</span>] {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">u</span> = (x <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span> + <span class="hljs-number">0.5</span>) / width <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">v</span> = (y <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span> + <span class="hljs-number">0.5</span>) / height <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">theta</span> = v * PI; <span class="hljs-comment">// 纬度</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">phi</span> = u * <span class="hljs-number">2.0</span> * PI; <span class="hljs-comment">// 经度</span>
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">sin_theta</span> = theta.<span class="hljs-title function_ invoke__">sin</span>();
+    [sin_theta * phi.<span class="hljs-title function_ invoke__">cos</span>(), theta.<span class="hljs-title function_ invoke__">cos</span>(), sin_theta * phi.<span class="hljs-title function_ invoke__">sin</span>()]
 }</code></pre>
             </div>
           </div>
@@ -143,18 +142,18 @@ for i in 0..6 {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn sh_basis_2nd(dir: [f32; 3]) -&gt; [f32; 9] {
-    let (x, y, z) = (dir[0], dir[1], dir[2]);
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">sh_basis_2nd</span>(dir: [<span class="hljs-type">f32</span>; <span class="hljs-number">3</span>]) <span class="hljs-punctuation">-&gt;</span> [<span class="hljs-type">f32</span>; <span class="hljs-number">9</span>] {
+    <span class="hljs-keyword">let</span> (x, y, z) = (dir[<span class="hljs-number">0</span>], dir[<span class="hljs-number">1</span>], dir[<span class="hljs-number">2</span>]);
     [
-        0.282095,                       // Y_0_0
-        0.488603 * y,                   // Y_1_-1
-        0.488603 * z,                   // Y_1_0
-        0.488603 * x,                   // Y_1_1
-        1.092548 * x * y,               // Y_2_-2
-        1.092548 * y * z,               // Y_2_-1
-        0.315392 * (3.0 * z * z - 1.0), // Y_2_0
-        1.092548 * x * z,               // Y_2_1
-        0.546274 * (x * x - y * y),     // Y_2_2
+        <span class="hljs-number">0.282095</span>,                       <span class="hljs-comment">// Y_0_0</span>
+        <span class="hljs-number">0.488603</span> * y,                   <span class="hljs-comment">// Y_1_-1</span>
+        <span class="hljs-number">0.488603</span> * z,                   <span class="hljs-comment">// Y_1_0</span>
+        <span class="hljs-number">0.488603</span> * x,                   <span class="hljs-comment">// Y_1_1</span>
+        <span class="hljs-number">1.092548</span> * x * y,               <span class="hljs-comment">// Y_2_-2</span>
+        <span class="hljs-number">1.092548</span> * y * z,               <span class="hljs-comment">// Y_2_-1</span>
+        <span class="hljs-number">0.315392</span> * (<span class="hljs-number">3.0</span> * z * z - <span class="hljs-number">1.0</span>), <span class="hljs-comment">// Y_2_0</span>
+        <span class="hljs-number">1.092548</span> * x * z,               <span class="hljs-comment">// Y_2_1</span>
+        <span class="hljs-number">0.546274</span> * (x * x - y * y),     <span class="hljs-comment">// Y_2_2</span>
     ]
 }</code></pre>
             </div>
@@ -163,18 +162,18 @@ for i in 0..6 {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let mut coeffs = [[0.0f32; 4]; 9]; // 9 个基函数，每个 RGBA
-for y in 0..height {
-    for x in 0..width {
-        let dir = texel_to_dir(x, y, width, height);
-        let basis = sh_basis_2nd(dir);
-        let (r, g, b) = ...;
-        // 球面采样的权重（面积近似）
-        let weight = (PI / height as f32) * (2.0 * PI / width as f32) * dir[1].max(0.0); // y=cos(theta)
-        for i in 0..9 {
-            coeffs[i][0] += r * basis[i] * weight;
-            coeffs[i][1] += g * basis[i] * weight;
-            coeffs[i][2] += b * basis[i] * weight;
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">coeffs</span> = [[<span class="hljs-number">0.0f32</span>; <span class="hljs-number">4</span>]; <span class="hljs-number">9</span>]; <span class="hljs-comment">// 9 个基函数，每个 RGBA</span>
+<span class="hljs-keyword">for</span> <span class="hljs-variable">y</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..height {
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">x</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..width {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">dir</span> = <span class="hljs-title function_ invoke__">texel_to_dir</span>(x, y, width, height);
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">basis</span> = <span class="hljs-title function_ invoke__">sh_basis_2nd</span>(dir);
+          <span class="hljs-keyword">let</span> (r, g, b) = ...;
+        <span class="hljs-comment">// 球面采样的权重（面积近似）</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">weight</span> = (PI / height <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>) * (<span class="hljs-number">2.0</span> * PI / width <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>) * dir[<span class="hljs-number">1</span>].<span class="hljs-title function_ invoke__">max</span>(<span class="hljs-number">0.0</span>); <span class="hljs-comment">// y=cos(theta)</span>
+        <span class="hljs-keyword">for</span> <span class="hljs-variable">i</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">9</span> {
+            coeffs[i][<span class="hljs-number">0</span>] += r * basis[i] * weight;
+            coeffs[i][<span class="hljs-number">1</span>] += g * basis[i] * weight;
+            coeffs[i][<span class="hljs-number">2</span>] += b * basis[i] * weight;
 }}}</code></pre>
             </div>
           </div>
@@ -184,11 +183,11 @@ for y in 0..height {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">  let target = texture.create_view(&amp;wgpu::TextureViewDescriptor {
-      dimension: Some(wgpu::TextureViewDimension::D2),
-      usage: Some(wgpu::TextureUsages::RENDER_ATTACHMENT),
-      base_mip_level: level, // 当前的 Mipmap 层级
-      base_array_layer: j, // 当前的 Cubmap 方向
+              <pre><code class="language-rust">  <span class="hljs-keyword">let</span> <span class="hljs-variable">target</span> = texture.<span class="hljs-title function_ invoke__">create_view</span>(&amp;wgpu::TextureViewDescriptor {
+      dimension: <span class="hljs-title function_ invoke__">Some</span>(wgpu::TextureViewDimension::D2),
+      usage: <span class="hljs-title function_ invoke__">Some</span>(wgpu::TextureUsages::RENDER_ATTACHMENT),
+      base_mip_level: level, <span class="hljs-comment">// 当前的 Mipmap 层级</span>
+      base_array_layer: j, <span class="hljs-comment">// 当前的 Cubmap 方向</span>
       ...
   });</code></pre>
             </div>
@@ -197,35 +196,37 @@ for y in 0..height {
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">for level in 1..level_count {
-    let roughness = 1.0 / (level_count as f32) * (level as f32);
-    ... // 初始化绑定组
-    for j in 0..6 {
-        let target = ... // 上文提到的新建 View
-        let mut pass = encoder.begin_render_pass(&amp;wgpu::RenderPassDescriptor {
-            label: Some(&quot;Prefiltering&quot;),
-            color_attachments: &amp;[Some(wgpu::RenderPassColorAttachment {
+              <pre><code class="language-rust"><span class="hljs-keyword">for</span> <span class="hljs-variable">level</span> <span class="hljs-keyword">in</span> <span class="hljs-number">1</span>..level_count {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">roughness</span> = <span class="hljs-number">1.0</span> / (level_count <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>) * (level <span class="hljs-keyword">as</span> <span class="hljs-type">f32</span>);
+        ... <span class="hljs-comment">// 初始化绑定组</span>
+
+    <span class="hljs-keyword">for</span> <span class="hljs-variable">j</span> <span class="hljs-keyword">in</span> <span class="hljs-number">0</span>..<span class="hljs-number">6</span> {
+        <span class="hljs-keyword">let</span> <span class="hljs-variable">target</span> = ... <span class="hljs-comment">// 上文提到的新建 View</span>
+        <span class="hljs-keyword">let</span> <span class="hljs-keyword">mut </span><span class="hljs-variable">pass</span> = encoder.<span class="hljs-title function_ invoke__">begin_render_pass</span>(&amp;wgpu::RenderPassDescriptor {
+            label: <span class="hljs-title function_ invoke__">Some</span>(<span class="hljs-string">&quot;Prefiltering&quot;</span>),
+            color_attachments: &amp;[<span class="hljs-title function_ invoke__">Some</span>(wgpu::RenderPassColorAttachment {
                 view: &amp;target,
-                resolve_target: None,
+                resolve_target: <span class="hljs-literal">None</span>,
                 ops: wgpu::Operations {
-                    load: wgpu::LoadOp::Clear(wgpu::Color::WHITE),
+                    load: wgpu::LoadOp::<span class="hljs-title function_ invoke__">Clear</span>(wgpu::Color::WHITE),
                     store: wgpu::StoreOp::Store,
                 },
              ...
         });
-        ... // 设置绑定组
-        pass.draw(0..36, 0..1); // 绘制立方体
+        ... <span class="hljs-comment">// 设置绑定组</span>
+        pass.<span class="hljs-title function_ invoke__">draw</span>(<span class="hljs-number">0</span>..<span class="hljs-number">36</span>, <span class="hljs-number">0</span>..<span class="hljs-number">1</span>); <span class="hljs-comment">// 绘制立方体</span>
     }
 }
-queue.submit(std::iter::once(encoder.finish()));</code></pre>
+
+queue.<span class="hljs-title function_ invoke__">submit</span>(std::iter::<span class="hljs-title function_ invoke__">once</span>(encoder.<span class="hljs-title function_ invoke__">finish</span>()));</code></pre>
             </div>
           </div>
           <p>在着色器中，软件使用 Hammersley No Bit 方法生成随机数，来确定某次重要性采样的水平角度和俯仰角度。下面是 Hammersley No Bit 方法的 Wgsl 代码实现。</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn hammersley_no_bit_ops(i: u32, n: u32) -&gt; vec2&lt;f32&gt;{
-    return vec2f(f32(i) / f32(n), van_der_corput(i, 2u));
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">hammersley_no_bit_ops</span>(i: <span class="hljs-type">u32</span>, n: <span class="hljs-type">u32</span>) <span class="hljs-punctuation">-&gt;</span> vec2&lt;<span class="hljs-type">f32</span>&gt;{
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">vec2f</span>(<span class="hljs-title function_ invoke__">f32</span>(i) / <span class="hljs-title function_ invoke__">f32</span>(n), <span class="hljs-title function_ invoke__">van_der_corput</span>(i, <span class="hljs-number">2</span>u));
 }</code></pre>
             </div>
           </div>
@@ -233,16 +234,16 @@ queue.submit(std::iter::once(encoder.finish()));</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">for (var i: u32 = 0; i &lt; sample_count; i++) {
-    let half = importance_sample_ggx(hammersley_no_bit_ops(...), ...);
-    let light = normalize(2.0 * dot(view, half) * half - view);
+              <pre><code class="language-rust"><span class="hljs-keyword">for</span> (var i: <span class="hljs-type">u32</span> = <span class="hljs-number">0</span>; i &lt; sample_count; i++) {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">half</span> = <span class="hljs-title function_ invoke__">importance_sample_ggx</span>(<span class="hljs-title function_ invoke__">hammersley_no_bit_ops</span>(...), ...);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">light</span> = <span class="hljs-title function_ invoke__">normalize</span>(<span class="hljs-number">2.0</span> * <span class="hljs-title function_ invoke__">dot</span>(view, half) * half - view);
     ...
-    if (nDotL &gt; 0.0) {
-        color += textureSample(..., light).rgb * nDotL;
+    <span class="hljs-keyword">if</span> (nDotL &gt; <span class="hljs-number">0.0</span>) {
+        color += <span class="hljs-title function_ invoke__">textureSample</span>(..., light).rgb * nDotL;
         total_weight += nDotL;
     }
 }
-return color / total_weight;</code></pre>
+<span class="hljs-keyword">return</span> color / total_weight;</code></pre>
             </div>
           </div>
           <h3 id="heading3_4">IBL 实时着色计算</h3>
@@ -250,29 +251,29 @@ return color / total_weight;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn irradiance_sh(normal: vec3&lt;f32&gt;) -&gt; vec3&lt;f32&gt;{
-    return env_sh_coefficients[0]
-    + env_sh_coefficients[1] * (normal.y)
-    + env_sh_coefficients[2] * (normal.z)
-    + env_sh_coefficients[3] * (normal.x)
-    + env_sh_coefficients[4] * (normal.y * normal.x)
-    + env_sh_coefficients[5] * (normal.y * normal.z)
-    + env_sh_coefficients[6] * (3.0 * normal.z * normal.z - 1.0)
-    + env_sh_coefficients[7] * (normal.z * normal.x)
-    + env_sh_coefficients[8] * (normal.x * normal.x - normal.y * normal.y);
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">irradiance_sh</span>(normal: vec3&lt;<span class="hljs-type">f32</span>&gt;) <span class="hljs-punctuation">-&gt;</span> vec3&lt;<span class="hljs-type">f32</span>&gt;{
+    <span class="hljs-keyword">return</span> env_sh_coefficients[<span class="hljs-number">0</span>]
+    + env_sh_coefficients[<span class="hljs-number">1</span>] * (normal.y)
+    + env_sh_coefficients[<span class="hljs-number">2</span>] * (normal.z)
+    + env_sh_coefficients[<span class="hljs-number">3</span>] * (normal.x)
+    + env_sh_coefficients[<span class="hljs-number">4</span>] * (normal.y * normal.x)
+    + env_sh_coefficients[<span class="hljs-number">5</span>] * (normal.y * normal.z)
+    + env_sh_coefficients[<span class="hljs-number">6</span>] * (<span class="hljs-number">3.0</span> * normal.z * normal.z - <span class="hljs-number">1.0</span>)
+    + env_sh_coefficients[<span class="hljs-number">7</span>] * (normal.z * normal.x)
+    + env_sh_coefficients[<span class="hljs-number">8</span>] * (normal.x * normal.x - normal.y * normal.y);
 }
 ...
-let diffuse = diffuse_color * max(irradiance_sh(normal), vec3&lt;f32&gt;(0.0)) / PI;</code></pre>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">diffuse</span> = diffuse_color * <span class="hljs-title function_ invoke__">max</span>(<span class="hljs-title function_ invoke__">irradiance_sh</span>(normal), vec3&lt;<span class="hljs-type">f32</span>&gt;(<span class="hljs-number">0.0</span>)) / PI;</code></pre>
             </div>
           </div>
           <p>在获得了<strong>预滤波环境贴图</strong>和 <strong>BRDF 预积分</strong>后，经过如下的计算，得到最终的镜面反射项的结果。整体描述计算镜面反射项过程的 Wgsl 代码：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let indirect_specular= evaluate_ibl_spectular(reflect, perceptual_roughness);
-let dfg = prefiltered_dfg_lut(perceptual_roughness, nDotV);
-let specular_color: vec3&lt;f32&gt; = f0 * dfg.x + f90 * dfg.y;
-let specular = indirect_specular * specular_color;</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">indirect_specular</span>= <span class="hljs-title function_ invoke__">evaluate_ibl_spectular</span>(reflect, perceptual_roughness);
+<span class="hljs-keyword">let</span> <span class="hljs-variable">dfg</span> = <span class="hljs-title function_ invoke__">prefiltered_dfg_lut</span>(perceptual_roughness, nDotV);
+<span class="hljs-keyword">let</span> <span class="hljs-variable">specular_color</span>: vec3&lt;<span class="hljs-type">f32</span>&gt; = f0 * dfg.x + f90 * dfg.y;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">specular</span> = indirect_specular * specular_color;</code></pre>
             </div>
           </div>
           <p>IBL 的结果与前面微表面模型的光照计算的返回值一样，分成漫反射项和镜面反射项返回。</p>
@@ -289,13 +290,13 @@ let specular = indirect_specular * specular_color;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">for (renderer, ...) in q_objects.iter().sort_by::&lt;&amp;WorldTransform&gt;(|a, b| {
-    let result_a = camera.view_proj * a.position.with_w(1.0);
-    let result_b = camera.view_proj * b.position.with_w(1.0);
-    if result_a.z &gt; result_b.z { Ordering::Less } else { Ordering::Greater }
+              <pre><code class="language-rust"><span class="hljs-keyword">for</span> (renderer, ...) <span class="hljs-keyword">in</span> q_objects.<span class="hljs-title function_ invoke__">iter</span>().sort_by::&lt;&amp;WorldTransform&gt;(|a, b| {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">result_a</span> = camera.view_proj * a.position.<span class="hljs-title function_ invoke__">with_w</span>(<span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">result_b</span> = camera.view_proj * b.position.<span class="hljs-title function_ invoke__">with_w</span>(<span class="hljs-number">1.0</span>);
+    <span class="hljs-keyword">if</span> result_a.z &gt; result_b.z { Ordering::Less } <span class="hljs-keyword">else</span> { Ordering::Greater }
 }) {
-  ...
-  draw_transparent(...);
+    ...
+    <span class="hljs-title function_ invoke__">draw_transparent</span>(...);
 }</code></pre>
             </div>
           </div>
@@ -303,12 +304,13 @@ let specular = indirect_specular * specular_color;</code></pre>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let diffuse_color: vec3&lt;f32&gt;;
-let specular_color: vec3&lt;f32&gt;;
-... // 平行光与IBL的光照着色计算
-let prev_color4 = textureSample(rendered_image, rendered_sampler, uv);
-let alpha = base_color4.a;
-return vec4f(diffuse_color * alpha + prev_color4.xyz * (1.0 - alpha) + specular_color, 1.0);</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">diffuse_color</span>: vec3&lt;<span class="hljs-type">f32</span>&gt;;
+<span class="hljs-keyword">let</span> <span class="hljs-variable">specular_color</span>: vec3&lt;<span class="hljs-type">f32</span>&gt;;
+... <span class="hljs-comment">// 平行光与IBL的光照着色计算</span>
+<span class="hljs-keyword">let</span> <span class="hljs-variable">prev_color4</span> = <span class="hljs-title function_ invoke__">textureSample</span>(rendered_image, rendered_sampler, uv);
+<span class="hljs-keyword">let</span> <span class="hljs-variable">alpha</span> = base_color4.a;
+
+<span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">vec4f</span>(diffuse_color * alpha + prev_color4.xyz * (<span class="hljs-number">1.0</span> - alpha) + specular_color, <span class="hljs-number">1.0</span>);</code></pre>
             </div>
           </div>
           <h2 id="heading2_3">屏幕空间折射</h2>
@@ -317,15 +319,15 @@ return vec4f(diffuse_color * alpha + prev_color4.xyz * (1.0 - alpha) + specular_
           <p>为了解决这个问题，本软件采用“乒乓风格”的渲染目标管理范式。在渲染器运行期间，程序会维护两张颜色渲染目标纹理，当某一渲染阶段需要以上一环节的渲染结果作为输入时，软件会交换两个纹理，使原来的输出纹理作为采样纹理，原来的采样纹理作为输出纹理。这样保证了软件不会发生需要同时写入和读取一张问题的情况。更具体地，在软件中，程序会维护两张纹理的指针的数组和一个多线程安全的静态 <code>LazyLock&lt;AtomicUsize&gt;</code> 变量来实现乒乓渲染目标的索引和存储。<code>AtomicUsize</code>的原子性保证了在多线程访问这个索引的时候，不会出现数据竞争情况。为多线程运行时的安全提供保障。</p>
           <div class="code_block">
             <div class="code_part">
-              <pre><code>pub static COLOR_TARGET_INDEX: LazyLock&lt;AtomicUsize&gt; = LazyLock::new(|| AtomicUsize::new(0));</code></pre>
+              <pre><code><span class="syntax-keyword">pub</span> <span class="syntax-keyword">static</span> COLOR_TARGET_INDEX<span class="syntax-operator">:</span> <span class="syntax-keyword">LazyLock</span><span class="syntax-operator">&lt;</span><span class="syntax-keyword">AtomicUsize</span><span class="syntax-operator">&gt;</span> <span class="syntax-operator">=</span> <span class="syntax-keyword">LazyLock</span><span class="syntax-operator">::</span><span class="syntax-keyword">new</span><span class="syntax-operator">(||</span> <span class="syntax-type">AtomicUsize</span><span class="syntax-operator">::</span><span class="syntax-keyword">new</span><span class="syntax-operator">(</span><span class="syntax-number">0</span><span class="syntax-operator">));</span></code></pre>
             </div>
           </div>
           <p>而到了折射着色上，其发生在片源着色器中。在片源着色器中，软件通过模型法线在标准化设备坐标 XY 平面上的投影得到的方向向量。下面是计算折射 UV 的 Wgsl 代码，其中 <code>refrac</code> 指折射的强度：</p>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">let normal_ndc = normalize((camera.view_proj * vec4&lt;f32&gt;(normal, 1.0)).xyz);
-let uv = frag_coord.xy / global.screen_resolution - normal_ndc.xy * refrac;</code></pre>
+              <pre><code class="language-rust"><span class="hljs-keyword">let</span> <span class="hljs-variable">normal_ndc</span> = <span class="hljs-title function_ invoke__">normalize</span>((camera.view_proj * vec4&lt;<span class="hljs-type">f32</span>&gt;(normal, <span class="hljs-number">1.0</span>)).xyz);
+<span class="hljs-keyword">let</span> <span class="hljs-variable">uv</span> = frag_coord.xy / global.screen_resolution - normal_ndc.xy * refrac;</code></pre>
             </div>
           </div>
           <h2 id="heading2_4">效果截图</h2>
@@ -338,20 +340,24 @@ let uv = frag_coord.xy / global.screen_resolution - normal_ndc.xy * refrac;</cod
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">fn importance_sample_ggx(xi: vec2&lt;f32&gt;, normal: vec3&lt;f32&gt;, roughness: f32) -&gt; vec3&lt;f32&gt; {
-    let a = roughness * roughness;
-    let phi = 2.0 * 3.1415926 * xi.x;
-    let cos_theta = sqrt((1.0 - xi.y) / (1.0 + (a * a - 1.0) * xi.y));
-    let sin_theta = sin(1.0 - cos_theta * cos_theta);
-    var half: vec3&lt;f32&gt;;
-    half.x = cos(phi) * sin_theta;
-    half.y = sin(phi) * sin_theta;
+              <pre><code class="language-rust"><span class="hljs-keyword">fn</span> <span class="hljs-title function_">importance_sample_ggx</span>(xi: vec2&lt;<span class="hljs-type">f32</span>&gt;, normal: vec3&lt;<span class="hljs-type">f32</span>&gt;, roughness: <span class="hljs-type">f32</span>) <span class="hljs-punctuation">-&gt;</span> vec3&lt;<span class="hljs-type">f32</span>&gt; {
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">a</span> = roughness * roughness;
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">phi</span> = <span class="hljs-number">2.0</span> * <span class="hljs-number">3.1415926</span> * xi.x;
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">cos_theta</span> = <span class="hljs-title function_ invoke__">sqrt</span>((<span class="hljs-number">1.0</span> - xi.y) / (<span class="hljs-number">1.0</span> + (a * a - <span class="hljs-number">1.0</span>) * xi.y));
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">sin_theta</span> = <span class="hljs-title function_ invoke__">sin</span>(<span class="hljs-number">1.0</span> - cos_theta * cos_theta);
+
+    var half: vec3&lt;<span class="hljs-type">f32</span>&gt;;
+    half.x = <span class="hljs-title function_ invoke__">cos</span>(phi) * sin_theta;
+    half.y = <span class="hljs-title function_ invoke__">sin</span>(phi) * sin_theta;
     half.z = cos_theta;
-    let up = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(normal.z) &lt; 0.999);
-    let tangent = normalize(cross(up, normal));
-    let bitangent = cross(normal, tangent);
-    let sample_vec = tangent * half.x + bitangent * half.y + normal * half.z;   
-    return normalize(sample_vec);
+
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">up</span> = <span class="hljs-title function_ invoke__">select</span>(<span class="hljs-title function_ invoke__">vec3f</span>(<span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>), <span class="hljs-title function_ invoke__">vec3f</span>(<span class="hljs-number">1.0</span>, <span class="hljs-number">0.0</span>, <span class="hljs-number">0.0</span>), <span class="hljs-title function_ invoke__">abs</span>(normal.z) &lt; <span class="hljs-number">0.999</span>);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">tangent</span> = <span class="hljs-title function_ invoke__">normalize</span>(<span class="hljs-title function_ invoke__">cross</span>(up, normal));
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">bitangent</span> = <span class="hljs-title function_ invoke__">cross</span>(normal, tangent);
+    <span class="hljs-keyword">let</span> <span class="hljs-variable">sample_vec</span> = tangent * half.x + bitangent * half.y + normal * half.z;   
+
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_ invoke__">normalize</span>(sample_vec);
 }</code></pre>
             </div>
           </div>

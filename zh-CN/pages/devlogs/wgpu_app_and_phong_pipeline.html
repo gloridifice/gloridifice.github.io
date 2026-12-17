@@ -16,22 +16,19 @@ init_all();</script>
     <link rel="stylesheet" href="/assets/css/root.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
     <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/wgpu_app_and_phong_pipeline.html">
     <link rel="alternate" hreflang="en-US" href="https://blog.koiro.xyz/en-US/pages/devlogs/wgpu_app_and_phong_pipeline.html">
     <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/devlogs/wgpu_app_and_phong_pipeline.html">
-    <script src="/assets/js/highlightjs/highlight.js"></script>
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/page_content.css">
     <link rel="stylesheet" href="/assets/css/language.css">
     <link rel="stylesheet" href="/assets/css/post.css">
     <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
-    <link rel="stylesheet" href="/assets/css/highlightjs/github-dark.css">
     <title>rust wgpu app 运行环境和 Phong 渲染管线搭建</title>
   </head>
   <body>
-    <script>hljs.highlightAll();</script>
     <div class="post">
       <div class="sidebar_wrapper_left sidebar_wrapper"></div>
       <div class="contents">
@@ -64,24 +61,27 @@ init_all();</script>
           <div class="code_block">
             <div class="code_part">
               <div class="code_lang rss-ignore">rust</div>
-              <pre><code class="language-rust">pub struct App{
-    updates: Vec&lt;Box&lt;dyn Fn(&amp;mut Runtime)&gt;&gt;,
-    starts: Vec&lt;Box&lt;dyn Fn(&amp;mut Runtime)&gt;&gt;,
+              <pre><code class="language-rust"><span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">App</span>{
+    updates: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">Box</span>&lt;<span class="hljs-keyword">dyn</span> <span class="hljs-title function_ invoke__">Fn</span>(&amp;<span class="hljs-keyword">mut</span> Runtime)&gt;&gt;,
+    starts: <span class="hljs-type">Vec</span>&lt;<span class="hljs-type">Box</span>&lt;<span class="hljs-keyword">dyn</span> <span class="hljs-title function_ invoke__">Fn</span>(&amp;<span class="hljs-keyword">mut</span> Runtime)&gt;&gt;,
 }
-pub struct Runtime {
-    pub context: GraphicsContext,
-    pub size: winit::dpi::PhysicalSize&lt;u32&gt;,
-    pub camera: Camera,
-    pub camera_controller: CameraController,
-    pub input: CursorInput,
-    pub pass: PhongPass,
-    pub nodes: Vec&lt;Node&gt;,
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Runtime</span> {
+    <span class="hljs-keyword">pub</span> context: GraphicsContext,
+    <span class="hljs-keyword">pub</span> size: winit::dpi::PhysicalSize&lt;<span class="hljs-type">u32</span>&gt;,
+
+    <span class="hljs-keyword">pub</span> camera: Camera,
+    <span class="hljs-keyword">pub</span> camera_controller: CameraController,
+    <span class="hljs-keyword">pub</span> input: CursorInput,
+    <span class="hljs-keyword">pub</span> pass: PhongPass,
+    <span class="hljs-keyword">pub</span> nodes: <span class="hljs-type">Vec</span>&lt;Node&gt;,
 }
-pub async fn run() {
-    App::new()
-        .add_system(Stage::Update, render)
-        .add_system(Stage::Update, update)
-        .run().await;
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">run</span>() {
+    App::<span class="hljs-title function_ invoke__">new</span>()
+        .<span class="hljs-title function_ invoke__">add_system</span>(Stage::Update, render)
+        .<span class="hljs-title function_ invoke__">add_system</span>(Stage::Update, update)
+        .<span class="hljs-title function_ invoke__">run</span>().<span class="hljs-keyword">await</span>;
 }</code></pre>
             </div>
           </div>
