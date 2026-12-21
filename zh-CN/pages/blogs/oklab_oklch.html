@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta name="darkreader-lock" content="true">
+    <link rel="alternate" type="application/rss+xml" title="Koiro's Cat Café" href="/zh-CN/rss.xml">
+    <meta http-equiv="Content-Type" content="charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script type="module">import init, { init_all } from '/pkg/rs_wasm_script.js';
+await init();
+init_all();</script>
+    <script src="/assets/katex/katex.js"></script>
+    <script src="/assets/katex/auto-render.min.js" defer="defer"></script>
+    <script src="/assets/js/article-math.js" defer="defer"></script>
+    <link rel="stylesheet" href="/assets/katex/katex.css">
+    <link rel="stylesheet" href="/assets/css/reset.css">
+    <link rel="stylesheet" href="/assets/css/root.css">
+    <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,100..900;1,100..900&amp;display=swap">
+    <link rel="canonical" href="https://blog.koiro.xyz/zh-CN/pages/blogs/oklab_oklch.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://blog.koiro.xyz/zh-CN/pages/blogs/oklab_oklch.html">
+    <link rel="stylesheet" href="/assets/css/layout.css">
+    <link rel="stylesheet" href="/assets/css/page_content.css">
+    <link rel="stylesheet" href="/assets/css/language.css">
+    <link rel="stylesheet" href="/assets/css/post.css">
+    <link rel="stylesheet" href="/assets/css/color_scheme_v2.dark_mode.css">
+    <title>符合感知的色彩模型：从 RGB 到 OKLab &amp; OKLCH</title>
+  </head>
+  <body>
+    <div class="post">
+      <div class="sidebar_wrapper_left sidebar_wrapper"></div>
+      <div class="contents">
+        <div class="top_gap_space"></div>
+        <div class="header"><a href="/zh-CN/home.html" class="navi_link button" aria-label="主页"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" version="1.1" width="21" height="20.999996185302734" viewBox="0 0 21 20.999996185302734"><defs><clipPath id="master_svg0_9_0235"><rect x="0" y="0" width="21" height="20.999996185302734" rx="0"/></clipPath></defs><g clip-path="url(#master_svg0_9_0235)"><g><path d="M9.9628,1.059317C10.27877,0.8135611,10.7212,0.8135611,11.03716,1.059317C11.03716,1.059317,18.9122,7.18432,18.9122,7.18432C19.1253,7.35009,19.25,7.60498,19.25,7.875C19.25,7.875,19.25,17.5,19.25,17.5C19.25,18.1962,18.9734,18.8639,18.4811,19.3561C17.9889,19.8484,17.321199999999997,20.125,16.625,20.125C16.625,20.125,4.375,20.125,4.375,20.125C3.67881,20.125,3.01113,19.8484,2.518845,19.3561C2.026561,18.8639,1.75,18.1962,1.75,17.5C1.75,17.5,1.75,7.875,1.75,7.875C1.75,7.60498,1.874664,7.35009,2.087802,7.18432C2.087802,7.18432,9.9628,1.059317,9.9628,1.059317C9.9628,1.059317,9.9628,1.059317,9.9628,1.059317ZM8.75,18.375C8.75,18.375,12.25,18.375,12.25,18.375C12.25,18.375,12.25,11.375,12.25,11.375C12.25,11.375,8.75,11.375,8.75,11.375C8.75,11.375,8.75,18.375,8.75,18.375C8.75,18.375,8.75,18.375,8.75,18.375ZM14,18.375C14,18.375,14,10.5,14,10.5C14,10.01674,13.6083,9.625,13.125,9.625C13.125,9.625,7.875,9.625,7.875,9.625C7.39176,9.625,7,10.01674,7,10.5C7,10.5,7,18.375,7,18.375C7,18.375,4.375,18.375,4.375,18.375C4.14293,18.375,3.92038,18.2828,3.75628,18.1187C3.59219,17.9547,3.5,17.732,3.5,17.5C3.5,17.5,3.5,8.30295,3.5,8.30295C3.5,8.30295,10.5,2.8585000000000003,10.5,2.8585000000000003C10.5,2.8585000000000003,17.5,8.30295,17.5,8.30295C17.5,8.30295,17.5,17.5,17.5,17.5C17.5,17.732,17.4078,17.9547,17.2437,18.1187C17.0796,18.2828,16.857,18.375,16.625,18.375C16.625,18.375,14,18.375,14,18.375C14,18.375,14,18.375,14,18.375Z" fill-rule="evenodd" fill="#373737" fill-opacity="1"/></g></g></svg></a><a href="/zh-CN/blogs.html" class="navi_link button" aria-label="博客"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M520-600v-240h320v240H520ZM120-440v-400h320v400H120Zm400 320v-400h320v400H520Zm-400 0v-240h320v240H120Zm80-400h160v-240H200v240Zm400 320h160v-240H600v240Zm0-480h160v-80H600v80ZM200-200h160v-80H200v80Zm160-320Zm240-160Zm0 240ZM360-280Z"/></svg></a><a href="/zh-CN/portfolio.html" class="navi_link button" aria-label="项目"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M619-108q-11 11-25.5 17T563-85q-16 0-31-6t-26-17l-56-56q-11-11-16.5-24.5T427-216q-1-14 3.5-28t13.5-26l6-8-326-466 156-156 509 509q11 11 17 25.5t6 30.5q0 16-6 31t-17 26L619-108ZM507-335l113-112-340-340-52 52 279 400Zm56 170 169-169-56-57-170 170 57 56Zm-56-170 113-112-113 112Z"/></svg></a><a href="/zh-CN/about.html" class="navi_link button" aria-label="关于"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M194-80v-395h80v315h280v-193l105-105q29-29 45-65t16-77q0-40-16.5-76T659-741l-25-26-127 127H347l-43 43-57-56 67-67h160l160-160 82 82q40 40 62 90.5T800-600q0 57-22 107.5T716-402l-82 82v240H194Zm197-187L183-475q-11-11-17-26t-6-31q0-16 6-30.5t17-25.5l84-85 124 123q28 28 43.5 64.5T450-409q0 40-15 76.5T391-267Z"/></svg></a>
+          <div class="sidebar-tools" role="group" aria-label="社交链接与语言"><button type="button" class="sidebar-tool language-trigger" aria-controls="site-language-menu-header" aria-expanded="false" aria-label="选择语言" title="选择语言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10M14 18h6"/></svg></button>
+            <div class="language-menu" id="site-language-menu-header" aria-label="选择语言">
+              <p class="language-caption"><span lang="zh-CN">选择语言</span></p>
+<a href="/en-US/pages/blogs/oklab_oklch.html" class="language-choice" data-locale="en-US"><span lang="en-US">English</span><span class="language-code">en-US</span><span class="language-check" aria-hidden="true"></span></a><a href="/zh-CN/pages/blogs/oklab_oklch.html" class="language-choice" data-locale="zh-CN" aria-current="true"><span lang="zh-CN">简体中文</span><span class="language-code">zh-CN</span><span class="language-check" aria-hidden="true">✓</span></a></div>
+          </div>
+        </div>
+        <div class="page_description">
+          <h1 class="title" lang="zh-CN">符合感知的色彩模型：从 RGB 到 OKLab &amp; OKLCH</h1>
+          <hr>
+          <div class="sub_info">
+            <p class="date">2026-12-11</p>
+          </div>
+        </div>
+        <div class="page_content" lang="zh-CN">
+          <p>如果你用过 Godot，那你一定见过下面这样的取色器。</p>
+          <div class="image_wrapper"><img src="/images/content/blogs/graphics/oklab_oklch/images/Pasted image 20261210143545.jpg" alt="Godot 中的取色器"></div>
+          <p>图里是 Godot 的 <a href="https://docs.godotengine.org/en/stable/classes/class_colorpicker.html#enum-colorpicker-pickershape" class="link" data-link-icon="link">OKHSL 圆形取色器</a>。OKHSL 和 OKLCH 都基于 OKLab，但明度和饱和度的刻度不同。下面的色轮用 OKHSL 和 sRGB 对比。</p>
+<iframe class="article-component" title="RGB 与 OKHSL 取色器 · 色轮版" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal;--component-width:960px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;RGB 与 OKHSL 取色器 · 色轮版&lt;/title&gt;
+&lt;meta name=&quot;koiro-width&quot; content=&quot;960&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root&quot; id=&quot;picker&quot; aria-label=&quot;RGB 与 OKHSL 色轮&quot;&gt;
+  &lt;p class=&quot;kc-error&quot; role=&quot;alert&quot; hidden&gt;未能加载取色器脚本 oklab-shared.js。&lt;/p&gt;
+  &lt;noscript&gt;启用 JavaScript 后可使用取色器。&lt;/noscript&gt;
+&lt;/main&gt;
+&lt;script src=&quot;/images/content/blogs/graphics/oklab_oklch/oklab-shared.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const picker = document.getElementById('picker');
+  if (window.Oklab) Oklab.mountPicker(picker, { layout: 'wheel', space: 'okhsl', initialColor: '#FFE8C2' });
+  else picker.querySelector('[role=&quot;alert&quot;]').hidden = false;
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>可以看到 OKHSL 的色相变化更均匀。同时，在同一明度值下，颜色的感知明度更一致。不过其也有一些特性，例如在高明度的时候，你会发现黄色和绿色的饱和度更高。这是因为人眼本身就对中长波段的光更敏感，因此在同等饱和度下，覆盖中长波段的颜色明度会更高。</p>
+<iframe class="article-component" title="RGB 与 OKHSL 取色器 · 方形色板版" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal;--component-width:960px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;RGB 与 OKHSL 取色器 · 方形色板版&lt;/title&gt;
+&lt;meta name=&quot;koiro-width&quot; content=&quot;960&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root&quot; id=&quot;picker&quot; aria-label=&quot;RGB 与 OKHSL 方形色板&quot;&gt;
+  &lt;p class=&quot;kc-error&quot; role=&quot;alert&quot; hidden&gt;未能加载取色器脚本 oklab-shared.js。&lt;/p&gt;
+  &lt;noscript&gt;启用 JavaScript 后可使用取色器。&lt;/noscript&gt;
+&lt;/main&gt;
+&lt;script src=&quot;/images/content/blogs/graphics/oklab_oklch/oklab-shared.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const picker = document.getElementById('picker');
+  if (window.Oklab) Oklab.mountPicker(picker, { layout: 'square', space: 'okhsl' });
+  else picker.querySelector('[role=&quot;alert&quot;]').hidden = false;
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>在方形取色器中，你能明显感觉到 sRGB 取色器高饱和度集中在了垂直中央、水平右端的区域，同时底部色相条不同角度的颜色对比更加强烈，面积也不均匀，例如黄色和品红色还有青色面积很小，绿色和蓝色面积更大。OKHSL 则更均匀，感知亮度也更一致。</p>
+          <p>我对 OK 这个色彩空间产生了好奇。它是怎么得来的？</p>
+          <p>先来澄清一下基本概念，常见的 OK 色彩空间有 OKLab、OKLCH 和 OKHSL，前者在笛卡尔坐标系，后两者在柱坐标系。</p>
+          <ul>
+            <li>
+              <p>Lab 指明度、红绿分量 a、蓝黄分量 b，这种分类方式很早就存在，例如 CIELAB 模型</p>
+            </li>
+            <li>
+              <p>LCH 分别指明度、色度、色相，该空间可由 Lab 变换到柱坐标系得来</p>
+            </li>
+            <li>
+              <p>HSL 分别对应色相、饱和度、明度，该空间可由 LCH 重定标 L 和 C 项得来</p>
+            </li>
+          </ul>
+          <blockquote>
+            <p>OK 就是 Okay，其作者 Björn Ottosson 在采访中解释过 OKLab 这个命名：「一种类似 Lab，但足够好用的色彩空间」。</p>
+          </blockquote>
+          <p>人眼中有三种视锥细胞，分别对长、中、短波敏感。下文中，L、M、S 分别是 long、medium、short 的缩写，指三类视锥细胞对长波、中波和短波的相对敏感程度。</p>
+<iframe class="article-component" title="人眼视锥响应" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;人眼视锥响应&lt;/title&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;figure class=&quot;kc-root&quot; style=&quot;max-width: 460px; margin: 0 auto&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 420 180&quot; role=&quot;img&quot; aria-labelledby=&quot;cone-title cone-desc&quot; style=&quot;display: block; width: 100%; height: auto&quot;&gt;
+    &lt;title id=&quot;cone-title&quot;&gt;S、M、L 视锥细胞的归一化响应&lt;/title&gt;
+    &lt;desc id=&quot;cone-desc&quot;&gt;按 5 nm 采样，S、M、L 三条曲线的最高点分别位于 445、545、570 nm。M 和 L 的敏感波段大幅重叠。&lt;/desc&gt;
+    &lt;path d=&quot;M48 42H388 M48 72H388 M48 102H388&quot; fill=&quot;none&quot; stroke=&quot;var(--kc-control-line)&quot; stroke-dasharray=&quot;4 4&quot; /&gt;
+    &lt;path d=&quot;M48 24V132H388&quot; fill=&quot;none&quot; stroke=&quot;var(--kc-muted)&quot; /&gt;
+    &lt;!-- Each point is (5 nm steps from 400 nm, sensitivity × 1000). S is undefined beyond 615 nm. --&gt;
+    &lt;g transform=&quot;translate(48 132) scale(5.6666667 -0.1)&quot; fill=&quot;none&quot; stroke-width=&quot;2.5&quot; stroke-linejoin=&quot;round&quot;&gt;
+      &lt;polyline stroke=&quot;#6395ff&quot; vector-effect=&quot;non-scaling-stroke&quot; points=&quot;0,57 1,122 2,233 3,381 4,544 5,674 6,803 7,904 8,991 9,992 10,955 11,860 12,787 13,738 14,646 15,516 16,390 17,290 18,212 19,161 20,123 21,89 22,61 23,43 24,29 25,19 26,13 27,8 28,5 29,3 30,2 31,1 32,1 33,0 34,0 35,0 36,0 37,0 38,0 39,0 40,0 41,0 42,0 43,0&quot; /&gt;
+      &lt;polyline stroke=&quot;#45cb83&quot; vector-effect=&quot;non-scaling-stroke&quot; points=&quot;0,2 1,5 2,9 3,15 4,22 5,30 6,39 7,52 8,65 9,76 10,87 11,98 12,116 13,145 14,176 15,205 16,236 17,268 18,304 19,357 20,428 21,516 22,616 23,719 24,817 25,886 26,936 27,969 28,995 29,997 30,977 31,957 32,918 33,873 34,814 35,740 36,653 37,573 38,493 39,411 40,334 41,265 42,205 43,156 44,117 45,86 46,62 47,44 48,31 49,22 50,15 51,11 52,7 53,5 54,3 55,2 56,2 57,1 58,1 59,1 60,0&quot; /&gt;
+      &lt;polyline stroke=&quot;#f27676&quot; vector-effect=&quot;non-scaling-stroke&quot; points=&quot;0,2 1,5 2,9 3,13 4,18 5,23 6,28 7,34 8,40 9,45 10,50 11,55 12,65 13,81 14,99 15,119 16,140 17,164 18,192 19,233 20,289 21,360 22,444 23,536 24,629 25,705 26,771 27,826 28,881 29,919 30,940 31,966 32,981 33,994 34,1000 35,992 36,969 37,956 38,928 39,886 40,834 41,775 42,706 43,631 44,554 45,480 46,401 47,328 48,266 49,213 50,165 51,125 52,93 53,69 54,50 55,36 56,25 57,18 58,12 59,8 60,6&quot; /&gt;
+    &lt;/g&gt;
+    &lt;g text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot;&gt;
+      &lt;text x=&quot;99&quot; y=&quot;23&quot; fill=&quot;#6395ff&quot;&gt;S&lt;/text&gt;&lt;text x=&quot;212&quot; y=&quot;23&quot; fill=&quot;#45cb83&quot;&gt;M&lt;/text&gt;&lt;text x=&quot;241&quot; y=&quot;23&quot; fill=&quot;#f27676&quot;&gt;L&lt;/text&gt;
+    &lt;/g&gt;
+    &lt;g fill=&quot;var(--kc-muted)&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot;&gt;
+      &lt;text x=&quot;48&quot; y=&quot;151&quot;&gt;400&lt;/text&gt;&lt;text x=&quot;161&quot; y=&quot;151&quot;&gt;500&lt;/text&gt;&lt;text x=&quot;275&quot; y=&quot;151&quot;&gt;600&lt;/text&gt;&lt;text x=&quot;388&quot; y=&quot;151&quot;&gt;700&lt;/text&gt;
+      &lt;text x=&quot;218&quot; y=&quot;174&quot;&gt;波长（nm）&lt;/text&gt;
+      &lt;text transform=&quot;translate(20 80) rotate(-90)&quot;&gt;归一化响应&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;figcaption class=&quot;kc-caption&quot; style=&quot;justify-content: center&quot;&gt;CIE 2006 · 2° 视场 · 每 5 nm 一个采样点&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p> 图：<a href="https://cie.co.at/datatable/cie-2006-lms-cone-fundamentals-2-field-size-terms-energy" class="link" data-link-icon="link">CIE 2006 的 2° 视场视锥响应数据（按能量计）</a></p>
+          <p>如果入射光光谱的功率为 \(P(\lambda)\)，我们对其积分在可见光波段，在波长 <span class="inline_math">\lambda</span> 上进行积分就可以的到三个响应值。
+\[  \begin{aligned} l&amp;=\int P(\lambda)\bar l(\lambda)\,d\lambda\\ m&amp;=\int P(\lambda)\bar m(\lambda)\,d\lambda\\ s&amp;=\int P(\lambda)\bar s(\lambda)\,d\lambda \end{aligned} \]
+我们的显示器也可以控制三种波长 R G B 的光的强弱，它们就是根据人眼色视锥细胞选择的。理想情况下，可以把其想象成冲击函数。</p>
+<iframe class="article-component" title="理想显示器的 RGB 光谱" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;理想显示器的 RGB 光谱&lt;/title&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;figure class=&quot;kc-root&quot; style=&quot;max-width: 460px; margin: 0 auto&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 420 180&quot; role=&quot;img&quot; aria-labelledby=&quot;impulse-title impulse-desc&quot; style=&quot;display: block; width: 100%; height: auto&quot;&gt;
+    &lt;title id=&quot;impulse-title&quot;&gt;理想化的 RGB 光谱：三根冲击&lt;/title&gt;
+    &lt;desc id=&quot;impulse-desc&quot;&gt;每个原色只发出单一波长的光，蓝、绿、红依次位于短波到长波。位置和强度为示意。&lt;/desc&gt;
+    &lt;path d=&quot;M48 24V132H388&quot; fill=&quot;none&quot; stroke=&quot;var(--kc-muted)&quot; /&gt;
+    &lt;g fill=&quot;none&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
+      &lt;path stroke=&quot;#6395ff&quot; d=&quot;M116 132V61 M109 71L116 61L123 71&quot; /&gt;
+      &lt;path stroke=&quot;#45cb83&quot; d=&quot;M195 132V35 M188 45L195 35L202 45&quot; /&gt;
+      &lt;path stroke=&quot;#f27676&quot; d=&quot;M309 132V49 M302 59L309 49L316 59&quot; /&gt;
+    &lt;/g&gt;
+    &lt;g text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot;&gt;
+      &lt;text x=&quot;116&quot; y=&quot;52&quot; fill=&quot;#6395ff&quot;&gt;B&lt;/text&gt;&lt;text x=&quot;195&quot; y=&quot;26&quot; fill=&quot;#45cb83&quot;&gt;G&lt;/text&gt;&lt;text x=&quot;309&quot; y=&quot;40&quot; fill=&quot;#f27676&quot;&gt;R&lt;/text&gt;
+    &lt;/g&gt;
+    &lt;g fill=&quot;var(--kc-muted)&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot;&gt;
+      &lt;text x=&quot;48&quot; y=&quot;151&quot;&gt;400&lt;/text&gt;&lt;text x=&quot;161&quot; y=&quot;151&quot;&gt;500&lt;/text&gt;&lt;text x=&quot;275&quot; y=&quot;151&quot;&gt;600&lt;/text&gt;&lt;text x=&quot;388&quot; y=&quot;151&quot;&gt;700&lt;/text&gt;
+      &lt;text x=&quot;218&quot; y=&quot;174&quot;&gt;波长（nm）&lt;/text&gt;
+      &lt;text transform=&quot;translate(20 80) rotate(-90)&quot;&gt;光谱功率&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+&lt;/figure&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>实际显示器并不理想，它们是三个光谱带。</p>
+<iframe class="article-component" title="显示器的 RGB 光谱带" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;显示器的 RGB 光谱带&lt;/title&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;figure class=&quot;kc-root&quot; style=&quot;max-width: 460px; margin: 0 auto&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 420 180&quot; role=&quot;img&quot; aria-labelledby=&quot;bands-title bands-desc&quot; style=&quot;display: block; width: 100%; height: auto&quot;&gt;
+    &lt;title id=&quot;bands-title&quot;&gt;RGB 三个原色各占一段波长&lt;/title&gt;
+    &lt;desc id=&quot;bands-desc&quot;&gt;蓝、绿、红各有一条带宽不为零的曲线。峰值和带宽为示意，非特定显示器的实测数据。&lt;/desc&gt;
+    &lt;path d=&quot;M48 24V132H388&quot; fill=&quot;none&quot; stroke=&quot;var(--kc-muted)&quot; /&gt;
+    &lt;g stroke-width=&quot;3&quot; stroke-linejoin=&quot;round&quot; fill-opacity=&quot;.13&quot;&gt;
+      &lt;path fill=&quot;#6395ff&quot; stroke=&quot;#6395ff&quot; d=&quot;M68 132C94 132 97 66 116 66C135 66 138 132 164 132Z&quot; /&gt;
+      &lt;path fill=&quot;#45cb83&quot; stroke=&quot;#45cb83&quot; d=&quot;M127 132C160 132 171 36 195 36C219 36 230 132 263 132Z&quot; /&gt;
+      &lt;path fill=&quot;#f27676&quot; stroke=&quot;#f27676&quot; d=&quot;M254 132C284 132 288 58 309 58C330 58 334 132 364 132Z&quot; /&gt;
+    &lt;/g&gt;
+    &lt;g text-anchor=&quot;middle&quot; font-size=&quot;16&quot; font-weight=&quot;600&quot;&gt;
+      &lt;text x=&quot;116&quot; y=&quot;57&quot; fill=&quot;#6395ff&quot;&gt;B&lt;/text&gt;&lt;text x=&quot;195&quot; y=&quot;27&quot; fill=&quot;#45cb83&quot;&gt;G&lt;/text&gt;&lt;text x=&quot;309&quot; y=&quot;49&quot; fill=&quot;#f27676&quot;&gt;R&lt;/text&gt;
+    &lt;/g&gt;
+    &lt;g fill=&quot;var(--kc-muted)&quot; text-anchor=&quot;middle&quot; font-size=&quot;15&quot;&gt;
+      &lt;text x=&quot;48&quot; y=&quot;151&quot;&gt;400&lt;/text&gt;&lt;text x=&quot;161&quot; y=&quot;151&quot;&gt;500&lt;/text&gt;&lt;text x=&quot;275&quot; y=&quot;151&quot;&gt;600&lt;/text&gt;&lt;text x=&quot;388&quot; y=&quot;151&quot;&gt;700&lt;/text&gt;
+      &lt;text x=&quot;218&quot; y=&quot;174&quot;&gt;波长（nm）&lt;/text&gt;
+      &lt;text transform=&quot;translate(20 80) rotate(-90)&quot;&gt;光谱功率&lt;/text&gt;
+    &lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;figcaption class=&quot;kc-caption&quot; style=&quot;justify-content: center&quot;&gt;波峰和带宽均为示意&lt;/figcaption&gt;
+&lt;/figure&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>我们还不知道三个光谱带函数是什么，暂且将其写作：<span class="inline_math">P_R(\lambda), P_G(\lambda), P_B(\lambda)</span> 。我们知道的是，它们是与设备有关的，同时，是亮度无关的（几乎是！）。我们将亮度写作乘以一个系数 r / g / b，最终公式为：
+\[ P(\lambda)=rP_R(\lambda)+gP_G(\lambda)+bP_B(\lambda) \]
+由于 <span class="inline_math">P_R(\lambda), P_G(\lambda), P_B(\lambda)</span> 几乎是亮度独立的，因此对于同一个设备（的同一个配置），三个函数的积分结果是常数，我们用 <span class="inline_math">k</span> 来表示。将常数代入前面的积分结果（例如对 <span class="inline_math">l</span> 细胞）：
+\[ l=k_{lR}r+k_{lG}g+k_{lB}b \]
+这是个线性变换，我想你们知道接下来要发生什么了。对三种视锥细胞分别执行，就可以写成矩阵的形式：
+\[ \begin{bmatrix}l\\m\\s\end{bmatrix} = \begin{bmatrix} k_{lR}&amp;k_{lG}&amp;k_{lB}\\ k_{mR}&amp;k_{mG}&amp;k_{mB}\\ k_{sR}&amp;k_{sG}&amp;k_{sB} \end{bmatrix} \begin{bmatrix}r\\g\\b\end{bmatrix} \]
+我们称中间的变换矩阵为 <span class="inline_math">M_{rgb \to lms}</span> ：
+\[ \begin{bmatrix}l\\m\\s\end{bmatrix} = M_{rgb \to lms}\begin{bmatrix}r\\g\\b\end{bmatrix} \]
+至此我们得到了线性的视锥感知响应控制值 <span class="inline_math">LMS</span>。不过人眼对亮度的感知不是线性的，而是近似指数或对数。不过，OKLab 并没有直接使用上述视锥响应，而是借用了这个数学结构，通过数值优化得到一个近似视锥响应的空间。下文中的 <span class="inline_math">LMS</span> 均指这个近似空间。</p>
+          <p>由于人眼对亮度的感知并不是线性的，OKLab 的作者对这三个分量分别做了幂函数变换：
+<span class="equation">\begin{bmatrix} l'\\m'\\s' \end{bmatrix} =\begin{bmatrix} \sqrt[3] l\\\sqrt[3] m\\\sqrt[3]s \end{bmatrix}</span>
+这里的指数为 <span class="inline_math">\frac{1}{3}</span> 是一个拟合出来的结果，下文会具体介绍。</p>
+          <blockquote>
+            <p>准确来说，作者将指数作为参数，参与优化。得到了 0.323 的数字，后将其固定为 1/3，作为约束，继续优化矩阵参数</p>
+          </blockquote>
+          <p>至此，我们已经得到了一个符合人眼感知的色彩空间了。不过，目前为止，我们还没有一个符合人类操作直觉的控制项。现在的 <span class="inline_math">lms</span> 的操作体验和 RGB 类似，中性灰在色彩空间的正对角线上。见下图，也就是三个轴值相等时为中性灰。</p>
+          <blockquote>
+            <p>之所以中性灰在仍然对角线上，是因为 <span class="inline_math">M_{rgb \to lms}</span> 矩阵的每一行元素非负且和约等于 1。这个性质也使得 l/m/s 的范围保持在 0~1 之间。</p>
+          </blockquote>
+<iframe class="article-component" title="l′m′s′ 空间的中性灰" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;l′m′s′ 空间的中性灰&lt;/title&gt;
+&lt;style&gt;
+  .lms-cube { max-width: 420px; margin: 0 auto; padding: 4px; }
+  .lms-cube svg { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; user-select: none; }
+  .lms-cube svg[data-dragging] { cursor: grabbing; }
+  .lms-cube .edge { stroke: var(--kc-muted); stroke-opacity: .65; }
+  .lms-cube .edge[data-back] { stroke-opacity: .38; stroke-dasharray: 4 4; }
+  .lms-cube .axis { stroke: var(--kc-ink); stroke-width: 1.6; }
+  .lms-cube .diagonal { stroke: var(--kc-accent); stroke-width: 2; }
+  .lms-cube .dots { stroke: var(--kc-muted); stroke-width: 1.1; }
+  .lms-cube .axis-labels {
+    fill: var(--kc-ink); stroke: var(--kc-canvas); stroke-width: 3; paint-order: stroke;
+    text-anchor: middle; dominant-baseline: central; font: 16px var(--kc-mono);
+  }
+  .lms-cube figcaption { margin-top: 4px; text-align: center; font-size: 13px; }
+&lt;/style&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;figure class=&quot;kc-root lms-cube&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 340 252&quot; role=&quot;img&quot; tabindex=&quot;0&quot; aria-labelledby=&quot;neutral-title&quot; aria-describedby=&quot;neutral-desc cube-help&quot; hidden&gt;
+    &lt;title id=&quot;neutral-title&quot;&gt;l′m′s′ 空间里从黑到白的对角线&lt;/title&gt;
+    &lt;desc id=&quot;neutral-desc&quot;&gt;三个轴的范围均为 0 到 1。黑位于原点，白位于三个分量都等于 1 的位置。中性灰沿立方体的体对角线分布。&lt;/desc&gt;
+    &lt;g class=&quot;edges&quot;&gt;&lt;/g&gt;
+    &lt;g class=&quot;axes&quot;&gt;&lt;/g&gt;
+    &lt;line class=&quot;diagonal&quot; /&gt;
+    &lt;g class=&quot;dots&quot;&gt;&lt;/g&gt;
+    &lt;g class=&quot;axis-labels&quot;&gt;&lt;text&gt;l′&lt;/text&gt;&lt;text&gt;m′&lt;/text&gt;&lt;text&gt;s′&lt;/text&gt;&lt;/g&gt;
+  &lt;/svg&gt;
+  &lt;figcaption id=&quot;cube-help&quot; hidden&gt;拖动图形或用方向键旋转&lt;/figcaption&gt;
+  &lt;noscript&gt;&lt;p&gt;启用 JavaScript 后可查看并旋转立方体。&lt;/p&gt;&lt;/noscript&gt;
+&lt;/figure&gt;
+&lt;script&gt;
+(() =&gt; {
+  const cube = document.querySelector('.lms-cube');
+  const svg = cube.querySelector('svg');
+  const edges = svg.querySelector('.edges'), axes = svg.querySelector('.axes');
+  const dots = svg.querySelector('.dots');
+  const labels = [...svg.querySelectorAll('.axis-labels text')];
+  const diagonal = svg.querySelector('.diagonal');
+  let yaw = .63, pitch = .36;
+  let drag;
+
+  function set(node, attributes) {
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  }
+  function element(parent, tag, attributes) {
+    const node = document.createElementNS(svg.namespaceURI, tag);
+    set(node, attributes);
+    parent.append(node);
+    return node;
+  }
+  function line(node, [x1, y1], [x2, y2]) {
+    set(node, { x1, y1, x2, y2 });
+  }
+
+  const vertices = Array.from({ length: 8 }, (_, i) =&gt; [i &amp; 1, (i &gt;&gt; 1) &amp; 1, (i &gt;&gt; 2) &amp; 1]);
+  const segments = vertices.flatMap((from, i) =&gt; from.flatMap((v, axis) =&gt; {
+    if (v) return [];
+    const node = i ? element(edges, 'line', { class: 'edge' }) : element(axes, 'line', { class: 'axis' });
+    return { node, i, axis, end: i | (1 &lt;&lt; axis) };
+  }));
+  const grays = Array.from({ length: 11 }, (_, i) =&gt; {
+    const t = i / 10, linear = t ** 3;
+    const intensity = Math.round(255 * (linear &lt;= .0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - .055));
+    const node = element(dots, 'circle', { r: i === 0 || i === 10 ? 5 : 3.6, fill: `rgb(${intensity} ${intensity} ${intensity})` });
+    return { t, node };
+  });
+
+  function render() {
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+    // Orthographic projection of the unit cube, rotated around its center.
+    const towardsCamera = [-sinY * cosP, -cosY * cosP, sinP];
+    function project([l, m, s]) {
+      const x = l - .5, y = m - .5, z = s - .5;
+      return [170 + 126 * (x * cosY - y * sinY), 126 - 126 * (z * cosP + (x * sinY + y * cosY) * sinP)];
+    }
+    const points = vertices.map(project);
+    for (const { node, i, axis, end } of segments) {
+      line(node, points[i], points[end]);
+      // An edge is behind the cube if neither adjacent face faces the camera.
+      node.toggleAttribute('data-back', vertices[i].every((v, j) =&gt; j === axis || (2 * v - 1) * towardsCamera[j] &lt;= 0));
+    }
+    labels.forEach((label, axis) =&gt; {
+      const [x, y] = points[1 &lt;&lt; axis];
+      const distance = Math.hypot(x - 170, y - 126) || 1;
+      set(label, { x: x + 14 * (x - 170) / distance, y: y + 14 * (y - 126) / distance });
+    });
+    line(diagonal, points[0], points[7]);
+    for (const { t, node } of grays) {
+      const [cx, cy] = project([t, t, t]);
+      set(node, { cx, cy });
+    }
+    const darkEndIsCloser = towardsCamera.reduce((sum, v) =&gt; sum + v, 0) &lt; 0;
+    dots.append(...(darkEndIsCloser ? grays.slice().reverse() : grays).map(({ node }) =&gt; node));
+  }
+
+  function rotate(dx, dy) {
+    yaw = (yaw + dx) % (2 * Math.PI);
+    pitch = Math.max(-1.4, Math.min(1.4, pitch + dy));
+    render();
+  }
+  svg.addEventListener('pointerdown', event =&gt; {
+    if (event.button !== 0 || drag) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    svg.setPointerCapture(event.pointerId);
+    svg.toggleAttribute('data-dragging', true);
+  });
+  svg.addEventListener('pointermove', event =&gt; {
+    if (drag?.id !== event.pointerId) return;
+    rotate((event.clientX - drag.x) * .012, (event.clientY - drag.y) * .012);
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+  });
+  svg.addEventListener('lostpointercapture', event =&gt; {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    svg.removeAttribute('data-dragging');
+  });
+  svg.addEventListener('keydown', event =&gt; {
+    const direction = { ArrowLeft: [-.13, 0], ArrowRight: [.13, 0], ArrowUp: [0, -.13], ArrowDown: [0, .13] }[event.key];
+    if (!Array.isArray(direction)) return;
+    event.preventDefault();
+    rotate(...direction);
+  });
+  render();
+  svg.removeAttribute('hidden');
+  cube.querySelector('figcaption').hidden = false;
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe><iframe class="article-component" title="l′m′s′ 取色器" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;l′m′s′ 取色器&lt;/title&gt;
+&lt;style&gt;
+  .axis-picker { --picker-padding: 12px; max-width: 460px; margin: 0 auto; }
+  .axis-picker .swatch { display: flex; align-items: flex-end; gap: 8px; min-height: 92px; padding: var(--picker-padding); background: #ed6354; border-radius: 5px 5px 0 0; }
+  .axis-picker .gamut-note { margin-left: auto; padding: 0 4px; border-radius: 3px; background: #171717; color: #fff; font-size: 11px; text-align: right; }
+  .axis-picker .hex { flex: none; padding: 2px 8px; border-radius: 4px; background: #171717; color: #fff; font: 13px/1.65 var(--kc-mono); }
+  .axis-picker .kc-controls { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 2px 8px; padding: var(--picker-padding); }
+  .axis-picker .kc-field { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+  .axis-picker .kc-field &gt; label { margin: 0; line-height: 1.35; }
+  .axis-picker .kc-field &gt; output { min-width: 6ch; line-height: 1.4; text-align: right; }
+  .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { height: 18px; }
+  @media (pointer: coarse) { .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { min-height: 20px; } }
+  .axis-picker .kc-switch { grid-column: 1 / -1; }
+&lt;/style&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root kc-panel axis-picker&quot;&gt;
+  &lt;div class=&quot;swatch&quot;&gt;&lt;output class=&quot;hex&quot; for=&quot;l m s&quot; aria-live=&quot;off&quot;&gt;#ED6354&lt;/output&gt;&lt;small class=&quot;gamut-note&quot; hidden&gt;超出 sRGB，预览已裁剪&lt;/small&gt;&lt;/div&gt;
+  &lt;div class=&quot;kc-controls&quot;&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;l&quot;&gt;l′ 长波响应&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;l&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.75&quot;&gt;
+      &lt;output for=&quot;l&quot; aria-live=&quot;off&quot;&gt;0.750&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;m&quot;&gt;m′ 中波响应&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;m&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.65&quot;&gt;
+      &lt;output for=&quot;m&quot; aria-live=&quot;off&quot;&gt;0.650&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;s&quot;&gt;s′ 短波响应&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;s&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.55&quot;&gt;
+      &lt;output for=&quot;s&quot; aria-live=&quot;off&quot;&gt;0.550&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;label class=&quot;kc-switch&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;neutral&quot;&gt;联动三个分量，只选中性灰&lt;/label&gt;
+  &lt;/div&gt;
+  &lt;noscript&gt;&lt;p class=&quot;kc-error&quot;&gt;启用 JavaScript 后可使用取色器。&lt;/p&gt;&lt;/noscript&gt;
+&lt;/main&gt;
+&lt;script&gt;
+(() =&gt; {
+  const sliders = [...document.querySelectorAll('.kc-range')];
+  const neutral = document.querySelector('#neutral');
+  function render() {
+    const [l, m, s] = sliders.map(input =&gt; {
+      document.querySelector(`output[for=&quot;${input.id}&quot;]`).value = input.valueAsNumber.toFixed(3);
+      return input.valueAsNumber ** 3;
+    });
+    const rgb = [4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+      -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+      -0.0041960863*l - 0.7034186147*m + 1.7076147010*s];
+    document.querySelector('.gamut-note').hidden = rgb.every(v =&gt; v &gt;= -1e-6 &amp;&amp; v &lt;= 1 + 1e-6);
+    const hex = '#' + rgb.map(v =&gt; {
+      v = Math.max(0, Math.min(1, v));
+      const encoded = v &lt;= 0.0031308 ? 12.92*v : 1.055*v**(1/2.4) - 0.055;
+      return Math.round(255 * encoded).toString(16).padStart(2, '0');
+    }).join('').toUpperCase();
+    document.querySelector('.swatch').style.backgroundColor = hex;
+    document.querySelector('.hex').value = hex;
+  }
+  function update(source) {
+    if (neutral.checked) {
+      const changed = sliders.filter(input =&gt; input.value !== source.value);
+      for (const input of changed) input.value = source.value;
+      for (const input of changed) input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    render();
+  }
+  for (const input of sliders) input.addEventListener('input', () =&gt; update(input));
+  neutral.addEventListener('change', () =&gt; update(sliders[0]));
+  render();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>在美术工作中，我们更常用 HSV 这样的柱坐标系模型，或者 Lab 这样的固定中性灰为一个轴的坐标系模型。所以在 LMS' 色彩空间（我们姑且简称为 OK 色彩空间）我们也可以变换到 Lab 模型和柱坐标系模型。</p>
+          <p>将 <span class="inline_math">LMS'</span> 再做一次线性变换，就可以变换到 <span class="inline_math">OKLab</span> 空间。
+<span class="equation">\mathbf{OKLab}= M_2 \mathbf{LMS'}</span>
+这个矩阵后面会介绍。如文章开始所说 Lab 模型中，L 为感知明度、a 为红绿对立分量、b 为黄蓝对立分量。</p>
+<iframe class="article-component" title="OKLab 取色器" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;OKLab 取色器&lt;/title&gt;
+&lt;style&gt;
+  .axis-picker { --picker-padding: 12px; max-width: 460px; margin: 0 auto; }
+  .axis-picker .swatch { display: flex; align-items: flex-end; gap: 8px; min-height: 92px; padding: var(--picker-padding); background: #808080; border-radius: 5px 5px 0 0; }
+  .axis-picker .gamut-note { margin-left: auto; padding: 0 4px; border-radius: 3px; background: #171717; color: #fff; font-size: 11px; text-align: right; }
+  .axis-picker .hex { flex: none; padding: 2px 8px; border-radius: 4px; background: #171717; color: #fff; font: 13px/1.65 var(--kc-mono); }
+  .axis-picker .kc-controls { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 2px 8px; padding: var(--picker-padding); }
+  .axis-picker .kc-field { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+  .axis-picker .kc-field &gt; label { margin: 0; line-height: 1.35; }
+  .axis-picker .kc-field &gt; output { min-width: 6ch; line-height: 1.4; text-align: right; }
+  .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { height: 18px; }
+  @media (pointer: coarse) { .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { min-height: 20px; } }
+&lt;/style&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root kc-panel axis-picker&quot;&gt;
+  &lt;div class=&quot;swatch&quot;&gt;&lt;output class=&quot;hex&quot; for=&quot;lightness a b&quot; aria-live=&quot;off&quot;&gt;#808080&lt;/output&gt;&lt;small class=&quot;gamut-note&quot; hidden&gt;超出 sRGB，预览已裁剪&lt;/small&gt;&lt;/div&gt;
+  &lt;div class=&quot;kc-controls&quot;&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;lightness&quot;&gt;L 感知明度&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;lightness&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.6&quot;&gt;
+      &lt;output id=&quot;lightness-value&quot; for=&quot;lightness&quot; aria-live=&quot;off&quot;&gt;0.600&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;a&quot;&gt;a 绿（−）↔ 红（+）&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;a&quot; type=&quot;range&quot; min=&quot;-0.4&quot; max=&quot;0.4&quot; step=&quot;0.001&quot; value=&quot;0&quot;&gt;
+      &lt;output id=&quot;a-value&quot; for=&quot;a&quot; aria-live=&quot;off&quot;&gt;0.000&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;b&quot;&gt;b 蓝（−）↔ 黄（+）&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;b&quot; type=&quot;range&quot; min=&quot;-0.4&quot; max=&quot;0.4&quot; step=&quot;0.001&quot; value=&quot;0&quot;&gt;
+      &lt;output id=&quot;b-value&quot; for=&quot;b&quot; aria-live=&quot;off&quot;&gt;0.000&lt;/output&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p class=&quot;kc-error shared-script-error&quot; role=&quot;alert&quot; hidden&gt;未能加载取色器脚本 oklab-shared.js。&lt;/p&gt;
+  &lt;noscript&gt;&lt;p class=&quot;kc-error&quot;&gt;启用 JavaScript 后可使用取色器。&lt;/p&gt;&lt;/noscript&gt;
+&lt;/main&gt;
+&lt;script src=&quot;/images/content/blogs/graphics/oklab_oklch/oklab-shared.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const sliders = [...document.querySelectorAll('.kc-range')];
+  if (typeof window.oklabToSrgb !== 'function') {
+    document.querySelector('.shared-script-error').hidden = false;
+    for (const input of sliders) input.disabled = true;
+    return;
+  }
+  function render() {
+    const [L, a, b] = sliders.map(input =&gt; {
+      document.getElementById(input.id + '-value').value = input.valueAsNumber.toFixed(3);
+      return input.valueAsNumber;
+    });
+    const { hex, inGamut } = window.oklabToSrgb(L, a, b);
+    document.querySelector('.gamut-note').hidden = inGamut;
+    document.querySelector('.swatch').style.backgroundColor = hex;
+    document.querySelector('.hex').value = hex;
+  }
+  for (const input of sliders) input.addEventListener('input', render);
+  render();
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>在这个空间，中性灰被变换到了 L 轴上。当 a 和 b 都为 0 时，颜色为中性灰。</p>
+          <p>如果我们将 OKLab 变换到柱坐标系，就可以得到 <span class="inline_math">LMS'</span> 版的 LCH 模型：OKLCH 模型。其中 LCH 分别对应 L 明度，C 色度，H 色相。将 OKLCH 做重定标得到 OKHSL。定标会重新映射感知明度和色度，色相保持不变：
+<span class="equation">l = toe(L) \\
+s = curve(C; L, H) \\</span></p>
+<iframe class="article-component" title="OKLCH 与 OKHSL 取色器" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal;--component-width:960px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;OKLCH 与 OKHSL 取色器&lt;/title&gt;
+&lt;meta name=&quot;koiro-width&quot; content=&quot;960&quot;&gt;
+&lt;style&gt;
+  .axis-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 3vw, 24px); }
+  .axis-comparison .axis-picker { --picker-padding: clamp(8px, 2vw, 12px); min-width: 0; }
+  .axis-comparison h2 { margin: 0 0 6px; color: var(--kc-ink); font-size: 13px; }
+  .axis-comparison &gt; section { min-width: 0; }
+  .axis-picker .swatch { display: flex; align-items: flex-end; gap: 8px; min-height: 92px; padding: var(--picker-padding); background: #df6446; border-radius: 5px 5px 0 0; }
+  .axis-picker .gamut-note { margin-left: auto; padding: 0 4px; border-radius: 3px; background: #171717; color: #fff; font-size: 11px; text-align: right; }
+  .axis-picker .hex { flex: none; padding: 2px 8px; border-radius: 4px; background: #171717; color: #fff; font: 13px/1.65 var(--kc-mono); }
+  .axis-picker .kc-controls { grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 2px 8px; padding: var(--picker-padding); }
+  .axis-picker .kc-field { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+  .axis-picker .kc-field &gt; label { margin: 0; line-height: 1.35; }
+  .axis-picker .kc-field &gt; output { min-width: 6ch; line-height: 1.4; text-align: right; }
+  .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { height: 18px; }
+  @media (pointer: coarse) { .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { min-height: 20px; } }
+  @media (max-width: 480px) {
+    .axis-comparison .axis-picker .kc-controls { grid-template-columns: minmax(0, 1fr) auto; }
+    .axis-comparison .axis-picker .kc-field &gt; output { grid-column: 2; grid-row: 1; min-width: 0; }
+    .axis-comparison .axis-picker .kc-field &gt; :is(.kc-slider, .kc-range) { grid-column: 1 / -1; }
+  }
+&lt;/style&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root axis-comparison&quot;&gt;
+&lt;section aria-labelledby=&quot;axis-lch-title&quot;&gt;
+&lt;h2 id=&quot;axis-lch-title&quot;&gt;OKLCH&lt;/h2&gt;
+&lt;div class=&quot;kc-panel axis-picker&quot; id=&quot;axis-lch&quot;&gt;
+  &lt;div class=&quot;swatch&quot;&gt;&lt;output class=&quot;hex&quot; for=&quot;lightness chroma hue&quot; aria-live=&quot;off&quot;&gt;#DF6446&lt;/output&gt;&lt;small class=&quot;gamut-note&quot; hidden&gt;超出 sRGB，预览已裁剪&lt;/small&gt;&lt;/div&gt;
+  &lt;div class=&quot;kc-controls&quot;&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;lightness&quot;&gt;L 感知明度&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;lightness&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.65&quot;&gt;
+      &lt;output id=&quot;lightness-value&quot; for=&quot;lightness&quot; aria-live=&quot;off&quot;&gt;0.650&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;chroma&quot;&gt;C 色度&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;chroma&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;0.4&quot; step=&quot;0.001&quot; value=&quot;0.16&quot;&gt;
+      &lt;output id=&quot;chroma-value&quot; for=&quot;chroma&quot; aria-live=&quot;off&quot;&gt;0.160&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;hue&quot;&gt;H 色相（°）&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;hue&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;360&quot; step=&quot;1&quot; value=&quot;35&quot;&gt;
+      &lt;output id=&quot;hue-value&quot; for=&quot;hue&quot; aria-live=&quot;off&quot;&gt;35°&lt;/output&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;section aria-labelledby=&quot;axis-hsl-title&quot;&gt;
+&lt;h2 id=&quot;axis-hsl-title&quot;&gt;OKHSL&lt;/h2&gt;
+&lt;div class=&quot;kc-panel axis-picker&quot; id=&quot;axis-hsl&quot;&gt;
+  &lt;div class=&quot;swatch&quot; style=&quot;background-color: #c78e7f&quot;&gt;&lt;output class=&quot;hex&quot; for=&quot;hsl-lightness hsl-saturation hsl-hue&quot; aria-live=&quot;off&quot;&gt;#C78E7F&lt;/output&gt;&lt;/div&gt;
+  &lt;div class=&quot;kc-controls&quot;&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;hsl-lightness&quot;&gt;L 明度&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;hsl-lightness&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.001&quot; value=&quot;0.65&quot;&gt;
+      &lt;output id=&quot;hsl-lightness-value&quot; for=&quot;hsl-lightness&quot; aria-live=&quot;off&quot;&gt;0.6500&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;hsl-saturation&quot;&gt;S 饱和度&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;hsl-saturation&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;1&quot; step=&quot;0.0025&quot; value=&quot;0.4&quot;&gt;
+      &lt;output id=&quot;hsl-saturation-value&quot; for=&quot;hsl-saturation&quot; aria-live=&quot;off&quot;&gt;0.4000&lt;/output&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;kc-field&quot;&gt;
+      &lt;label for=&quot;hsl-hue&quot;&gt;H 色相（°）&lt;/label&gt;
+      &lt;input class=&quot;kc-range&quot; id=&quot;hsl-hue&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;360&quot; step=&quot;1&quot; value=&quot;35&quot;&gt;
+      &lt;output id=&quot;hsl-hue-value&quot; for=&quot;hsl-hue&quot; aria-live=&quot;off&quot;&gt;35°&lt;/output&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;p class=&quot;kc-root kc-error shared-script-error&quot; role=&quot;alert&quot; hidden&gt;未能加载取色器脚本 oklab-shared.js。&lt;/p&gt;
+&lt;noscript&gt;&lt;p class=&quot;kc-root kc-error&quot;&gt;启用 JavaScript 后可使用取色器。&lt;/p&gt;&lt;/noscript&gt;
+&lt;script src=&quot;/images/content/blogs/graphics/oklab_oklch/oklab-shared.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const lch = document.querySelector('#axis-lch');
+  const hsl = document.querySelector('#axis-hsl');
+  const lchInputs = [...lch.querySelectorAll('.kc-range')];
+  const hslInputs = [...hsl.querySelectorAll('.kc-range')];
+  if (typeof window.Oklab?.okhslToOklch !== 'function') {
+    document.querySelector('.shared-script-error').hidden = false;
+    for (const input of [...lchInputs, ...hslInputs]) input.disabled = true;
+    return;
+  }
+  const read = inputs =&gt; inputs.map(input =&gt; input.valueAsNumber);
+  let syncing = false;
+  function syncPositions(source, target) {
+    target.forEach((input, i) =&gt; {
+      const { min, max, valueAsNumber } = source[i];
+      const fraction = (valueAsNumber - Number(min)) / (Number(max) - Number(min));
+      const old = input.value;
+      input.valueAsNumber = Number(input.min) + fraction * (Number(input.max) - Number(input.min));
+      if (input.value !== old) input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  function render(pane, inputs, precision, hex) {
+    inputs.forEach((input, i) =&gt; {
+      const v = input.valueAsNumber;
+      document.getElementById(input.id + '-value').value = i === 2 ? `${v}°` : v.toFixed(precision);
+    });
+    pane.querySelector('.swatch').style.backgroundColor = hex;
+    pane.querySelector('.hex').value = hex;
+  }
+  function preview(L, C, H) {
+    const hue = (H % 360) * Math.PI / 180;
+    return window.oklabToSrgb(L, C * Math.cos(hue), C * Math.sin(hue));
+  }
+  function sync(fromLch) {
+    if (syncing) return;
+    syncing = true;
+    try {
+      syncPositions(...(fromLch ? [lchInputs, hslInputs] : [hslInputs, lchInputs]));
+      const { hex, inGamut } = preview(...read(lchInputs));
+      const [l, s, h] = read(hslInputs);
+      const okhsl = preview(...Oklab.okhslToOklch(h, s, l));
+      lch.querySelector('.gamut-note').hidden = inGamut;
+      render(lch, lchInputs, 3, hex);
+      render(hsl, hslInputs, 4, okhsl.hex);
+    } finally {
+      syncing = false;
+    }
+  }
+  for (const input of lchInputs) input.addEventListener('input', () =&gt; sync(true));
+  for (const input of hslInputs) input.addEventListener('input', () =&gt; sync(false));
+  sync(true);
+})();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <p>最终，如果只是想在软件中加入 OKLab，那使用最终转换公式即可：
+<span class="equation">\mathbf{OKLab} =M_2\sqrt[3]{M_1\mathbf{RGB}}</span>
+其中：
+\[ M_1= \begin{bmatrix} 0.412221 &amp; 0.536333 &amp; 0.051446\\ 0.211903 &amp; 0.680700 &amp; 0.107397\\ 0.088302 &amp; 0.281719 &amp; 0.629979 \end{bmatrix} \]
+<span class="equation">M_2= \begin{bmatrix} 0.210454 &amp; 0.793618 &amp; -0.004072\\ 1.977998 &amp; -2.428592 &amp; 0.450594\\ 0.025904 &amp; 0.782772 &amp; -0.808676 \end{bmatrix}</span>
+OKLab 转 OKLCH：
+<span class="equation">\begin{aligned} L&amp;=L\\ C&amp;=\sqrt{a^2+b^2}\\ H&amp;=\operatorname{atan2}(b,a) \end{aligned}</span>
+完整的相互转换公式以 HLSL 代码的形式写在了 <a href="#附录" class="link" data-link-icon="link">附录</a> 中。</p>
+          <h1 id="heading1_0" index-text="I">拟合</h1>
+          <p>我想你和我一样好奇这些矩阵中的魔法数字是如何得到的。OKLab 的作者使用了数值优化的方法。如果你和我一样没有什么面对数值优化问题的经验，那一定会对下面的内容新鲜。</p>
+          <blockquote>
+            <p>不过现今神经网络技术盛行，我想软件工作者朋友们应该有在接触机器学习的过程中了解过一些数值优化的知识吧</p>
+          </blockquote>
+          <p>由于 RGB 是一个与设备有关的色彩空间，每个设备的 RGB 显色效果会有差异。我们需要一个与设备无关的色彩空间：XYZ。XYZ 与 RGB 也是一个线性映射关系，这个矩阵是与设备有关的。不过因为它们之间还是线性映射，因此引入 XYZ 并不会破坏我们之前的结论～
+<span class="equation">\begin{bmatrix}x\\y\\z\end{bmatrix} = M_{rgb \to xyz}\begin{bmatrix}r\\g\\b\end{bmatrix}</span>
+也就是说，XYZ 与 LMS 仍然是线性映射关系：
+\[ \begin{bmatrix}l\\m\\s\end{bmatrix} = M_1\begin{bmatrix}x\\y\\z\end{bmatrix} \]
+OKLab 的作者首先定义了色彩模型：
+<span class="equation">f(\mathbf{XYZ}) =M_2(M_1\mathbf{XYZ})^\gamma</span></p>
+          <p>这和我们上文用到的公式类似，不过现在我们并不知道 <span class="inline_math">M_2, M_1, \gamma</span> 的值。</p>
+          <blockquote>
+            <p>注意这里的 <span class="inline_math">M_1</span> 和我们上文用到的 <span class="inline_math">M_1</span> 值并不相同，我们借用相同的写法。
+ 顺带一体，这个变换过程也是一个极小的全连接神经网络（MPL）。其有一个隐藏层，两个线性变换层，和一个非线性激活层。</p>
+          </blockquote>
+          <p>OKLab 用了人眼感知上 L（明度）相同的数据集、C（色度）相同的数据集、H（色相）相同的数据集来拟合：</p>
+<iframe class="article-component" title="OKLab 拟合数据集示意" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;OKLab 拟合数据集示意&lt;/title&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;svg class=&quot;kc-root&quot; viewBox=&quot;0 0 440 304&quot; role=&quot;img&quot; aria-labelledby=&quot;fit-title&quot; aria-describedby=&quot;fit-caption&quot; style=&quot;display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto&quot;&gt;
+  &lt;title id=&quot;fit-title&quot;&gt;分别固定感知明度、色度和色相的三组示意色样&lt;/title&gt;
+  &lt;g fill=&quot;var(--kc-ink)&quot; font-size=&quot;15&quot; font-weight=&quot;600&quot;&gt;
+    &lt;text x=&quot;12&quot; y=&quot;25&quot;&gt;数据集 A：相同感知明度 L&lt;/text&gt;
+    &lt;text x=&quot;12&quot; y=&quot;115&quot;&gt;数据集 B：相同感知色度 C&lt;/text&gt;
+    &lt;text x=&quot;12&quot; y=&quot;205&quot;&gt;数据集 C：相同感知色相 H&lt;/text&gt;
+  &lt;/g&gt;
+  &lt;g transform=&quot;translate(12 36)&quot;&gt;
+    &lt;rect width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.68 0.15 25)&quot; /&gt;
+    &lt;rect x=&quot;106.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.68 0.12 145)&quot; /&gt;
+    &lt;rect x=&quot;213&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.68 0.169 260)&quot; /&gt;
+    &lt;rect x=&quot;319.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.68 0.10 85)&quot; /&gt;
+  &lt;/g&gt;
+  &lt;g transform=&quot;translate(12 126)&quot;&gt;
+    &lt;rect width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.48 0.12 25)&quot; /&gt;
+    &lt;rect x=&quot;106.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.78 0.12 145)&quot; /&gt;
+    &lt;rect x=&quot;213&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.60 0.12 260)&quot; /&gt;
+    &lt;rect x=&quot;319.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.85 0.12 85)&quot; /&gt;
+  &lt;/g&gt;
+  &lt;g transform=&quot;translate(12 216)&quot;&gt;
+    &lt;rect width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.42 0.12 255)&quot; /&gt;
+    &lt;rect x=&quot;106.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.60 0.18 255)&quot; /&gt;
+    &lt;rect x=&quot;213&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.76 0.10 255)&quot; /&gt;
+    &lt;rect x=&quot;319.5&quot; width=&quot;96.5&quot; height=&quot;40&quot; rx=&quot;5&quot; fill=&quot;oklch(0.88 0.04 255)&quot; /&gt;
+  &lt;/g&gt;
+  &lt;text id=&quot;fit-caption&quot; x=&quot;12&quot; y=&quot;276&quot; fill=&quot;var(--kc-muted)&quot; font-size=&quot;12&quot;&gt;以上为训练数据的概念示意，使用 OKLCH 生成，&lt;tspan x=&quot;12&quot; dy=&quot;16&quot;&gt;并非原始实验样本。&lt;/tspan&gt;&lt;/text&gt;
+&lt;/svg&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <blockquote>
+            <p>OKLab 的拟合使用了三组数据集，其中两组由已有的色貌模型 CAM16 计算生成（蒸馏），一组来自真实的人类视觉心理物理实验。CAM16 是 2016 发布的色貌模型，改进自 CIECAM02，色貌模型用于预测人在特定观察环境下对颜色的主观感知。</p>
+          </blockquote>
+          <p>拟合的过程如下。作者没有明确说明使用了什么数值优化方法。我们推测其是一个基于梯度的优化过程（一种十分常见的数值优化方式）。</p>
+          <p>具体来说，我们先给两个矩阵与一个 <span class="inline_math">\gamma</span> 的总计 9 + 9 + 1 = 19 个未知数随机赋值，然后计算与结果的误差（损失）。我们的目标是让误差最小，方法是根据误差调整 19 个未知数的值。</p>
+          <p>根据误差调整未知数的过程使用的方法叫做 <strong>梯度下降法</strong>。这个方法具体来说是这样的。</p>
+          <p>我们先定义一个损失函数 <span class="inline_math">E</span>，这个函数用于评估当前输出结果与预期输出结果的差异。不过，由于我们并不知道 OKLab 的理想输出结果，我们手上只有数据集。所有不能直接计算误差。</p>
+          <p>OKLab 作者用了一个有趣的方法：我们取数据集中任何两个感知明度 L 相同的颜色：A 和 B（XYZ 空间），将其用当前模型转换到 OKLCH（未训练）空间，得到两个输出颜色：C 和 D，然后交换 C 和 D 颜色的明度 L，得到 C' 和 D'。</p>
+          <p>因为 A 和 B 感知明度相同，如果模型正确，C 和 D 的 L 的值应该相等。</p>
+          <p>接着我们将 C' 和 D' 变换回 XYZ 空间，得到 A' 和 B' 颜色。之后就可以定义一个颜色对的损失为：
+<span class="equation">e_i=\min(\Delta E_{00}(A,A'), \Delta E_{00}(B, B'))</span></p>
+          <blockquote>
+            <p><span class="inline_math">\Delta E_{00}</span> 是 CIEDE2000 色差函数</p>
+          </blockquote>
+          <p>整个数据集使用均方根误差 RMSE 合并。
+\[ E_L=\sqrt{\frac{1}{N_L} \sum_{i=1}^{N_L}e_{L,i}^2} \]
+类似的，对于色度和色相做相同的工作即可。</p>
+          <p>得到了三个属性的误差后，进行加权平均：
+<span class="equation">E=w_LE_L+w_CE_C+w_HE_H</span>
+（原文没有公布这些权重值，不过我们也可以使用等权平均进行训练，见下文）</p>
+          <p>之后使用梯度下降法：
+<span class="equation">x_{t+1}=x_t-\eta\frac{dE(x_t)}{dx}</span>
+经过足够轮次的训练，模型会逐渐收敛到我们理想的数值。为了确定输出的坐标系，作者加入了额外的约束条件。</p>
+          <h2 id="heading2_0">约束条件</h2>
+          <p>XYZ 空间的 D65 参考白的坐标是 <span class="inline_math">W = (0.950456,1,1.089058)</span> 。</p>
+          <h3 id="heading3_0">1. D65 映射到 (1,0,0)</h3>
+          <ul>
+            <li>
+              <p>LMS 在 <span class="inline_math">(1,1,1)</span> 是白色（D65 参考白）</p>
+            </li>
+            <li>
+              <p>OKLab 在 <span class="inline_math">(1,0,0)</span> 是白色（D65 参考白）</p>
+            </li>
+          </ul>
+          <p>用公式表达就是：
+<span class="equation">M_1 W=(1,1,1)^T, \ M_2(1,1,1)^T=(1,0,0)^T</span>
+这个约束在优化器中体现为，我们让优化器算出矩阵每行前两个参数，第三个参数由约束条件计算。例如 <span class="inline_math">M_1</span> 一行的三个参数为 <span class="inline_math">(u,v,w)</span>，那么：
+<span class="equation">w=\frac{1-uW_x-vW_y}{W_z}</span></p>
+          <blockquote>
+            <p>由于我们只做了矩阵乘法，没有加偏置，黑色还是 (0, 0, 0)，不需要额外约束</p>
+          </blockquote>
+          <h3 id="heading3_1">2. 矩阵必须可逆</h3>
+          <p>矩阵奇异的意思是矩阵没有逆矩阵。矩阵必须可逆，我们才能逆变换 OKLab 回 XYZ 空间。我们在训练过程中要求矩阵不接近奇异。</p>
+          <p>具体做法是：如果在某一步出现了不合格的矩阵，我们会退回到上一步，改用走半步和换方向的方式重试。如果重试多次失败，就会停止这次训练，认为训练失败。</p>
+          <h3 id="heading3_2">3. 色相和色度尺度</h3>
+          <ul>
+            <li>
+              <p>由于旋转或统一缩放 ab 平面并不会改变损失函数的输出，因此我们需要需要额外标定色相方向和色度尺度。作者将正 b 轴对齐 CAM16 的黄色方向，并使 50% 灰附近明度轴与色度平面的色差比例符合 CIEDE2000 的预测。这两个约束可以通过旋转和缩放矩阵 <span class="inline_math">M_2</span> 实现。</p>
+            </li>
+            <li>
+              <p>另外，为了防止 sRGB 色域在蓝色附近向内折叠，作者还加入了额外的几何约束，具体实现时可以对色域边界的内凹程度施加惩罚。</p>
+            </li>
+          </ul>
+          <blockquote>
+            <p>在下面的章节，我自己拟合模型的过程中，我并没有使用这三个约束</p>
+          </blockquote>
+          <h1 id="heading1_1" index-text="II">自己拟合一份模型</h1>
+          <p>我让 LLM 和 Coding Agent 帮我搭建了一套拟合环境，试着自己跑了一下拟合过程。训练过程比想象中的快和顺利。训练器使用 Rust 实现，使用 Wgpu 作为图形 API 负责 GPU 加速。</p>
+          <p>之前提到 L/C/h 在做误差加权平均的时候使用了三个权重数字。</p>
+          <blockquote>
+            <p><span class="equation">E=w_LE_L+w_CE_C+w_hE_h</span></p>
+          </blockquote>
+          <p>我们来使用等权平均训练一下试试吧！也就是 <span class="inline_math">E=\frac{E_L+E_C+E_h}{3}</span>：</p>
+<iframe class="article-component" title="原版 OKLab 与训练模型 · 方形色板" sandbox="allow-scripts" referrerpolicy="no-referrer" style="display:block;width:100%;height:150px;border:0;background:transparent;color-scheme:normal;--component-width:960px" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html{height:auto}html,body{background:transparent}body{margin:0;display:flow-root}&lt;/style&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/component.css&quot;&gt;&lt;link rel=&quot;stylesheet&quot; href=&quot;/component/image-compare.css&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;原版 OKLab 与训练模型 · 方形色板&lt;/title&gt;
+&lt;meta name=&quot;koiro-width&quot; content=&quot;960&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;script src=&quot;/component/image-compare.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/component/range.js&quot; defer&gt;&lt;/script&gt;&lt;script src=&quot;/assets/js/article-component-frame.js&quot; defer&gt;&lt;/script&gt;&lt;/head&gt;&lt;body&gt;&lt;main class=&quot;kc-root&quot; id=&quot;picker&quot; aria-label=&quot;原版 OKLab 与训练模型的方形色板对比&quot;&gt;
+  &lt;p class=&quot;kc-error&quot; role=&quot;alert&quot; hidden&gt;未能加载取色器脚本 oklab-shared.js。&lt;/p&gt;
+  &lt;noscript&gt;启用 JavaScript 后可使用取色器。&lt;/noscript&gt;
+&lt;/main&gt;
+&lt;script src=&quot;/images/content/blogs/graphics/oklab_oklch/oklab-shared.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const picker = document.getElementById('picker');
+  const gamma = 1 / 3;
+  const M1 = [
+    [0.8912194788250016,  0.3419036340800822, -0.17351556416668984],
+    [0.06920686803031892, 0.9276510044076457,  0.006033580566016884],
+    [0.06622960435718926, 0.28550876875659215, 0.5982629578470223],
+  ];
+  const M2 = [
+    [0.1396427413944124,  0.8342735273589416,  0.02608373124664598],
+    [3.981893882198824,  -5.353797354239014,   1.3719034720401901],
+    [0.8401265900276483,  0.511086444608171,  -1.3512130346358193],
+  ];
+  if (window.Oklab) Oklab.mountPicker(picker, {
+    layout: 'square',
+    reference: 'oklab',
+    model: { inputSpace: 'xyz-d65', M1, M2, gamma },
+  });
+  else picker.querySelector('[role=&quot;alert&quot;]').hidden = false;
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;"></iframe>
+          <blockquote>
+            <p>本次实验并没有完全复现原作者的所有约束。我固定了指数 <span class="inline_math">\gamma=1/3</span>，施加了 D65 白点约束，并要求矩阵可逆。不过，我们没有校准色相方向和色度尺度，也没有加入蓝色色域的防折叠约束。因此我们的色度数值和色相角度并不能直接与 OKLab 对照。</p>
+          </blockquote>
+          <p>看起来很接近呀，我让 Agent 收集了外部三个数据集（未用于训练）进行了测试：</p>
+          <div class="table">
+            <table>
+              <tr class="table_header">
+                <td class="table_header"> 外部测试（RMSE，误差越低越好）                  </td>
+                <td class="table_header">  官方 OKLab </td>
+                <td class="table_header">     三项等权模型 </td>
+              </tr>
+              <tr>
+                <td> Hung &amp; Berns：固定明度时的色相误差            </td>
+                <td>     3.62° </td>
+                <td>  <strong>3.23°</strong> </td>
+              </tr>
+              <tr>
+                <td> Hung &amp; Berns：变化明度时的色相误差            </td>
+                <td>    10.69° </td>
+                <td> <strong>10.24°</strong> </td>
+              </tr>
+              <tr>
+                <td> Fairchild &amp; Pirrotta 1991：表面色等明度匹配 </td>
+                <td>  <strong>7.19</strong> </td>
+                <td>       7.23 </td>
+              </tr>
+              <tr>
+                <td> Liao &amp; Xu 2024：屏幕色等明度匹配            </td>
+                <td> <strong>14.54</strong> </td>
+                <td>      14.79 </td>
+              </tr>
+            </table>
+          </div>
+          <p>效果非常不错！色相的误差更低，明度和色度的误差稍稍高了一点。几份数据集的来源请见<a href="#附录" class="link" data-link-icon="link">附录</a>。下面是本次实验获取训练、验证、测试数据集的方式：</p>
+          <div class="table">
+            <table>
+              <tr class="table_header">
+                <td class="table_header"> 数据集 </td>
+                <td class="table_header"> 来源与配对规则                                                                                                              </td>
+                <td class="table_header">           训练 </td>
+                <td class="table_header">         验证 </td>
+                <td class="table_header">         测试 </td>
+              </tr>
+              <tr>
+                <td> 明度  </td>
+                <td> <a href="https://doi.org/10.1002/col.22131" class="link" data-link-icon="link">CAM16</a> 合成                                                                        </td>
+                <td>     10,000 对 </td>
+                <td>    2,000 对 </td>
+                <td>   10,000 对 </td>
+              </tr>
+              <tr>
+                <td> 色度  </td>
+                <td> CAM16 合成                                                                                                             </td>
+                <td>     10,000 对 </td>
+                <td>    2,000 对 </td>
+                <td>   10,000 对 </td>
+              </tr>
+              <tr>
+                <td> 色相  </td>
+                <td> <a href="https://doi.org/10.1117/12.298269" class="link" data-link-icon="link">Ebner &amp; Fairchild（1998）人眼恒定色相实验</a>，从<a href="https://zenodo.org/records/3362536" class="link" data-link-icon="link">原始数据存档</a>导入 </td>
+                <td> 1,710 对（9 组） </td>
+                <td> 570 对（3 组） </td>
+                <td> 570 对（3 组） </td>
+              </tr>
+            </table>
+          </div>
+          <p>CMA16 是一个色貌模型，与色彩模型不同的是。它考察的是人眼在当前环境下这个表面看起来是什么颜色。CMA16 的输出结果包含三个坐标：J、C、h（明度、色度、色相）。需要理解的是，有两个色貌 A B，如果 A 和 B 的这三个值一样，那么人对它们的观感就是一样的。</p>
+          <p>在生成数据的时候，使用的是如下观看条件：</p>
+          <div class="table">
+            <table>
+              <tr class="table_header">
+                <td class="table_header"> 参数     </td>
+                <td class="table_header"> 实现值                                 </td>
+                <td class="table_header"> 含义                  </td>
+              </tr>
+              <tr>
+                <td> 参考白点   </td>
+                <td> D65                                 </td>
+                <td> 白色                  </td>
+              </tr>
+              <tr>
+                <td> 适应亮度   </td>
+                <td> 64 cd/m²                            </td>
+                <td> 眼睛所适应的视野亮度          </td>
+              </tr>
+              <tr>
+                <td> 相对背景亮度 </td>
+                <td> 20                                  </td>
+                <td> 参考白的 20%            </td>
+              </tr>
+              <tr>
+                <td> 环绕条件   </td>
+                <td> Average（平均环绕）<span class="inline_math">F=1,\ c=0.69,\ N_c=1</span> </td>
+                <td> CAM16 的标准预设         </td>
+              </tr>
+              <tr>
+                <td> 色适应程度  </td>
+                <td> ~0.912                              </td>
+                <td> 由 CAM16 根据环绕和适应亮度计算 </td>
+              </tr>
+            </table>
+          </div>
+          <p>想要获得一对明度数据：固定 J，随机 C 和 h，使用上述观看条件，反算出 XYZ
+对于色度，做同样的操作，获取数据。</p>
+          <blockquote>
+            <p>随机数使用来 ChaCha8 伪随机数，不过并不是关键，采用其他随机数算法也可以</p>
+          </blockquote>
+          <h1 id="heading1_2" index-text="III">附录</h1>
+          <h2 id="heading2_1">完整的转换器代码 HLSL</h2>
+          <div class="code_block">
+            <div class="code_part">
+              <div class="code_lang rss-ignore">hlsl</div>
+              <pre><code class="language-hlsl"><span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> <span class="syntax-keyword">float</span> TAU <span class="syntax-operator">=</span> <span class="syntax-number">6.28318530718</span>;
+
+<span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> float3x3 M1 <span class="syntax-operator">=</span> <span class="syntax-operator">{</span>
+    <span class="syntax-number">0.4122214708</span>, <span class="syntax-number">0.5363325363</span>, <span class="syntax-number">0.0514459929</span>,
+    <span class="syntax-number">0.2119034982</span>, <span class="syntax-number">0.6806995451</span>, <span class="syntax-number">0.1073969566</span>,
+    <span class="syntax-number">0.0883024619</span>, <span class="syntax-number">0.2817188376</span>, <span class="syntax-number">0.6299787005</span>
+}<span class="syntax-operator">;</span>
+
+<span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> float3x3 M2 <span class="syntax-operator">=</span> <span class="syntax-operator">{</span>
+    <span class="syntax-number">0.2104542553</span>,  <span class="syntax-number">0.7936177850</span>, <span class="syntax-number">-0.0040720468</span>,
+    <span class="syntax-number">1.9779984951</span>, <span class="syntax-number">-2.4285922050</span>,  <span class="syntax-number">0.4505937099</span>,
+    <span class="syntax-number">0.0259040371</span>,  <span class="syntax-number">0.7827717662</span>, <span class="syntax-operator">-</span><span class="syntax-number">0</span><span class="syntax-operator">.</span><span class="syntax-string">8086757660</span>
+<span class="syntax-operator">};</span>
+
+<span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> float3x3 M1_INV <span class="syntax-operator">=</span> <span class="syntax-operator">{</span>
+     <span class="syntax-number">4.0767416621</span>, <span class="syntax-operator">-</span><span class="syntax-number">3.3077115913</span>,  <span class="syntax-number">0.2309699292</span>,
+    <span class="syntax-operator">-</span><span class="syntax-number">1.2684380046</span>,  <span class="syntax-number">2.6097574011</span>, <span class="syntax-operator">-</span><span class="syntax-number">0.3413193965</span>,
+    <span class="syntax-operator">-</span><span class="syntax-number">0.0041960863</span>, <span class="syntax-operator">-</span><span class="syntax-number">0.7034186147</span>,  <span class="syntax-number">1.7076147010</span>
+}<span class="syntax-operator">;</span>
+
+<span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> float3x3 M2_INV <span class="syntax-operator">=</span> <span class="syntax-operator">{</span>
+    <span class="syntax-number">1.0</span>,  <span class="syntax-number">0.3963377774</span>,  <span class="syntax-number">0.2158037573</span>,
+    <span class="syntax-number">1.0</span>, <span class="syntax-operator">-</span><span class="syntax-number">0.1055613458</span>, <span class="syntax-operator">-</span><span class="syntax-number">0.0638541728</span>,
+    <span class="syntax-number">1.0</span>, <span class="syntax-operator">-</span><span class="syntax-number">0.0894841775</span>, <span class="syntax-operator">-</span><span class="syntax-number">1.2914855480</span>
+}<span class="syntax-operator">;</span>
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">sRGB</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">Linear</span> <span class="syntax-comment">RGB</span>
+<span class="syntax-keyword">float3</span> SRGBToLinear(float3 rgb)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">lerp</span>(
+        rgb <span class="syntax-operator">/</span> <span class="syntax-number">12.92</span>,
+        <span class="syntax-function">pow</span>(<span class="syntax-function">max</span>((rgb + <span class="syntax-number">0.055</span>) <span class="syntax-operator">/</span> <span class="syntax-number">1.055</span>, <span class="syntax-number">0.0</span>), <span class="syntax-number">2.4</span>),
+        <span class="syntax-function">step</span>(<span class="syntax-number">0.04045</span>, rgb)
+    )<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">Linear</span> <span class="syntax-comment">RGB</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">sRGB</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">LinearToSRGB</span>(float3 rgb)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">lerp</span>(
+        <span class="syntax-number">12.92</span> <span class="syntax-operator">*</span> rgb,
+        <span class="syntax-number">1.055</span> <span class="syntax-operator">*</span> <span class="syntax-function">pow</span>(<span class="syntax-function">max</span>(rgb, <span class="syntax-number">0.0</span>), <span class="syntax-number">1.0</span> <span class="syntax-operator">/</span> <span class="syntax-number">2.4</span>) - <span class="syntax-number">0.055</span>,
+        <span class="syntax-function">step</span>(<span class="syntax-number">0.0031308</span>, rgb)
+    )<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">Linear</span> <span class="syntax-comment">RGB</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKLab</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">LinearRGBToOKLab</span>(float3 rgb)
+{
+    <span class="syntax-keyword">float3</span> lms <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M1, rgb);
+    lms <span class="syntax-operator">=</span> <span class="syntax-type">sign</span>(lms) <span class="syntax-operator">*</span> <span class="syntax-function">pow</span>(<span class="syntax-function">abs</span>(lms), <span class="syntax-number">1.0</span> <span class="syntax-operator">/</span> <span class="syntax-number">3.0</span>);
+
+    <span class="syntax-keyword">return</span> <span class="syntax-function">mul</span>(M2, lms);
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKLab</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">Linear</span> <span class="syntax-comment">RGB</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKLabToLinearRGB</span>(float3 lab)
+{
+    <span class="syntax-keyword">float3</span> lms <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M2_INV, lab);
+    lms <span class="syntax-operator">=</span> lms <span class="syntax-operator">*</span> lms <span class="syntax-operator">*</span> lms;
+
+    <span class="syntax-keyword">return</span> <span class="syntax-function">mul</span>(M1_INV, lms);
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">sRGB</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKLab</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">SRGBToOKLab</span>(float3 rgb)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">LinearRGBToOKLab</span>(<span class="syntax-function">SRGBToLinear</span>(rgb))<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKLab</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">sRGB</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKLabToSRGB</span>(float3 lab)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">LinearToSRGB</span>(OKLabToLinearRGB(lab))<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKLab</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKLCH</span>
+<span class="syntax-keyword">float3</span> OKLabToOKLCH(float3 lab)
+{
+    <span class="syntax-keyword">float</span> L <span class="syntax-operator">=</span> lab.x;
+    <span class="syntax-keyword">float</span> C <span class="syntax-operator">=</span> <span class="syntax-function">length</span>(lab.yz)<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float</span> H <span class="syntax-operator">=</span> C <span class="syntax-operator">&gt;</span> <span class="syntax-number">0.0</span> <span class="syntax-operator">?</span> <span class="syntax-function">atan2</span>(lab.z, lab.y) <span class="syntax-operator">:</span> <span class="syntax-number">0.0</span>;
+
+    H <span class="syntax-operator">=</span> H <span class="syntax-operator">&lt;</span> <span class="syntax-number">0.0</span> ? H <span class="syntax-operator">+</span> TAU <span class="syntax-operator">:</span> H;
+
+    <span class="syntax-keyword">return</span> float3(L, C, H)<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKLCH</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKLab</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKLCHToOKLab</span>(float3 lch)
+{
+    <span class="syntax-keyword">return</span> float3(
+        lch.x,
+        lch.y <span class="syntax-operator">*</span> cos(lch.z),
+        lch.y <span class="syntax-operator">*</span> <span class="syntax-type">sin</span>(lch.z)
+    )<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">/*</span> <span class="syntax-comment">OKHSL</span> <span class="syntax-comment">adapted</span> <span class="syntax-comment">from</span> <span class="syntax-comment">Björn</span> <span class="syntax-comment">Ottosson&#x27;s</span> <span class="syntax-comment">ok_color.h:</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">https://bottosson.github.io/posts/colorpicker/</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">Copyright</span> <span class="syntax-comment">(c)</span> <span class="syntax-comment">2021</span> <span class="syntax-comment">Björn</span> <span class="syntax-comment">Ottosson</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">Permission</span> <span class="syntax-comment">is</span> <span class="syntax-comment">hereby</span> <span class="syntax-comment">granted,</span> <span class="syntax-comment">free</span> <span class="syntax-comment">of</span> <span class="syntax-comment">charge,</span> <span class="syntax-comment">to</span> <span class="syntax-comment">any</span> <span class="syntax-comment">person</span> <span class="syntax-comment">obtaining</span> <span class="syntax-comment">a</span> <span class="syntax-comment">copy</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">of</span> <span class="syntax-comment">this</span> <span class="syntax-comment">software</span> <span class="syntax-comment">and</span> <span class="syntax-comment">associated</span> <span class="syntax-comment">documentation</span> <span class="syntax-comment">files</span> <span class="syntax-comment">(the</span> <span class="syntax-comment">&quot;Software&quot;),</span> <span class="syntax-comment">to</span> <span class="syntax-comment">deal</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">in</span> <span class="syntax-comment">the</span> <span class="syntax-comment">Software</span> <span class="syntax-comment">without</span> <span class="syntax-comment">restriction,</span> <span class="syntax-comment">including</span> <span class="syntax-comment">without</span> <span class="syntax-comment">limitation</span> <span class="syntax-comment">the</span> <span class="syntax-comment">rights</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">to</span> <span class="syntax-comment">use,</span> <span class="syntax-comment">copy,</span> <span class="syntax-comment">modify,</span> <span class="syntax-comment">merge,</span> <span class="syntax-comment">publish,</span> <span class="syntax-comment">distribute,</span> <span class="syntax-comment">sublicense,</span> <span class="syntax-comment">and/or</span> <span class="syntax-comment">sell</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">copies</span> <span class="syntax-comment">of</span> <span class="syntax-comment">the</span> <span class="syntax-comment">Software,</span> <span class="syntax-comment">and</span> <span class="syntax-comment">to</span> <span class="syntax-comment">permit</span> <span class="syntax-comment">persons</span> <span class="syntax-comment">to</span> <span class="syntax-comment">whom</span> <span class="syntax-comment">the</span> <span class="syntax-comment">Software</span> <span class="syntax-comment">is</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">furnished</span> <span class="syntax-comment">to</span> <span class="syntax-comment">do</span> <span class="syntax-comment">so,</span> <span class="syntax-comment">subject</span> <span class="syntax-comment">to</span> <span class="syntax-comment">the</span> <span class="syntax-comment">following</span> <span class="syntax-comment">conditions:</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">The</span> <span class="syntax-comment">above</span> <span class="syntax-comment">copyright</span> <span class="syntax-comment">notice</span> <span class="syntax-comment">and</span> <span class="syntax-comment">this</span> <span class="syntax-comment">permission</span> <span class="syntax-comment">notice</span> <span class="syntax-comment">shall</span> <span class="syntax-comment">be</span> <span class="syntax-comment">included</span> <span class="syntax-comment">in</span> <span class="syntax-comment">all</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">copies</span> <span class="syntax-comment">or</span> <span class="syntax-comment">substantial</span> <span class="syntax-comment">portions</span> <span class="syntax-comment">of</span> <span class="syntax-comment">the</span> <span class="syntax-comment">Software.</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">THE</span> <span class="syntax-comment">SOFTWARE</span> <span class="syntax-comment">IS</span> <span class="syntax-comment">PROVIDED</span> <span class="syntax-comment">&quot;AS</span> <span class="syntax-comment">IS&quot;,</span> <span class="syntax-comment">WITHOUT</span> <span class="syntax-comment">WARRANTY</span> <span class="syntax-comment">OF</span> <span class="syntax-comment">ANY</span> <span class="syntax-comment">KIND,</span> <span class="syntax-comment">EXPRESS</span> <span class="syntax-comment">OR</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">IMPLIED,</span> <span class="syntax-comment">INCLUDING</span> <span class="syntax-comment">BUT</span> <span class="syntax-comment">NOT</span> <span class="syntax-comment">LIMITED</span> <span class="syntax-comment">TO</span> <span class="syntax-comment">THE</span> <span class="syntax-comment">WARRANTIES</span> <span class="syntax-comment">OF</span> <span class="syntax-comment">MERCHANTABILITY,</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">FITNESS</span> <span class="syntax-comment">FOR</span> <span class="syntax-comment">A</span> <span class="syntax-comment">PARTICULAR</span> <span class="syntax-comment">PURPOSE</span> <span class="syntax-comment">AND</span> <span class="syntax-comment">NONINFRINGEMENT.</span> <span class="syntax-comment">IN</span> <span class="syntax-comment">NO</span> <span class="syntax-comment">EVENT</span> <span class="syntax-comment">SHALL</span> <span class="syntax-comment">THE</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">AUTHORS</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">COPYRIGHT</span> <span class="syntax-comment">HOLDERS</span> <span class="syntax-comment">BE</span> <span class="syntax-comment">LIABLE</span> <span class="syntax-comment">FOR</span> <span class="syntax-comment">ANY</span> <span class="syntax-comment">CLAIM,</span> <span class="syntax-comment">DAMAGES</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">OTHER</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">LIABILITY,</span> <span class="syntax-comment">WHETHER</span> <span class="syntax-comment">IN</span> <span class="syntax-comment">AN</span> <span class="syntax-comment">ACTION</span> <span class="syntax-comment">OF</span> <span class="syntax-comment">CONTRACT,</span> <span class="syntax-comment">TORT</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">OTHERWISE,</span> <span class="syntax-comment">ARISING</span> <span class="syntax-comment">FROM,</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">OUT</span> <span class="syntax-comment">OF</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">IN</span> <span class="syntax-comment">CONNECTION</span> <span class="syntax-comment">WITH</span> <span class="syntax-comment">THE</span> <span class="syntax-comment">SOFTWARE</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">THE</span> <span class="syntax-comment">USE</span> <span class="syntax-comment">OR</span> <span class="syntax-comment">OTHER</span> <span class="syntax-comment">DEALINGS</span> <span class="syntax-comment">IN</span> <span class="syntax-comment">THE</span>
+ <span class="syntax-comment">*</span> <span class="syntax-comment">SOFTWARE.</span>
+ <span class="syntax-comment">*/</span>
+
+<span class="syntax-keyword">static</span> <span class="syntax-keyword">const</span> <span class="syntax-keyword">float</span> OKHSL_TOE_SCALE <span class="syntax-operator">=</span> <span class="syntax-number">1.206</span> <span class="syntax-operator">/</span> <span class="syntax-number">1.03</span>;
+
+<span class="syntax-keyword">float</span> <span class="syntax-function">OKHSLToe</span>(<span class="syntax-keyword">float</span> L)
+{
+    <span class="syntax-keyword">float</span> x <span class="syntax-operator">=</span> OKHSL_TOE_SCALE <span class="syntax-operator">*</span> L <span class="syntax-operator">-</span> <span class="syntax-number">0.206</span>;
+    <span class="syntax-keyword">return</span> <span class="syntax-number">0.5</span> <span class="syntax-operator">*</span> (x <span class="syntax-operator">+</span> sqrt(x <span class="syntax-operator">*</span> x <span class="syntax-operator">+</span> <span class="syntax-number">0.12</span> <span class="syntax-operator">*</span> OKHSL_TOE_SCALE <span class="syntax-operator">*</span> L))<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-keyword">float</span> <span class="syntax-function">OKHSLToeInv</span>(<span class="syntax-keyword">float</span> l)
+{
+    <span class="syntax-keyword">return</span> l <span class="syntax-operator">*</span> (l <span class="syntax-operator">+</span> <span class="syntax-number">0.206</span>) <span class="syntax-operator">/</span> (OKHSL_TOE_SCALE <span class="syntax-operator">*</span> (l <span class="syntax-operator">+</span> <span class="syntax-number">0.03</span>))<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">用</span> <span class="syntax-comment">RGB</span> <span class="syntax-comment">通道对色度的导数做一步</span> <span class="syntax-comment">Halley</span> <span class="syntax-comment">迭代，逼近</span> <span class="syntax-comment">sRGB</span> <span class="syntax-comment">色域边界。</span>
+<span class="syntax-keyword">float</span> <span class="syntax-type">OKHSLHalley</span>(<span class="syntax-keyword">float</span> f, <span class="syntax-keyword">float</span> df<span class="syntax-operator">,</span> <span class="syntax-keyword">float</span> ddf)
+{
+    <span class="syntax-keyword">return</span> -f <span class="syntax-operator">*</span> <span class="syntax-keyword">df</span> <span class="syntax-operator">/</span> (<span class="syntax-keyword">df</span> <span class="syntax-operator">*</span> df <span class="syntax-operator">-</span> <span class="syntax-number">0.5</span> <span class="syntax-operator">*</span> <span class="syntax-string">f</span> <span class="syntax-operator">*</span> ddf)<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-keyword">float2</span> <span class="syntax-type">OKHSLFindCusp</span>(<span class="syntax-keyword">float2</span> hueDir<span class="syntax-operator">,</span> <span class="syntax-keyword">float3</span> coneDir)
+{
+    <span class="syntax-keyword">float</span> a <span class="syntax-operator">=</span> hueDir.x;
+    <span class="syntax-keyword">float</span> b <span class="syntax-operator">=</span> hueDir.y;
+    <span class="syntax-keyword">float</span> s<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float3</span> weights;
+    <span class="syntax-keyword">if</span> (<span class="syntax-operator">-</span><span class="syntax-number">1</span><span class="syntax-operator">.</span><span class="syntax-number">88170328</span> <span class="syntax-operator">*</span> a - <span class="syntax-number">0.80936493</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">&gt;</span> <span class="syntax-number">1.0</span>)
+    {
+        s <span class="syntax-operator">=</span> <span class="syntax-number">1.19086277</span> <span class="syntax-operator">+</span> <span class="syntax-number">1.76576728</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">+</span> <span class="syntax-number">0.59662641</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> <span class="syntax-number">0.75515197</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> a <span class="syntax-operator">+</span> <span class="syntax-number">0.56771245</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> b<span class="syntax-operator">;</span>
+        weights <span class="syntax-operator">=</span> M1_INV[<span class="syntax-number">0</span>]<span class="syntax-operator">;</span>
+    }
+    <span class="syntax-keyword">else</span> <span class="syntax-keyword">if</span> (<span class="syntax-number">1.81444104</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">-</span> <span class="syntax-number">1.19445276</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">&gt;</span> <span class="syntax-number">1.0</span>)
+    {
+        s <span class="syntax-operator">=</span> <span class="syntax-number">0.73956515</span> <span class="syntax-operator">-</span> <span class="syntax-number">0.45954404</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">+</span> <span class="syntax-number">0.08285427</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> <span class="syntax-number">0.12541070</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> a <span class="syntax-operator">+</span> <span class="syntax-number">0.14503204</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> b<span class="syntax-operator">;</span>
+        weights <span class="syntax-operator">=</span> M1_INV[<span class="syntax-number">1</span>]<span class="syntax-operator">;</span>
+    }
+    <span class="syntax-keyword">else</span>
+    {
+        s <span class="syntax-operator">=</span> <span class="syntax-number">1</span><span class="syntax-operator">.</span><span class="syntax-number">35733652</span> <span class="syntax-operator">-</span> <span class="syntax-number">0.00915799</span> <span class="syntax-operator">*</span> a - <span class="syntax-number">1.15130210</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">-</span> <span class="syntax-number">0.50559606</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> a <span class="syntax-operator">+</span> <span class="syntax-number">0.00692167</span> <span class="syntax-operator">*</span> a <span class="syntax-operator">*</span> b;
+        weights <span class="syntax-operator">=</span> M1_INV[<span class="syntax-number">2</span>]<span class="syntax-operator">;</span>
+    }
+
+    <span class="syntax-keyword">float3</span> x <span class="syntax-operator">=</span> <span class="syntax-number">1.0</span> <span class="syntax-operator">+</span> s <span class="syntax-operator">*</span> coneDir;
+    s <span class="syntax-operator">+=</span> <span class="syntax-function">OKHSLHalley</span>(<span class="syntax-keyword">dot</span>(weights, x <span class="syntax-operator">*</span> x <span class="syntax-operator">*</span> x),
+        <span class="syntax-keyword">dot</span>(weights, <span class="syntax-number">3.0</span> <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> x <span class="syntax-operator">*</span> x), <span class="syntax-keyword">dot</span>(weights, <span class="syntax-number">6.0</span> <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> x))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float3</span> rgb <span class="syntax-operator">=</span> <span class="syntax-function">OKLabToLinearRGB</span>(<span class="syntax-number">float3</span>(<span class="syntax-number">1.0</span>, s <span class="syntax-operator">*</span> hueDir))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float</span> L <span class="syntax-operator">=</span> pow(<span class="syntax-function">rcp</span>(max(rgb.r, max(rgb.<span class="syntax-string">g</span>, rgb.b))), <span class="syntax-number">1.0</span> <span class="syntax-operator">/</span> <span class="syntax-number">3.0</span>);
+    <span class="syntax-keyword">return</span> float2(L, L <span class="syntax-operator">*</span> s)<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-keyword">float</span> <span class="syntax-function">OKHSLUpperFaceStep</span>(<span class="syntax-keyword">float</span> f, <span class="syntax-keyword">float</span> df, <span class="syntax-keyword">float</span> ddf)
+{
+    <span class="syntax-keyword">float</span> u <span class="syntax-operator">=</span> df <span class="syntax-operator">/</span> (<span class="syntax-keyword">df</span> <span class="syntax-operator">*</span> df <span class="syntax-operator">-</span> <span class="syntax-number">0.5</span> <span class="syntax-operator">*</span> f <span class="syntax-operator">*</span> ddf);
+    <span class="syntax-keyword">return</span> u <span class="syntax-operator">&gt;=</span> <span class="syntax-number">0.0</span> <span class="syntax-operator">?</span> -f <span class="syntax-operator">*</span> u <span class="syntax-operator">:</span> <span class="syntax-number">1e10</span>;
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">返回</span> <span class="syntax-comment">sRGB</span> <span class="syntax-comment">色域内的三个标尺：C0（起始斜率）、Cmid（S=0.8）、Cmax（S=1）。</span>
+<span class="syntax-comment">//</span> <span class="syntax-comment">输入要求</span> <span class="syntax-comment">0</span> <span class="syntax-comment">&lt;</span> <span class="syntax-comment">L</span> <span class="syntax-comment">&lt;</span> <span class="syntax-comment">1，hueDir</span> <span class="syntax-comment">为</span> <span class="syntax-comment">OKLab</span> <span class="syntax-comment">a/b</span> <span class="syntax-comment">平面中的单位向量。</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKHSLChromaScales</span>(<span class="syntax-keyword">float</span> L, <span class="syntax-keyword">float2</span> hueDir)
+{
+    <span class="syntax-keyword">float</span> a <span class="syntax-operator">=</span> hueDir.x;
+    <span class="syntax-keyword">float</span> b <span class="syntax-operator">=</span> hueDir.y;
+    <span class="syntax-keyword">float3</span> coneDir <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M2_INV, float3(<span class="syntax-number">0.0</span>, hueDir));
+    <span class="syntax-keyword">float2</span> cusp <span class="syntax-operator">=</span> <span class="syntax-function">OKHSLFindCusp</span>(hueDir, coneDir);
+    <span class="syntax-keyword">float2</span> stMax <span class="syntax-operator">=</span> cusp.y <span class="syntax-operator">/</span> float2(cusp.x, <span class="syntax-number">1.0</span> <span class="syntax-operator">-</span> cusp.x);
+    <span class="syntax-keyword">float</span> triangleChroma <span class="syntax-operator">=</span> <span class="syntax-function">min</span>(L <span class="syntax-operator">*</span> stMax.x, (<span class="syntax-number">1.0</span> - L) <span class="syntax-operator">*</span> stMax.y);
+    <span class="syntax-keyword">float</span> Cmax <span class="syntax-operator">=</span> triangleChroma;
+    <span class="syntax-keyword">if</span> (L <span class="syntax-operator">&gt;</span> cusp.x)
+    {
+        <span class="syntax-comment">//</span> <span class="syntax-comment">先与三角形相交，再向最先达到</span> <span class="syntax-comment">1</span> <span class="syntax-comment">的</span> <span class="syntax-comment">RGB</span> <span class="syntax-comment">通道修正。</span>
+        <span class="syntax-keyword">float3</span> x <span class="syntax-operator">=</span> L <span class="syntax-operator">+</span> Cmax <span class="syntax-operator">*</span> coneDir;
+        <span class="syntax-number">float3</span> f <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M1_INV, x <span class="syntax-operator">*</span> x <span class="syntax-operator">*</span> x) <span class="syntax-operator">-</span> <span class="syntax-number">1.0</span>;
+        <span class="syntax-number">float3</span> df <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M1_INV, <span class="syntax-number">3.0</span> <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> x <span class="syntax-operator">*</span> x);
+        <span class="syntax-number">float3</span> ddf <span class="syntax-operator">=</span> <span class="syntax-function">mul</span>(M1_INV, <span class="syntax-number">6.0</span> <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> coneDir <span class="syntax-operator">*</span> x);
+        Cmax <span class="syntax-operator">+=</span> min(<span class="syntax-function">OKHSLUpperFaceStep</span>(f.r, df.r, ddf.r),
+            <span class="syntax-function">min</span>(<span class="syntax-function">OKHSLUpperFaceStep</span>(f.g, df.g, ddf.g), <span class="syntax-function">OKHSLUpperFaceStep</span>(f.b, df.b, ddf.b)))<span class="syntax-operator">;</span>
+    }
+
+    <span class="syntax-keyword">float</span> sMid <span class="syntax-operator">=</span> <span class="syntax-number">0.11516993</span> <span class="syntax-operator">+</span> <span class="syntax-function">rcp</span>(<span class="syntax-number">7</span>.<span class="syntax-number">44778970</span> + <span class="syntax-number">4.15901240</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (
+        <span class="syntax-operator">-</span><span class="syntax-number">2</span>.<span class="syntax-number">19557347</span> + <span class="syntax-number">1.75198401</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (<span class="syntax-number">-2</span>.<span class="syntax-number">13704948</span> - <span class="syntax-number">10</span>.<span class="syntax-number">02301043</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (
+        <span class="syntax-operator">-</span><span class="syntax-number">4</span>.<span class="syntax-number">24894561</span> + <span class="syntax-number">5.38770819</span> <span class="syntax-operator">*</span> b + <span class="syntax-number">4.69891013</span> <span class="syntax-operator">*</span> a))));
+    <span class="syntax-keyword">float</span> tMid <span class="syntax-operator">=</span> <span class="syntax-number">0.11239642</span> <span class="syntax-operator">+</span> <span class="syntax-function">rcp</span>(<span class="syntax-number">1.61320320</span> - <span class="syntax-number">0.68124379</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (
+        <span class="syntax-number">0</span>.<span class="syntax-number">40370612</span> + <span class="syntax-number">0.90148123</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (-<span class="syntax-number">0</span>.<span class="syntax-number">27087943</span> + <span class="syntax-number">0.61223990</span> <span class="syntax-operator">*</span> b <span class="syntax-operator">+</span> a <span class="syntax-operator">*</span> (
+        <span class="syntax-number">0.00299215</span> <span class="syntax-operator">-</span> <span class="syntax-number">0</span>.<span class="syntax-number">45399568</span> <span class="syntax-operator">*</span> b - <span class="syntax-number">0</span>.<span class="syntax-number">14661872</span> <span class="syntax-operator">*</span> a))));
+    <span class="syntax-keyword">float2</span> midInv <span class="syntax-operator">=</span> <span class="syntax-function">rcp</span>(float2(L <span class="syntax-operator">*</span> sMid, (<span class="syntax-number">1.0</span> - L) <span class="syntax-operator">*</span> tMid));
+    midInv <span class="syntax-operator">*=</span> midInv;
+    <span class="syntax-keyword">float</span> Cmid <span class="syntax-operator">=</span> <span class="syntax-number">0</span>.<span class="syntax-number">9</span> <span class="syntax-operator">*</span> (Cmax / triangleChroma) <span class="syntax-operator">*</span> <span class="syntax-function">sqrt</span>(sqrt(<span class="syntax-function">rcp</span>(dot(midInv, midInv))))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float2</span> baseInv <span class="syntax-operator">=</span> <span class="syntax-function">rcp</span>(float2(L <span class="syntax-operator">*</span> <span class="syntax-number">0</span>.<span class="syntax-number">4</span>, (<span class="syntax-number">1.0</span> - L) <span class="syntax-operator">*</span> <span class="syntax-number">0</span>.<span class="syntax-number">8</span>))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">float</span> C0 <span class="syntax-operator">=</span> <span class="syntax-function">rsqrt</span>(dot(baseInv, baseInv))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">return</span> float3(<span class="syntax-number">C0</span>, Cmid, Cmax);
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKLCH</span> <span class="syntax-comment">(L,</span> <span class="syntax-comment">C,</span> <span class="syntax-comment">H)</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKHSL</span> <span class="syntax-comment">(H,</span> <span class="syntax-comment">S,</span> <span class="syntax-comment">l)。H</span> <span class="syntax-comment">用弧度；S</span> <span class="syntax-comment">和</span> <span class="syntax-comment">l</span> <span class="syntax-comment">的范围为</span> <span class="syntax-comment">[0,</span> <span class="syntax-comment">1]。</span>
+<span class="syntax-comment">//</span> <span class="syntax-comment">输入应在</span> <span class="syntax-comment">sRGB</span> <span class="syntax-comment">色域内；超出表示范围的色度会钳到</span> <span class="syntax-comment">S=1。</span>
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKLCHToOKHSL</span>(<span class="syntax-number">float3</span> lch)
+{
+    <span class="syntax-keyword">float</span> L <span class="syntax-operator">=</span> <span class="syntax-function">saturate</span>(lch.x);
+    <span class="syntax-keyword">float</span> h <span class="syntax-operator">=</span> <span class="syntax-function">frac</span>(lch.z <span class="syntax-operator">/</span> TAU) <span class="syntax-operator">*</span> TAU;
+    <span class="syntax-keyword">float</span> l <span class="syntax-operator">=</span> <span class="syntax-function">saturate</span>(<span class="syntax-function">OKHSLToe</span>(L))<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">if</span> (L <span class="syntax-operator">&lt;=</span> <span class="syntax-number">0.0</span> <span class="syntax-operator">||</span> L <span class="syntax-operator">&gt;=</span> <span class="syntax-number">1.0</span> <span class="syntax-operator">||</span> lch.y <span class="syntax-operator">&lt;=</span> <span class="syntax-number">1e-7</span>)
+        <span class="syntax-keyword">return</span> float3(h, <span class="syntax-number">0.0</span>, l);
+
+    <span class="syntax-keyword">float3</span> chroma <span class="syntax-operator">=</span> <span class="syntax-function">OKHSLChromaScales</span>(L, float2(<span class="syntax-function">cos</span>(h), <span class="syntax-function">sin</span>(h)));
+    <span class="syntax-keyword">float</span> C <span class="syntax-operator">=</span> <span class="syntax-function">min</span>(lch.y, chroma.z);
+    <span class="syntax-keyword">bool</span> high <span class="syntax-operator">=</span> C <span class="syntax-operator">&gt;=</span> chroma.y;
+    <span class="syntax-keyword">float</span> k0 <span class="syntax-operator">=</span> high ? chroma.y : <span class="syntax-number">0.0</span>;
+    <span class="syntax-keyword">float</span> k1 <span class="syntax-operator">=</span> high ? <span class="syntax-number">0.3125</span> <span class="syntax-operator">*</span> chroma.y <span class="syntax-operator">*</span> chroma.y <span class="syntax-operator">/</span> chroma.x : <span class="syntax-number">0</span>.<span class="syntax-number">8</span> <span class="syntax-operator">*</span> chroma.x;
+    <span class="syntax-keyword">float</span> k2 <span class="syntax-operator">=</span> <span class="syntax-number">1</span>.<span class="syntax-number">0</span> <span class="syntax-operator">-</span> k1 <span class="syntax-operator">/</span> (high ? chroma.z <span class="syntax-operator">-</span> chroma.y : chroma.y);
+    <span class="syntax-keyword">float</span> t <span class="syntax-operator">=</span> (C <span class="syntax-operator">-</span> k0) <span class="syntax-operator">/</span> (k1 <span class="syntax-operator">+</span> k2 <span class="syntax-operator">*</span> (C - k0));
+    <span class="syntax-keyword">float</span> s <span class="syntax-operator">=</span> high ? <span class="syntax-number">0</span>.<span class="syntax-number">8</span> + <span class="syntax-number">0.2</span> <span class="syntax-operator">*</span> t : <span class="syntax-number">0</span>.<span class="syntax-number">8</span> <span class="syntax-operator">*</span> t;
+    <span class="syntax-keyword">return</span> float3(h, <span class="syntax-function">saturate</span>(s), l);
+}
+
+<span class="syntax-comment">//</span> <span class="syntax-comment">OKHSL</span> <span class="syntax-comment">(H,</span> <span class="syntax-comment">S,</span> <span class="syntax-comment">l)</span> <span class="syntax-comment">-&gt;</span> <span class="syntax-comment">OKLCH</span> <span class="syntax-comment">(L,</span> <span class="syntax-comment">C,</span> <span class="syntax-comment">H)。</span>
+float3 <span class="syntax-function">OKHSLToOKLCH</span>(float3 hsl)
+{
+    <span class="syntax-keyword">float</span> h <span class="syntax-operator">=</span> <span class="syntax-function">frac</span>(hsl.x <span class="syntax-operator">/</span> TAU) <span class="syntax-operator">*</span> TAU;
+    <span class="syntax-keyword">float</span> l <span class="syntax-operator">=</span> <span class="syntax-function">saturate</span>(hsl.z)<span class="syntax-operator">;</span>
+    <span class="syntax-keyword">if</span> (l <span class="syntax-operator">==</span> <span class="syntax-number">0.0</span> <span class="syntax-operator">||</span> l <span class="syntax-operator">==</span> <span class="syntax-number">1.0</span>)
+        <span class="syntax-keyword">return</span> float3(l, <span class="syntax-number">0.0</span>, h);
+    <span class="syntax-keyword">float</span> L <span class="syntax-operator">=</span> <span class="syntax-function">OKHSLToeInv</span>(l);
+    <span class="syntax-keyword">float</span> s <span class="syntax-operator">=</span> <span class="syntax-function">saturate</span>(hsl.y);
+    <span class="syntax-keyword">if</span> (s <span class="syntax-operator">==</span> <span class="syntax-number">0.0</span>)
+        <span class="syntax-keyword">return</span> float3(L, <span class="syntax-number">0.0</span>, h);
+
+    <span class="syntax-keyword">float3</span> chroma <span class="syntax-operator">=</span> <span class="syntax-function">OKHSLChromaScales</span>(L, float2(<span class="syntax-function">cos</span>(h), <span class="syntax-function">sin</span>(h)));
+    <span class="syntax-keyword">bool</span> high <span class="syntax-operator">=</span> s <span class="syntax-operator">&gt;=</span> <span class="syntax-number">0</span>.<span class="syntax-number">8</span>;
+    <span class="syntax-keyword">float</span> t <span class="syntax-operator">=</span> high ? (s - <span class="syntax-number">0</span>.<span class="syntax-number">8</span>) <span class="syntax-operator">/</span> <span class="syntax-number">0.2</span> : s <span class="syntax-operator">/</span> <span class="syntax-number">0.8</span>;
+    <span class="syntax-keyword">float</span> k0 <span class="syntax-operator">=</span> high ? chroma.y <span class="syntax-operator">:</span> <span class="syntax-number">0.0</span>;
+    <span class="syntax-keyword">float</span> k1 <span class="syntax-operator">=</span> high ? <span class="syntax-number">0.3125</span> <span class="syntax-operator">*</span> chroma.y <span class="syntax-operator">*</span> chroma.y <span class="syntax-operator">/</span> chroma.x : <span class="syntax-number">0</span>.<span class="syntax-number">8</span> <span class="syntax-operator">*</span> chroma.x;
+    <span class="syntax-keyword">float</span> k2 <span class="syntax-operator">=</span> <span class="syntax-number">1</span>.<span class="syntax-number">0</span> <span class="syntax-operator">-</span> k1 <span class="syntax-operator">/</span> (high ? chroma.z - chroma.y : chroma.y);
+    <span class="syntax-keyword">float</span> C <span class="syntax-operator">=</span> k0 <span class="syntax-operator">+</span> t <span class="syntax-operator">*</span> k1 / (<span class="syntax-number">1.0</span> - k2 <span class="syntax-operator">*</span> t);
+    <span class="syntax-keyword">return</span> float3(L, C, h);
+}
+
+<span class="syntax-keyword">float3</span> <span class="syntax-function">OKLabToOKHSL</span>(float3 lab)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">OKLCHToOKHSL</span>(OKLabToOKLCH(lab))<span class="syntax-operator">;</span>
+}
+
+<span class="syntax-keyword">float3</span> OKHSLToOKLab(float3 hsl)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">OKLCHToOKLab</span>(OKHSLToOKLCH(hsl))<span class="syntax-operator">;</span>
+}
+
+float3 SRGBToOKHSL(float3 rgb)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">OKLabToOKHSL</span>(<span class="syntax-function">SRGBToOKLab</span>(rgb))<span class="syntax-operator">;</span>
+}
+
+float3 <span class="syntax-type">OKHSLToSRGB</span>(float3 hsl)
+{
+    <span class="syntax-keyword">return</span> <span class="syntax-function">saturate</span>(<span class="syntax-function">OKLabToSRGB</span>(<span class="syntax-function">OKHSLToOKLab</span>(hsl)))<span class="syntax-operator">;</span>
+}</code></pre>
+            </div>
+          </div>
+          <h2 id="heading2_2">训练数据集来源</h2>
+          <div class="table">
+            <table>
+              <tr class="table_header">
+                <td class="table_header"> 数据集 </td>
+                <td class="table_header"> 来源页 </td>
+                <td class="table_header"> 使用的文件 </td>
+              </tr>
+              <tr>
+                <td> <strong>Hung &amp; Berns（1995）</strong>：恒定色相匹配 </td>
+                <td> <a href="https://zenodo.org/records/3367463" class="link" data-link-icon="link">Zenodo 数据页</a> · <a href="https://doi.org/10.1002/col.5080200506" class="link" data-link-icon="link">原论文</a> </td>
+                <td> <code>Table III.csv</code>（固定明度）、<code>Table IV.csv</code>（变化明度） </td>
+              </tr>
+              <tr>
+                <td> <strong>Fairchild &amp; Pirrotta（1991）</strong>：表面色等明度匹配 </td>
+                <td> <a href="https://grkmyldz148.github.io/color-perception-datasets/datasets/fairchild_pirrotta_1991.html" class="link" data-link-icon="link">数据整理页</a> · <a href="https://doi.org/10.1002/col.5080160608" class="link" data-link-icon="link">原论文</a> </td>
+                <td> 整理包中的 <code>canonical.csv</code>，转录自论文 Table I </td>
+              </tr>
+              <tr>
+                <td> <strong>Liao &amp; Xu（2024）</strong>：屏幕色等明度匹配 </td>
+                <td> <a href="https://doi.org/10.6084/m9.figshare.26861512.v1" class="link" data-link-icon="link">作者发布的 Figshare 数据页</a> · <a href="https://doi.org/10.1364/OE.534073" class="link" data-link-icon="link">原论文</a> </td>
+                <td> <code>HK Experimental result.xlsx</code> </td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar_wrapper_right sidebar_wrapper">
+        <div class="navi"><a href="/zh-CN/home.html" class="navi_link button" aria-label="主页"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" version="1.1" width="21" height="20.999996185302734" viewBox="0 0 21 20.999996185302734"><defs><clipPath id="master_svg0_9_0235"><rect x="0" y="0" width="21" height="20.999996185302734" rx="0"/></clipPath></defs><g clip-path="url(#master_svg0_9_0235)"><g><path d="M9.9628,1.059317C10.27877,0.8135611,10.7212,0.8135611,11.03716,1.059317C11.03716,1.059317,18.9122,7.18432,18.9122,7.18432C19.1253,7.35009,19.25,7.60498,19.25,7.875C19.25,7.875,19.25,17.5,19.25,17.5C19.25,18.1962,18.9734,18.8639,18.4811,19.3561C17.9889,19.8484,17.321199999999997,20.125,16.625,20.125C16.625,20.125,4.375,20.125,4.375,20.125C3.67881,20.125,3.01113,19.8484,2.518845,19.3561C2.026561,18.8639,1.75,18.1962,1.75,17.5C1.75,17.5,1.75,7.875,1.75,7.875C1.75,7.60498,1.874664,7.35009,2.087802,7.18432C2.087802,7.18432,9.9628,1.059317,9.9628,1.059317C9.9628,1.059317,9.9628,1.059317,9.9628,1.059317ZM8.75,18.375C8.75,18.375,12.25,18.375,12.25,18.375C12.25,18.375,12.25,11.375,12.25,11.375C12.25,11.375,8.75,11.375,8.75,11.375C8.75,11.375,8.75,18.375,8.75,18.375C8.75,18.375,8.75,18.375,8.75,18.375ZM14,18.375C14,18.375,14,10.5,14,10.5C14,10.01674,13.6083,9.625,13.125,9.625C13.125,9.625,7.875,9.625,7.875,9.625C7.39176,9.625,7,10.01674,7,10.5C7,10.5,7,18.375,7,18.375C7,18.375,4.375,18.375,4.375,18.375C4.14293,18.375,3.92038,18.2828,3.75628,18.1187C3.59219,17.9547,3.5,17.732,3.5,17.5C3.5,17.5,3.5,8.30295,3.5,8.30295C3.5,8.30295,10.5,2.8585000000000003,10.5,2.8585000000000003C10.5,2.8585000000000003,17.5,8.30295,17.5,8.30295C17.5,8.30295,17.5,17.5,17.5,17.5C17.5,17.732,17.4078,17.9547,17.2437,18.1187C17.0796,18.2828,16.857,18.375,16.625,18.375C16.625,18.375,14,18.375,14,18.375C14,18.375,14,18.375,14,18.375Z" fill-rule="evenodd" fill="#373737" fill-opacity="1"/></g></g></svg></a><a href="/zh-CN/blogs.html" class="navi_link button" aria-label="博客"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M520-600v-240h320v240H520ZM120-440v-400h320v400H120Zm400 320v-400h320v400H520Zm-400 0v-240h320v240H120Zm80-400h160v-240H200v240Zm400 320h160v-240H600v240Zm0-480h160v-80H600v80ZM200-200h160v-80H200v80Zm160-320Zm240-160Zm0 240ZM360-280Z"/></svg></a><a href="/zh-CN/portfolio.html" class="navi_link button" aria-label="项目"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M619-108q-11 11-25.5 17T563-85q-16 0-31-6t-26-17l-56-56q-11-11-16.5-24.5T427-216q-1-14 3.5-28t13.5-26l6-8-326-466 156-156 509 509q11 11 17 25.5t6 30.5q0 16-6 31t-17 26L619-108ZM507-335l113-112-340-340-52 52 279 400Zm56 170 169-169-56-57-170 170 57 56Zm-56-170 113-112-113 112Z"/></svg></a><a href="/zh-CN/about.html" class="navi_link button" aria-label="关于"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#434343"><path d="M194-80v-395h80v315h280v-193l105-105q29-29 45-65t16-77q0-40-16.5-76T659-741l-25-26-127 127H347l-43 43-57-56 67-67h160l160-160 82 82q40 40 62 90.5T800-600q0 57-22 107.5T716-402l-82 82v240H194Zm197-187L183-475q-11-11-17-26t-6-31q0-16 6-30.5t17-25.5l84-85 124 123q28 28 43.5 64.5T450-409q0 40-15 76.5T391-267Z"/></svg></a>
+          <div class="sidebar-tools" role="group" aria-label="社交链接与语言" data-placement="left"><button type="button" class="sidebar-tool language-trigger" aria-controls="site-language-menu-navi" aria-expanded="false" aria-label="选择语言" title="选择语言"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10M14 18h6"/></svg></button>
+            <div class="language-menu" id="site-language-menu-navi" aria-label="选择语言">
+              <p class="language-caption"><span lang="zh-CN">选择语言</span></p>
+<a href="/en-US/pages/blogs/oklab_oklch.html" class="language-choice" data-locale="en-US"><span lang="en-US">English</span><span class="language-code">en-US</span><span class="language-check" aria-hidden="true"></span></a><a href="/zh-CN/pages/blogs/oklab_oklch.html" class="language-choice" data-locale="zh-CN" aria-current="true"><span lang="zh-CN">简体中文</span><span class="language-code">zh-CN</span><span class="language-check" aria-hidden="true">✓</span></a></div>
+          </div>
+        </div>
+      </div>
+      <nav class="article-toc" aria-label="文章目录" lang="zh-CN">
+        <ul class="article-toc__column" data-depth="0">
+          <li><a href="#heading1_0" class="article-toc__link" id="toc-link-heading1_0" aria-label="拟合" aria-controls="toc-children-heading1_0" aria-expanded="false"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">拟合</span></a></li>
+          <li><a href="#heading1_1" class="article-toc__link" id="toc-link-heading1_1" aria-label="自己拟合一份模型"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">自己拟合一份模型</span></a></li>
+          <li><a href="#heading1_2" class="article-toc__link" id="toc-link-heading1_2" aria-label="附录" aria-controls="toc-children-heading1_2" aria-expanded="false"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">附录</span></a></li>
+        </ul>
+        <ul class="article-toc__column" data-depth="1" id="toc-children-heading1_0" data-parent="heading1_0" aria-labelledby="toc-link-heading1_0" hidden="hidden">
+          <li><a href="#heading2_0" class="article-toc__link" id="toc-link-heading2_0" aria-label="约束条件" aria-controls="toc-children-heading2_0" aria-expanded="false"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">约束条件</span></a></li>
+        </ul>
+        <ul class="article-toc__column" data-depth="2" id="toc-children-heading2_0" data-parent="heading2_0" aria-labelledby="toc-link-heading2_0" hidden="hidden">
+          <li><a href="#heading3_0" class="article-toc__link" id="toc-link-heading3_0" aria-label="1. D65 映射到 (1,0,0)"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">1. D65 映射到 (1,0,0)</span></a></li>
+          <li><a href="#heading3_1" class="article-toc__link" id="toc-link-heading3_1" aria-label="2. 矩阵必须可逆"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">2. 矩阵必须可逆</span></a></li>
+          <li><a href="#heading3_2" class="article-toc__link" id="toc-link-heading3_2" aria-label="3. 色相和色度尺度"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">3. 色相和色度尺度</span></a></li>
+        </ul>
+        <ul class="article-toc__column" data-depth="1" id="toc-children-heading1_2" data-parent="heading1_2" aria-labelledby="toc-link-heading1_2" hidden="hidden">
+          <li><a href="#heading2_1" class="article-toc__link" id="toc-link-heading2_1" aria-label="完整的转换器代码 HLSL"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">完整的转换器代码 HLSL</span></a></li>
+          <li><a href="#heading2_2" class="article-toc__link" id="toc-link-heading2_2" aria-label="训练数据集来源"><span class="article-toc__tick" aria-hidden="true"></span><span class="article-toc__label">训练数据集来源</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <script src="/assets/js/article-toc.js" defer="defer"></script>
+    <script src="/assets/js/article-components.js" defer="defer"></script>
+    <script type="application/json" id="site-language-config">{"root":false,"default":"en-US","locales":[{"tag":"en-US","language":"en","matchDefault":true,"url":"/en-US/pages/blogs/oklab_oklch.html"},{"tag":"zh-CN","language":"zh","script":"Hans","matchDefault":true,"url":"/zh-CN/pages/blogs/oklab_oklch.html"}]}</script>
+    <script src="/assets/js/site-language.js" defer="defer"></script>
+  </body>
+</html>

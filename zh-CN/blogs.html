@@ -65,11 +65,11 @@ init_all();</script>
         <div class="post_previews_wrapper">
           <div>
             <p><span lang="zh-CN">最近更新</span></p>
-            <div><a href="/zh-CN/pages/blogs/froxel_fog.html" class="post_preview blog large" lang="zh-CN">
+            <div><a href="/zh-CN/pages/blogs/oklab_oklch.html" class="post_preview blog large" lang="zh-CN">
                 <div class="description">
                   <div class="blog_icon" aria-hidden="true"><!-- @license lucide-static v1.63.0 - ISC -->
 <svg
-  class="lucide lucide-waves"
+  class="lucide lucide-palette"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -80,15 +80,17 @@ init_all();</script>
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" />
-  <path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" />
-  <path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" />
+  <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
 </svg>
 </div>
                   <div class="title">
-                    <h2>成熟的 Froxel 快速体积渲染技术</h2>
+                    <h2>符合感知的色彩模型：从 RGB 到 OKLab &amp; OKLCH</h2>
                   </div>
-                  <p class="slug">Froxel + 时间重投影 + 时间抖动的体积渲染原理和 Godot 案例。</p>
+                  <p class="slug">本文从人眼的视锥响应讲起，简单介绍了线性 RGB 到 OKLab 和 OKLCH 的转换过程。另外做了色轮和方形色板两种取色器，用来比较 sRGB 和 OKLCH 的取色效果。</p>
                 </div>
               </a></div>
           </div>
@@ -534,7 +536,35 @@ init_all();</script>
                   <p class="date">2023-09-30</p>
                 </div>
               </a></div>
-            <div class="post_type_previews hidden" id="graphics_type_previews"><a href="/zh-CN/pages/blogs/froxel_fog.html" class="post_preview regular reveal blog" lang="zh-CN">
+            <div class="post_type_previews hidden" id="graphics_type_previews"><a href="/zh-CN/pages/blogs/oklab_oklch.html" class="post_preview regular reveal blog" lang="zh-CN">
+                <div class="blog_icon" aria-hidden="true"><!-- @license lucide-static v1.63.0 - ISC -->
+<svg
+  class="lucide lucide-palette"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+</svg>
+</div>
+                <div class="description">
+                  <h2>符合感知的色彩模型：从 RGB 到 OKLab &amp; OKLCH</h2>
+                  <p class="slug">本文从人眼的视锥响应讲起，简单介绍了线性 RGB 到 OKLab 和 OKLCH 的转换过程。另外做了色轮和方形色板两种取色器，用来比较 sRGB 和 OKLCH 的取色效果。</p>
+                </div>
+                <div class="info">
+                  <p class="date">12-11</p>
+                </div>
+              </a><a href="/zh-CN/pages/blogs/froxel_fog.html" class="post_preview regular reveal blog" lang="zh-CN">
                 <div class="blog_icon" aria-hidden="true"><!-- @license lucide-static v1.63.0 - ISC -->
 <svg
   class="lucide lucide-waves"
